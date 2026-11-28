@@ -15,7 +15,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, ".tts")
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_multilingual_v2")
-SPEED = float(os.environ.get("ELEVEN_SPEED", "0.9"))      # 1.0 hızlı geldi; 0.9 sakin anlatıcı temposu
+SPEED = float(os.environ.get("ELEVEN_SPEED", "0.8"))      # 1.0 ve 0.9 hızlı geldi; 0.8 sakin anlatıcı temposu
 STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.38"))    # düşük = daha canlı tonlama (çok düşük bozulma yapar)
 STYLE = float(os.environ.get("ELEVEN_STYLE", "0.45"))            # anlatım vurgusu
 SIMILARITY = float(os.environ.get("ELEVEN_SIMILARITY", "0.8"))

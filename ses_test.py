@@ -44,8 +44,11 @@ def make(label, model, texts):
 
 
 results = []
-for label, model, texts, desc in (("A", "eleven_multilingual_v2", parts, "Multilingual v2, yavaş ve canlı ayar"),
-                                  ("B", "eleven_v4", tagged, "Eleven v4, cümle cümle duygu talimatlı")):
+secim = os.environ.get("DENEME", "B").upper()          # sadece istenen deneme(ler): "A", "B" ya da "AB"
+for label, model, texts, desc in (("A", "eleven_multilingual_v2", parts, f"Multilingual v2, hız {et.SPEED}"),
+                                  ("B", "eleven_v4", tagged, f"Eleven v4, cümle cümle duygu talimatlı, hız {et.SPEED}")):
+    if label not in secim:
+        continue
     try:
         out, used, nf = make(label, model, texts)
         r = subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"audio=@{out}", "-F",
@@ -61,4 +64,4 @@ after = et.credits_left()
 ti.say(cid, "Ses denemesi bitti.\n" + "\n".join(results) +
        (f"\nYönetmenin B için eklediği talimatlar (örnek): {etiket_ornek}" if etiket_ornek else "") +
        f"\nMüzik havası: {mood}" + (f"\nKalan kredi: {after}" if after is not None else "") +
-       "\nHangisi daha iyi, A mı B mi?")
+       "\nNasıl buldun?")
