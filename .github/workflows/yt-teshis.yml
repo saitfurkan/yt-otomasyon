@@ -1,0 +1,32 @@
+name: YouTube teshis (son yuklemeler)
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          import youtube_upload as yu
+          tok = yu.access_token()
+          def get(u):
+              return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}"}), timeout=40))
+          ch = get("https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true")
+          pl = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          items = get(f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=12&playlistId={pl}")["items"]
+          ids = ",".join(i["snippet"]["resourceId"]["videoId"] for i in items)
+          vs = get(f"https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status,fileDetails,processingDetails&id={ids}")["items"]
+          for v in vs:
+              fd = v.get("fileDetails", {})
+              print("====", v["id"], "|", v["snippet"]["title"][:70])
+              print("  sure:", v["contentDetails"].get("duration"), "| durum:", v["status"].get("privacyStatus"), v["status"].get("publishAt"),
+                    "| islem:", v.get("processingDetails", {}).get("processingStatus"))
+              print("  goruntu:", [(s.get("widthPixels"), s.get("heightPixels"), s.get("rotation"), s.get("aspectRatio")) for s in fd.get("videoStreams", [])])
+              print("  ses:", [(s.get("channelCount"), s.get("codec"), s.get("bitrateBps")) for s in fd.get("audioStreams", [])])
+              print("  dosya:", fd.get("fileName"), fd.get("fileSize"), fd.get("container"))
+          PY
