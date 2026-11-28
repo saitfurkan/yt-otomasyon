@@ -54,7 +54,15 @@ def tr_lower(s):
 
 
 def norm_word(w):
-    return re.sub(r"[^\w]", "", tr_lower(w))
+    t = re.sub(r"[^\w]", "", tr_lower(w))
+    if t.isdigit() and len(t) <= 6:           # Whisper rakamla yazarsa tek kelimelik okunuşa çevir (90 -> doksan)
+        try:
+            ww = tr_num_words(int(t))
+            if ww and " " not in ww.strip():
+                return tr_lower(ww)
+        except Exception:
+            pass
+    return t
 
 
 
@@ -1340,7 +1348,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         if _bl:
             b0 = min(_bl, key=lambda b: b.b)
             _t = wh[b0.b][1] - b0.a * 0.4 - 0.5
-            if _t > 6.0 and b0.b > 12:
+            _sw = {norm_word(w) for w in words_all[:60]}
+            _head = [norm_word(w[0]) for w in wh[:10]]
+            _ov = sum(1 for w in _head if w in _sw) / max(1, len(_head))
+            if _t > 6.0 and b0.b > 12 and _ov < 0.4:      # kayıt zaten senaryoyla başlıyorsa dokunma
                 wav = apply_cuts(wav, [(0.0, _t)], os.path.join(workdir, "voice_bas.wav"))
                 wh = shift_words(wh, [(0.0, _t)])
                 total = duration(wav)
