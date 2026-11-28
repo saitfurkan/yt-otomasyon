@@ -143,7 +143,17 @@ def music_search(seed=0):
     """Wikimedia Commons'tan CC BY / CC0 / kamu malı, 100-700 sn'lik karanlık/sinematik fon müziği adayları."""
     import random
     cands, seen = [], set()
-    for q in MUSIC_QUERIES:
+    queries = list(MUSIC_QUERIES)
+    mood = os.environ.get("MUZIK_MODU", "").strip().lower()
+    mood_qs = []
+    try:
+        import yonetmen
+        if mood in yonetmen.MOODS:              # konunun havasına uygun aramalar önce
+            mood_qs = list(yonetmen.MOODS[mood])
+            queries = mood_qs + [q for q in queries if q not in mood_qs]
+    except Exception:
+        pass
+    for q in queries:
         p = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{q} filetype:audio",
                                     "gsrnamespace": "6", "gsrlimit": "25", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata"})
         raw = _get(API + "?" + p)
@@ -164,7 +174,7 @@ def music_search(seed=0):
                 continue
             if any(b in low for b in MUSIC_BAD):
                 continue
-            score = sum(1 for g in MUSIC_GOOD if g in low)
+            score = sum(1 for g in MUSIC_GOOD if g in low) + (3 if q in mood_qs else 0)
             seen.add(title)
             cands.append((score, title, ii["url"], dur, lic, _clean((md.get("Artist") or {}).get("value", ""))[:60], ii.get("descriptionurl", "")))
     rnd = random.Random(seed)

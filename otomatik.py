@@ -7,6 +7,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import elevenlabs_tts as et
+import yonetmen
 import telegram_intake as ti
 import video_pipeline as vp
 
@@ -42,8 +43,11 @@ def main():
         return
     shutil.rmtree(ti.WORK, ignore_errors=True)
     os.makedirs(ti.WORK)
+    # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
+    tts_paras, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))
+    os.environ["MUZIK_MODU"] = mood
     try:
-        files, used = et.synth_all(paras, ti.WORK)     # paragraflar birbirine bağlı: tonlama kopmaz
+        files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
     except Exception as e:
         say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
         raise

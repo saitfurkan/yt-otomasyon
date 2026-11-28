@@ -1,32 +1,38 @@
-"""Kısa ElevenLabs denemesi: senaryonun ilk 2 paragrafını (en fazla ~700 karakter) yeni doğal ayarlarla,
-birbirine bağlı (stitching) okutup, videodaki hafif ses işlemesinden geçirip Telegram'a gönderir."""
-import os, re, subprocess, sys
+"""Kısa ElevenLabs denemesi (A/B): senaryonun ilk paragraflarını (~600 karakter) iki şekilde okutur ve
+ikisini de Telegram'a gönderir:
+  A) Multilingual v2 — daha yavaş (0.9), daha canlı ayarlar, paragraflar birbirine bağlı
+  B) Eleven v4 — yönetmenin cümle cümle eklediği duygu etiketleriyle ([tense], [whispers] ...), tek parça
+Her ikisi de videodaki ses işlemesinden ve "ah/uh" temizliğinden geçer. Hangisi iyiyse video onunla yapılır."""
+import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import telegram_intake as ti
 import video_pipeline as vp
 import elevenlabs_tts as et
+import yonetmen
 
 cid = open(os.path.join(HERE, ".chat", "id")).read().strip()
 sp = os.path.join(HERE, "hazir", ti.LATEST() + ".md")
 meta, paras, hook = vp.parse_script(sp)
 parts, n = [], 0
 for p in paras:
-    p = p.replace("[duraklama]", " ").strip()
-    if parts and n + len(p) > 700:
+    if parts and n + len(p) > 600:
         break
-    parts.append(p[:700])
+    parts.append(p[:600])
     n += len(p)
-before = et.credits_left()
 os.environ["TTS_SES"] = "1"
-wd = os.path.join(HERE, "deneme_ses")
-os.makedirs(wd, exist_ok=True)
-out = os.path.join(HERE, "deneme.mp3")
-try:
-    files, used = et.synth_all(parts, wd)
+tagged, mood = yonetmen.direct(parts, meta.get("BAŞLIK", ""))
+before = et.credits_left()
+
+
+def make(label, model, texts):
+    wd = os.path.join(HERE, "deneme_" + label)
+    os.makedirs(wd, exist_ok=True)
+    out = os.path.join(HERE, f"deneme_{label}.mp3")
+    files, used = et.synth_all(texts, wd, model=model)
     wav = vp.clean_voice(files, os.path.join(wd, "temiz.wav"))
     fills = []
-    try:                                   # videodaki gibi: cümle aralarındaki "ah/uh" seslerini sustur
+    try:
         wh = vp.transcribe(wav)
         fills = vp.find_fillers(wav, wh, [w for p in parts for w in p.split()])
         if fills:
@@ -34,11 +40,25 @@ try:
     except Exception as e:
         print("dolgu temizliği atlandı:", e)
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-c:a", "libmp3lame", "-b:a", "160k", out], check=True)
-except Exception as e:
-    ti.say(cid, "ElevenLabs denemesi başarısız: " + str(e)[:400])
-    raise
+    return out, used, len(fills)
+
+
+results = []
+for label, model, texts, desc in (("A", "eleven_multilingual_v2", parts, "Multilingual v2, yavaş ve canlı ayar"),
+                                  ("B", "eleven_v4", tagged, "Eleven v4, cümle cümle duygu talimatlı")):
+    try:
+        out, used, nf = make(label, model, texts)
+        r = subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"audio=@{out}", "-F",
+                            f"caption=Deneme {label}: {desc} ({used} karakter, {nf} dolgu sesi susturuldu)",
+                            f"{ti.API}/sendAudio"], capture_output=True, text=True)
+        print(label, r.stdout[:120])
+        results.append(f"{label}: gönderildi ({used} karakter)")
+    except Exception as e:
+        print(label, "hata:", e)
+        results.append(f"{label}: yapılamadı ({str(e)[:200]})")
+etiket_ornek = next((t for t in tagged if "[" in t), "")[:300]
 after = et.credits_left()
-r = subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"audio=@{out}", "-F",
-                    f"caption=Yeni ayarlarla klon ses denemesi ({used} karakter, {len(fills)} dolgu sesi susturuldu)", f"{ti.API}/sendAudio"], capture_output=True, text=True)
-print(r.stdout[:200], "kalan kredi:", after, "önce:", before)
-ti.say(cid, f"Deneme gönderildi. Harcanan: {used} karakter." + (f" Kalan kredi: {after}." if after is not None else ""))
+ti.say(cid, "Ses denemesi bitti.\n" + "\n".join(results) +
+       (f"\nYönetmenin B için eklediği talimatlar (örnek): {etiket_ornek}" if etiket_ornek else "") +
+       f"\nMüzik havası: {mood}" + (f"\nKalan kredi: {after}" if after is not None else "") +
+       "\nHangisi daha iyi, A mı B mi?")

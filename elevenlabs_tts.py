@@ -15,11 +15,11 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, ".tts")
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_multilingual_v2")
-SPEED = float(os.environ.get("ELEVEN_SPEED", "1.0"))
-STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.45"))    # düşük = daha canlı tonlama (çok düşük bozulma yapar)
-STYLE = float(os.environ.get("ELEVEN_STYLE", "0.3"))             # anlatım vurgusu
+SPEED = float(os.environ.get("ELEVEN_SPEED", "0.9"))      # 1.0 hızlı geldi; 0.9 sakin anlatıcı temposu
+STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.38"))    # düşük = daha canlı tonlama (çok düşük bozulma yapar)
+STYLE = float(os.environ.get("ELEVEN_STYLE", "0.45"))            # anlatım vurgusu
 SIMILARITY = float(os.environ.get("ELEVEN_SIMILARITY", "0.8"))
-VERSION = "v2-dogal"                                              # ayar değişince önbellek yenilensin
+VERSION = "v3-duygu"                                              # ayar değişince önbellek yenilensin
 LAST = {"id": None}
 
 
@@ -42,20 +42,31 @@ def credits_left():
         return None
 
 
-def prep(text):
-    """Sadece boşlukları düzeltir. Duraklamayı noktalama zaten veriyor; etiket eklenmez."""
+TAG_MODELS = ("eleven_v3", "eleven_v4")
+
+
+def tags_ok(model=None):
+    """Bu model [tense] gibi duygu etiketlerini anlıyor mu?"""
+    return (model or MODEL) in TAG_MODELS
+
+
+def prep(text, model=None):
+    """Boşlukları düzeltir. Duygu etiketi anlamayan modelde [etiket]leri siler (yoksa okur)."""
     t = re.sub(r"<break[^>]*/>", " ", text)
+    if not tags_ok(model):
+        t = re.sub(r"\[[^\]\n]{1,40}\]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\.{4,}", "...", t)
     return t
 
 
-def synth(text, out_path, prev_text="", next_text="", prev_ids=None):
+def synth(text, out_path, prev_text="", next_text="", prev_ids=None, model=None):
     """text -> mp3. Önbellekte varsa kredi harcamaz. Dönüş: (yol, harcanan_karakter).
     Son isteğin kimliği LAST['id'] içinde (önbellekten geldiyse None)."""
     os.makedirs(CACHE, exist_ok=True)
-    text_in = prep(text)
-    settings = f"{MODEL}|{SPEED}|{STABILITY}|{STYLE}|{SIMILARITY}|{VERSION}"
+    model = model or MODEL
+    text_in = prep(text, model)
+    settings = f"{model}|{SPEED}|{STABILITY}|{STYLE}|{SIMILARITY}|{VERSION}"
     h = hashlib.sha256((settings + "|" + text_in + "|" + prev_text[-300:] + "|" + next_text[:300]).encode()).hexdigest()[:24]
     cached = os.path.join(CACHE, h + ".mp3")
     LAST["id"] = None
@@ -65,39 +76,77 @@ def synth(text, out_path, prev_text="", next_text="", prev_ids=None):
         return out_path, 0
     k, v = _key()
     body = {
-        "text": text_in, "model_id": MODEL, "language_code": "tr",
+        "text": text_in, "model_id": model, "language_code": "tr",
         "voice_settings": {"stability": STABILITY, "similarity_boost": SIMILARITY, "style": STYLE,
                            "use_speaker_boost": True, "speed": SPEED},
     }
-    ids = [i for i in (prev_ids or []) if i][-3:]          # ElevenLabs en fazla 3 kimlik kabul ediyor
-    if ids:
-        body["previous_request_ids"] = ids
-    elif prev_text:
-        body["previous_text"] = prep(prev_text)[-1000:]
-    if next_text:
-        body["next_text"] = prep(next_text)[:1000]
-    req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=mp3_44100_128", data=json.dumps(body).encode(),
-        headers={"xi-api-key": k, "Content-Type": "application/json", "Accept": "audio/mpeg"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            audio = r.read()
-            LAST["id"] = r.headers.get("request-id")
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"ElevenLabs HTTP {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}")
+    if tags_ok(model):
+        # v3/v4: stability sadece 0.0 (yaratıcı) / 0.5 (doğal) / 1.0 (sabit) kabul ediliyor; style yok.
+        body["voice_settings"] = {"stability": float(os.environ.get("ELEVEN_TAG_STABILITY", "0.5")),
+                                  "similarity_boost": SIMILARITY, "speed": SPEED}
+    if not tags_ok(model):                                 # bağlama (stitching) sadece v2 ailesinde
+        ids = [i for i in (prev_ids or []) if i][-3:]      # ElevenLabs en fazla 3 kimlik kabul ediyor
+        if ids:
+            body["previous_request_ids"] = ids
+        elif prev_text:
+            body["previous_text"] = prep(prev_text, model)[-1000:]
+        if next_text:
+            body["next_text"] = prep(next_text, model)[:1000]
+    audio = None
+    for attempt in range(2):
+        req = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=mp3_44100_128", data=json.dumps(body).encode(),
+            headers={"xi-api-key": k, "Content-Type": "application/json", "Accept": "audio/mpeg"})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                audio = r.read()
+                LAST["id"] = r.headers.get("request-id")
+            break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "ignore")[:300]
+            if e.code in (400, 422) and attempt == 0 and ("language" in msg or "speed" in msg or "previous" in msg or "next_text" in msg):
+                # model bazı alanları desteklemiyorsa onlarsız bir kez daha dene
+                body.pop("language_code", None)
+                body.pop("previous_request_ids", None)
+                body.pop("previous_text", None)
+                body.pop("next_text", None)
+                if "speed" in msg:
+                    body["voice_settings"].pop("speed", None)
+                continue
+            raise RuntimeError(f"ElevenLabs HTTP {e.code} ({model}): {msg}")
     open(cached, "wb").write(audio)
     open(out_path, "wb").write(audio)
     return out_path, len(text_in)
 
 
-def synth_all(paras, workdir, name="in"):
-    """Bütün paragrafları birbirine bağlı (stitching) seslendirir. Dönüş: (dosyalar, harcanan_karakter)."""
+def synth_all(paras, workdir, name="in", model=None):
+    """Bütün paragrafları seslendirir. Dönüş: (dosyalar, harcanan_karakter).
+    v2: paragraf paragraf, birbirine bağlı (stitching). v4/v3: metin tek parça (v3'te ~4500 karakterlik
+    bloklar) gönderilir; model bütün hikâyeyi gördüğü için tonlama baştan sona akar."""
+    model = model or MODEL
+    if tags_ok(model):
+        limit = 90000 if model == "eleven_v4" else 4500
+        blocks, cur = [], ""
+        for p in paras:
+            if cur and len(cur) + len(p) + 2 > limit:
+                blocks.append(cur)
+                cur = ""
+            cur = (cur + "\n\n" + p) if cur else p
+        if cur:
+            blocks.append(cur)
+        files, used = [], 0
+        for i, b in enumerate(blocks):
+            f = os.path.join(workdir, f"{name}{i:03d}.mp3")
+            _, u = synth(b, f, model=model)
+            files.append(f)
+            used += u
+        return files, used
     files, used, ids = [], 0, []
     for i, p in enumerate(paras):
         f = os.path.join(workdir, f"{name}{i:03d}.mp3")
         prev_text = " ".join(paras[max(0, i - 2):i])
         next_text = paras[i + 1] if i + 1 < len(paras) else ""
-        _, u = synth(p, f, prev_text=prev_text, next_text=next_text, prev_ids=ids)
+        _, u = synth(p, f, prev_text=prev_text, next_text=next_text, prev_ids=ids, model=model)
         if LAST["id"]:
             ids.append(LAST["id"])
         files.append(f)
