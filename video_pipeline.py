@@ -647,6 +647,7 @@ def ai_scene_prompts(paragraphs, topic="", counts=None):
                 "Gerçek kişileri, ünlüleri, marka ve logoları adıyla anlatma. Üzerinde yazı olabilecek HİÇBİR nesne olmasın: gazete, "
                 "belge, kâğıt, kitap, ekran, tabela, pano, afiş, tahta, defter, telefon, skor tabelası, forma numarası YASAK "
                 "(yapay zeka bunlara anlamsız harf basıyor); bunların yerine mekân, yüz ifadesi, eller, eşya, ışık, silüet kullan. "
+                "Ana konu (kişi ya da nesne) her zaman karenin TAM ORTASINDA olsun, çünkü kareler Shorts için ortadan dikey kırpılıyor. "
                 "Karakterler her zaman yetişkin. Her tarif tek cümle, 20-40 kelime.\n\n"
                 f"{listing}\n\nSadece JSON: {{\"scenes\": [[\"...\", ...], ...]}} ({len(chunk)} liste)")
             _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=8000)
@@ -1761,15 +1762,19 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         except Exception as e:
             log(f"   [short fon sesi eklenemedi] {str(e)[:120]}")
             shutil.copy(sdry, swav)
+        # Görüntü ana videodan kesilir (yeni görsel üretilmez): ana videodaki zaman = kayıttaki zaman,
+        # kancadan sonrası kanal girişi (IDENT_SECONDS) kadar kayık. Yatay kare ortadan dikey kırpılır.
+        def _vt(t):
+            return t if t < t_hook else t + IDENT_SECONDS
+        spans = [(t0, min(t1, t_hook)), (max(t0, t_hook), t1)] if t0 < t_hook < t1 else [(t0, t1)]
         parts = []
-        for k in range(a, b + 1):
-            d = ptimes[k][1] - ptimes[k][0]
-            if d < 0.3:
+        for q, (x0, x1) in enumerate(spans):
+            if x1 - x0 < 0.05:
                 continue
-            clips = mix_clips(scenes[k] if scenes else None, queries[k], "portrait", workdir, f"s{n}p{k}", d, used, search,
-                              pick_photos(photo_map, paras[k], {}), per=6.0)
-            p = os.path.join(sdir, f"p{k}.mp4")
-            render_visual(clips, d, p, 1080, 1920, workdir, f"s{n}_{k}", key_counter(paras[k]) or key_caption(paras[k]))
+            p = os.path.join(sdir, f"k{q}.mp4")
+            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{_vt(x0):.3f}", "-to", f"{_vt(x1 - 0.001) + 0.001:.3f}",
+                 "-i", video_full, "-an", "-vf", "scale=-2:1920:flags=lanczos,crop=1080:1920,setsar=1,fps=30",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", p])
             parts.append(p)
         lf = os.path.join(sdir, "l.txt")
         with open(lf, "w") as f:
