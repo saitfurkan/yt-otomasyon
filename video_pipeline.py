@@ -673,7 +673,9 @@ def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photo
     total_n = max(1, round(d / per))
     n_ai = total_n if scenes else 0
     ai = ai_clips(scenes, orientation, workdir, tag, n_ai)
-    vids = fetch_clips(queries, orientation, workdir, used, need=max(1, total_n - len(ai)) if len(ai) < total_n else 0, search=search)
+    vids = []
+    if os.environ.get("STOK_VIDEO") == "1":      # alakasız stok görüntü sorun çıkardı: varsayılan kapalı
+        vids = fetch_clips(queries, orientation, workdir, used, need=max(1, total_n - len(ai)) if len(ai) < total_n else 0, search=search)
     out = []
     for i in range(max(len(ai), len(vids))):
         if i < len(vids):
@@ -683,6 +685,50 @@ def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photo
     if photos:
         out = photos + out
     return out
+
+
+
+def make_fact_card(text, dest, W=3840, H=2160):
+    """Görsel bulunamayan paragraf için sade koyu kart: paragrafın ana cümlesi, altın çizgi."""
+    from PIL import Image, ImageDraw, ImageFont
+    s_ = W / 1920.0
+    img = Image.new("RGB", (W, H), (8, 10, 14))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = abs(y / H - 0.5)
+        v = int(26 - 30 * t)
+        d.line([(0, y), (W, y)], fill=(max(6, v), max(8, v + 1), max(11, v + 4)))
+    font = ImageFont.truetype(os.path.join(_FD, "Montserrat.ttf"), int(70 * s_))
+    try:
+        font.set_variation_by_axes([600])
+    except Exception:
+        pass
+    maxw = W * 0.74
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=font) <= maxw:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    lines = lines[:4]
+    lh = int(100 * s_)
+    y0 = (H - lh * len(lines)) / 2
+    for i, l in enumerate(lines):
+        d.text((W / 2, y0 + i * lh + lh / 2), l, font=font, fill=(240, 232, 218), anchor="mm")
+    cy = y0 + lh * len(lines) + 50 * s_
+    d.rectangle([W / 2 - 150 * s_, cy, W / 2 + 150 * s_, cy + 3 * s_], fill=(201, 162, 75))
+    img.save(dest, quality=93)
+    return dest
+
+
+def main_sentence(par):
+    ss = [x.strip() for x in re.split(r"(?<=[.!?])\s+", par.replace("[duraklama]", " ")) if x.strip()]
+    best = max(ss[:3] or [par], key=lambda x: (30 <= len(x) <= 90, -abs(len(x) - 60)))
+    return best[:110]
 
 
 
@@ -1436,6 +1482,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         CREDITS.setdefault(it["path"], it["credit"])
             clips = mix_clips(scenes[k] if scenes else None, queries[k], "landscape", workdir, f"{tag}{k}", d, used, search,
                               ph, per=4.0 if tag == "h" else 8.0)
+            if not clips:
+                fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
+                clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
             for trig, cp in cards:
                 if trig and trig in paras[k].lower():
                     clips.insert(min(1, len(clips)), {"path": cp, "duration": 999, "still": True, "photo": True, "card": True})
