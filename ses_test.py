@@ -25,12 +25,20 @@ out = os.path.join(HERE, "deneme.mp3")
 try:
     files, used = et.synth_all(parts, wd)
     wav = vp.clean_voice(files, os.path.join(wd, "temiz.wav"))
+    fills = []
+    try:                                   # videodaki gibi: cümle aralarındaki "ah/uh" seslerini sustur
+        wh = vp.transcribe(wav)
+        fills = vp.find_fillers(wav, wh, [w for p in parts for w in p.split()])
+        if fills:
+            wav = vp.mute_ranges(wav, fills, os.path.join(wd, "dolgusuz.wav"))
+    except Exception as e:
+        print("dolgu temizliği atlandı:", e)
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-c:a", "libmp3lame", "-b:a", "160k", out], check=True)
 except Exception as e:
     ti.say(cid, "ElevenLabs denemesi başarısız: " + str(e)[:400])
     raise
 after = et.credits_left()
 r = subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"audio=@{out}", "-F",
-                    f"caption=ElevenLabs klon ses denemesi ({used} karakter)", f"{ti.API}/sendAudio"], capture_output=True, text=True)
+                    f"caption=Yeni ayarlarla klon ses denemesi ({used} karakter, {len(fills)} dolgu sesi susturuldu)", f"{ti.API}/sendAudio"], capture_output=True, text=True)
 print(r.stdout[:200], "kalan kredi:", after, "önce:", before)
 ti.say(cid, f"Deneme gönderildi. Harcanan: {used} karakter." + (f" Kalan kredi: {after}." if after is not None else ""))

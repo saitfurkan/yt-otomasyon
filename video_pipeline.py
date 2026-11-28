@@ -71,10 +71,16 @@ _TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "sek
 
 
 def tr_num_words(n):
-    """0..999999 arası tam sayıyı Türkçe okunuşa çevirir (üç yüz yetmiş bir)."""
+    """Tam sayıyı Türkçe okunuşa çevirir (üç yüz yetmiş bir; bir milyon iki yüz elli bin)."""
     if n == 0:
         return "sıfır"
     out = []
+    for big, name in ((10 ** 9, "milyar"), (10 ** 6, "milyon")):
+        q, n = divmod(n, big)
+        if q:
+            out.append(tr_num_words(q) + " " + name)
+    if n == 0:
+        return " ".join(out)
     th, rest = divmod(n, 1000)
     if th:
         out.append(("" if th == 1 else tr_num_words(th) + " ") + "bin")
@@ -101,9 +107,23 @@ def spoken_numbers(text):
         words = tr_num_words(int(m.group(1))).split()
         words[-1] = _ORD_SUFFIX.get(words[-1], words[-1])
         return " ".join(words) + m.group(2)
+    text = re.sub(r"\b\d{1,3}(?:\.\d{3})+(?![\d.,])", lambda m: m.group(0).replace(".", ""), text)   # 1.500 -> 1500
     text = re.sub(r"\b(\d{1,6})\.(\s+)(?=[a-zçğıöşü])", ordinal, text)
     text = re.sub(r"\b(\d{1,3})\.(\s+)(?=(?:Lig|Dünya|Dönem|Bölge|Sınıf|Gün|Hafta|Tur|Kat|Yüzyıl|Sayfa|Madde|Cumhuriyet|Kitap|Sezon)\b)", ordinal, text)
     text = re.sub(r"\b0-0\b", "sıfır sıfır", text)
+    # saat: 21.30 / 21:30 -> "yirmi bir otuz" (ekler korunur)
+    def _clock(m):
+        h, mi = int(m.group(1)), m.group(2)
+        return tr_num_words(h) + ("" if mi == "00" else " " + tr_num_words(int(mi)))
+    text = re.sub(r"\b([01]?\d|2[0-3])[.:]([0-5]\d)(?!\d)", _clock, text)
+    # skor ve aralık: 2-1 / 8-12 -> "iki bir" / "sekiz on iki" (konuşma dilindeki okunuş)
+    text = re.sub(r"\b(\d{1,3})\s?[-–]\s?(\d{1,3})\b", lambda m: tr_num_words(int(m.group(1))) + " " + m.group(2), text)
+    # yüzde ve para birimleri: %40 -> "yüzde 40", 16 TL -> "16 lira"
+    text = re.sub(r"%\s?(\d)", r"yüzde \1", text)
+    text = re.sub(r"(\d)\s?TL\b", r"\1 lira", text)
+    text = re.sub(r"\bTL\b", "lira", text)
+    text = re.sub(r"\$\s?(\d+(?:[.,]\d+)*)((?:\s+(?:bin|milyon|milyar))?)", r"\1\2 dolar", text)
+    text = re.sub(r"€\s?(\d+(?:[.,]\d+)*)((?:\s+(?:bin|milyon|milyar))?)", r"\1\2 euro", text)
     text = re.sub(r"\b(\d+),5\b", lambda m: tr_num_words(int(m.group(1))) + " buçuk", text)
     text = re.sub(r"\b(\d+),(\d)\b", lambda m: tr_num_words(int(m.group(1))) + " virgül " + tr_num_words(int(m.group(2))), text)
 
@@ -114,7 +134,7 @@ def spoken_numbers(text):
         if not before or before[-1] in ".!?:":
             w = w[:1].upper() + w[1:] if not w.startswith("i") else "İ" + w[1:]
         return w + suf.lstrip("'’")
-    text = re.sub(r"\b(\d{1,6})(['’][a-zçğıöşü]+)?(?![\d])", card, text)
+    text = re.sub(r"\b(\d{1,12})(['’][a-zçğıöşü]+)?(?![\d])", card, text)
     return text
 
 

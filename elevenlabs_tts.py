@@ -16,8 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, ".tts")
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_multilingual_v2")
 SPEED = float(os.environ.get("ELEVEN_SPEED", "1.0"))
-STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.4"))     # düşük = daha canlı tonlama
-STYLE = float(os.environ.get("ELEVEN_STYLE", "0.35"))            # anlatım vurgusu
+STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.45"))    # düşük = daha canlı tonlama (çok düşük bozulma yapar)
+STYLE = float(os.environ.get("ELEVEN_STYLE", "0.3"))             # anlatım vurgusu
 SIMILARITY = float(os.environ.get("ELEVEN_SIMILARITY", "0.8"))
 VERSION = "v2-dogal"                                              # ayar değişince önbellek yenilensin
 LAST = {"id": None}
