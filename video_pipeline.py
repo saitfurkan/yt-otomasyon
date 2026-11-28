@@ -24,7 +24,7 @@ FONT_HEAD = os.path.join(_FD, "Anton-Regular.ttf") if os.path.exists(os.path.joi
 FONT_LABEL = os.path.join(_FD, "BebasNeue-Regular.ttf") if os.path.exists(os.path.join(_FD, "BebasNeue-Regular.ttf")) else FONT_BOLD_PATH
 FONT_CINZEL = os.path.join(_FD, "Montserrat.ttf")
 FONT_ELEGANT = os.path.join(_FD, "AbrilFatface-Regular.ttf") if os.path.exists(os.path.join(_FD, "AbrilFatface-Regular.ttf")) else FONT_SERIF_BOLD
-IDENT_SECONDS = 6.6
+IDENT_SECONDS = 6.0
 UA = "Mozilla/5.0 (X11; Linux x86_64)"
 GENERIC_QUERIES = [
     "dark city night aerial", "courthouse exterior", "stack of documents desk", "bank building exterior",
@@ -1087,25 +1087,25 @@ def make_ident(ident_voice, out_mp4, out_wav, workdir):
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", ident_voice, "-af",
              "highpass=f=100,deesser=i=0.4:m=0.5:f=0.5,equalizer=f=150:t=q:w=1:g=2,"
              "acompressor=threshold=-20dB:ratio=2:attack=10:release=200,volume=2.2,"
-             "alimiter=limit=0.8:attack=5:release=60,afade=t=in:d=0.04,apad", "-t", "4.4", "-ar", "44100", "-ac", "1", voice])
+             "alimiter=limit=0.8:attack=5:release=60,afade=t=in:d=0.04,adelay=1100|1100,apad", "-t", "5.6", "-ar", "44100", "-ac", "1", voice])
     else:
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
-             "anullsrc=r=44100:cl=mono", "-t", "4.4", voice])
+             "anullsrc=r=44100:cl=mono", "-t", "5.6", voice])
     hit = os.path.join(workdir, "ident_hit.wav")
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
          "-f", "lavfi", "-i", "sine=f=48:d=1.8", "-f", "lavfi", "-i", "anoisesrc=d=1.8:c=brown:a=0.5",
          "-filter_complex",
          "[0:a]afade=t=out:st=0.05:d=1.7,volume=1.4[s];[1:a]lowpass=f=300,afade=t=out:st=0:d=0.9[n];"
-         "[s][n]amix=inputs=2:duration=longest,adelay=4300|4300,apad,aresample=44100[o]",
+         "[s][n]amix=inputs=2:duration=longest,adelay=700|700,apad,aresample=44100[o]",
          "-map", "[o]", "-t", f"{D}", hit])
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", voice, "-i", hit, "-filter_complex",
          "[0:a]apad=whole_dur=%s[v];[v][1:a]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[o]" % D,
          "-map", "[o]", "-t", f"{D}", "-ar", "44100", out_wav])
     import ident_gorsel
     base = os.path.join(workdir, "ident_base.mp4")
-    ident_gorsel.render_ident_base(base, D, 4.3, FONT_CINZEL)
+    ident_gorsel.render_ident_base(base, D, 0.7, FONT_CINZEL)
     fc = ("[1:a]showwaves=s=1040x110:mode=cline:rate=30:colors=0xF0E8DA@0.9,format=yuva420p,"
-          "fade=t=out:st=3.9:d=0.4:alpha=1[w];[0:v][w]overlay=(W-w)/2:485:shortest=0,"
+          f"fade=t=out:st={D - 0.8}:d=0.4:alpha=1[w];[0:v][w]overlay=(W-w)/2:740:shortest=0,"
           f"noise=alls=7:allf=t,fade=t=out:st={D - 0.3}:d=0.3,scale={LAND_W}:{LAND_H}:flags=lanczos,fps=30,format=yuv420p[v]")
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", base, "-i", out_wav, "-filter_complex", fc, "-map", "[v]",
          "-t", f"{D}", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
@@ -1287,6 +1287,21 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     wh = (transcribe_fn or transcribe)(wav, " ".join(words_all[:60]))
     log(f"Whisper: {len(wh)} kelime")
     kontrol = []
+    try:        # kayıt, senaryodan farklı bir "deneme okumasıyla" başlıyorsa baştan at
+        _sm = difflib.SequenceMatcher(None, [norm_word(w) for w in words_all[:60]],
+                                      [norm_word(w[0]) for w in wh], autojunk=False)
+        _bl = [b for b in _sm.get_matching_blocks() if b.size >= 4 and b.a <= 12]
+        if _bl:
+            b0 = min(_bl, key=lambda b: b.b)
+            _t = wh[b0.b][1] - b0.a * 0.4 - 0.5
+            if _t > 6.0 and b0.b > 12:
+                wav = apply_cuts(wav, [(0.0, _t)], os.path.join(workdir, "voice_bas.wav"))
+                wh = shift_words(wh, [(0.0, _t)])
+                total = duration(wav)
+                log(f"Baştaki {_t:.0f} sn senaryo dışı okuma atıldı")
+                kontrol.append(f"Kaydın başındaki {int(_t)} sn senaryoyla uyuşmadığı için (deneme okuması) attım.")
+    except Exception as e:
+        log("Baş kırpma atlandı: " + str(e)[:120])
     try:
         cuts, cut_txt, swallowed = plan_takes(words_all, wh)
         def _ratio(ws):
