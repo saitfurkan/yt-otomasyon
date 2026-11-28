@@ -364,6 +364,47 @@ def find_fillers(wav, wh, script_words):
     return out
 
 
+def voiced_spans(wav, noise="-38dB", d=0.06):
+    """Sesin konuşma olan aralıkları [(baş, son)] (silencedetect'in tersi)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", f"silencedetect=noise={noise}:d={d}",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    sil, st = [], None
+    for line in r.splitlines():
+        m = re.search(r"silence_start: ([\d.]+)", line)
+        if m:
+            st = float(m.group(1))
+        m = re.search(r"silence_end: ([\d.]+)", line)
+        if m and st is not None:
+            sil.append((st, float(m.group(1))))
+            st = None
+    out, pos = [], 0.0
+    for a, b in sil:
+        if a > pos:
+            out.append((pos, a))
+        pos = b
+    out.append((pos, duration(wav)))
+    return out
+
+
+def snap_onsets(wav, times):
+    """Sessizlikten sonra gelen kelimenin başlangıcını sesin gerçekten başladığı ana oturtur
+    (Whisper bu kelimeleri bazen 0,1-0,3 sn erken/geç işaretler; satırın ilk kelimesi olduğu için en çok bunlar göze batar)."""
+    try:
+        onsets = [a for a, b in voiced_spans(wav) if b - a > 0.08]
+    except Exception:
+        return times
+    out = list(times)
+    for i, (s0, e0) in enumerate(times):
+        gap = s0 - (times[i - 1][1] if i else 0.0)
+        if gap < 0.18:
+            continue
+        near = [o for o in onsets if abs(o - s0) <= 0.3 and (not i or o >= times[i - 1][1] - 0.02)]
+        if near:
+            o = min(near, key=lambda x: abs(x - s0))
+            out[i] = (o, max(e0, o + 0.08))
+    return out
+
+
 def mute_ranges(wav, ranges, out_wav):
     """Aralıkları yumuşak geçişle sessize alır (zamanlama değişmez, altyazı kaymaz)."""
     import wave
@@ -532,46 +573,60 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
             "[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,"
             "Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,"
             "MarginL,MarginR,MarginV,Encoding\n"
-            f"Style: Default,{FONT_SANS},{size},&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,"
+            f"Style: Default,{FONT_SANS},{size},&H00FFFFFF,&H00A8A8A8,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,"
             f"5,2,2,60,60,{marg},1\n\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
-    lines, cur, cs = [], [], None
+    # Kısa satırlar + kelime kelime yanma (karaoke): her kelime TAM söylendiği anda griden beyaza döner,
+    # böylece altyazı ne önden ne geriden gelir; satır, ilk kelimesi söylenmeden hemen önce belirir.
+    maxc = 17 if vertical else 40
+    lines, cur = [], []
     for w, (s, e) in zip(words, times):
         if e < t_from or s > t_to:
             continue
-        if not cur:
-            cs = s
         cur.append((w, s, e))
         txt = " ".join(x[0] for x in cur)
-        if len(txt) >= maxc * 2 - 6 or (re.search(r"[.!?]$", w) and len(txt) > 14) or (len(txt) > maxc and w.endswith(",")):
+        limit = maxc * 2 if vertical else maxc
+        if (len(txt) >= limit - 4 or re.search(r"[.!?…:]$", w) or (len(txt) > limit * 0.5 and re.search(r"[,;]$", w))):
             lines.append(cur)
             cur = []
     if cur:
         lines.append(cur)
     events = []
+
+    def sh(t):
+        t = t - offset
+        if shift_after is not None and t >= shift_after:
+            t += shift
+        return t
     for i, ln in enumerate(lines):
-        s = ln[0][1]
-        e = ln[-1][2]
+        s = ln[0][1] - 0.06
+        e = ln[-1][2] + 0.25
         if i + 1 < len(lines):
-            e = min(max(e, s + 0.9), lines[i + 1][0][1] + 0.05)
+            e = min(max(e, s + 0.7), lines[i + 1][0][1] - 0.07)
         else:
             e = max(e, s + 0.9)
-        txt = " ".join(x[0] for x in ln)
-        if len(txt) > maxc:     # iki satır
-            mid = len(txt) // 2
-            cut = txt.rfind(" ", 0, mid + 6)
-            cut = cut if cut > 8 else txt.find(" ", mid)
-            if cut > 0:
-                txt = txt[:cut] + "\\N" + txt[cut + 1:]
-        txt = txt.replace("{", "(").replace("}", ")")
-
-        def sh(t):
-            t = t - offset
-            if shift_after is not None and t >= shift_after:
-                t += shift
-            return t
-        if shift_after is not None and s < shift_after:
+        if shift_after is not None and ln[0][1] < shift_after:
             e = min(e, shift_after)
-        events.append(f"Dialogue: 0,{ass_time(sh(s))},{ass_time(sh(e))},Default,,0,0,0,,{txt}")
+        e = max(e, s + 0.3)
+        toks, run_len = [], 0
+        split_at = None
+        if vertical and len(" ".join(x[0] for x in ln)) > maxc:      # dikeyde iki satır: ortadan böl
+            half = len(" ".join(x[0] for x in ln)) / 2
+            acc = 0
+            for k, x in enumerate(ln):
+                acc += len(x[0]) + 1
+                if acc >= half:
+                    split_at = k
+                    break
+        lead = max(0, round((ln[0][1] - s) * 100))
+        for k, (w, ws, we) in enumerate(ln):
+            nxt = ln[k + 1][1] if k + 1 < len(ln) else we
+            cs = max(1, round((max(nxt, ws + 0.05) - ws) * 100))
+            if k == 0 and lead:
+                toks.append("{\\k%d}" % lead)       # boş hece: ilk kelime tam söylendiği anda yansın
+            w = w.replace("{", "(").replace("}", ")")
+            sep = "\\N" if (split_at is not None and k == split_at and k + 1 < len(ln)) else " "
+            toks.append("{\\k%d}%s%s" % (cs, w, sep if k + 1 < len(ln) else ""))
+        events.append(f"Dialogue: 0,{ass_time(sh(s))},{ass_time(sh(e))},Default,,0,0,0,,{''.join(toks)}")
     if cta:      # (metin, başlangıç, bitiş): ekranın üst-ortasında altın renkli, yumuşak giriş/çıkışlı çağrı yazısı
         txt, c0, c1 = cta
         fs = 64 if vertical else 66
@@ -626,7 +681,7 @@ BANNED_SCENE = re.compile(r"newspaper|document|paper|book|screen|monitor|sign\b|
                           r"notebook|phone|scoreboard|jersey|shirt number|letter|text|label|banner|bookshel|library|map\b|chart|ticket|banknote|contract|file\b", re.I)
 
 
-def ai_scene_prompts(paragraphs, topic="", counts=None):
+def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
     """Her paragraf için, anlatım sırasına göre cümleye bağlı İngilizce sahne tarifleri (yapay zeka görseli için).
     counts[k] = o paragrafta kaç görsel gerekiyor (süreye göre). Önce hikâyenin kişileri için SABİT bir görünüm
     tarifi çıkarılır ve her sahnede aynen kullanılır: böylece aynı kişi her karede aynı görünür. Başarısızsa None."""
@@ -654,12 +709,18 @@ def ai_scene_prompts(paragraphs, topic="", counts=None):
         out = []
         for i in range(0, len(paragraphs), 6):
             chunk = paragraphs[i:i + 6]
-            need = counts[i:i + 6]
-            listing = "\n".join(f"{j + 1}. [{need[j]} sahne] {p[:700]}" for j, p in enumerate(chunk))
+            need = [len(g) for g in groups[i:i + 6]] if groups else counts[i:i + 6]
+            if groups:
+                gch = groups[i:i + 6]
+                listing = "\n".join(f"{j + 1}. [{len(gch[j])} sahne] " + " ".join(f"({chr(97 + q)}) {g[:300]}" for q, g in enumerate(gch[j]))
+                                     for j in range(len(chunk)))
+            else:
+                listing = "\n".join(f"{j + 1}. [{need[j]} sahne] {p[:700]}" for j, p in enumerate(chunk))
             prompt = (
                 f"Video konusu: {topic}. Aşağıda Türkçe belgesel anlatımının paragrafları var; her paragrafın başında kaç sahne "
-                "istendiği yazıyor. Her paragraf için TAM o sayıda İngilizce sahne tarifi yaz. Sahneler anlatım SIRASINI izlesin: "
-                "1. sahne paragrafın ilk cümlesini, son sahne son cümlesini göstersin; her sahne o anda SÖYLENEN şeyi birebir göstersin "
+                "istendiği yazıyor. Her paragraf için TAM o sayıda İngilizce sahne tarifi yaz. Paragraf (a), (b), (c)... diye cümle "
+                "gruplarına bölündüyse HER GRUP İÇİN TAM BİR sahne yaz, aynı sırada: (a) grubunun sahnesi tam (a) okunurken ekranda olacak. "
+                "Sahneler anlatım SIRASINI izlesin; her sahne o anda SÖYLENEN şeyi birebir göstersin "
                 "(genel ruh hali değil, somut olay: kim, nerede, ne yapıyor). Aynı paragraftaki sahneler aynı mekânda ve aynı ışıkta "
                 "devam etsin, kamera açısı değişsin (geniş plan, yakın plan, detay). Kişiler geçtiğinde aşağıdaki SABİT görünüm "
                 "tarifini kelimesi kelimesine sahnenin içine yaz:\n"
@@ -873,7 +934,7 @@ CREDITS = {}
 def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photos=None, per=8.0):
     """Paragraf süresine göre yapay zeka görselleri ve stok videoyu dönüşümlü dizer (hareket + konu bağı)."""
     total_n = max(1, round(d / per))
-    n_ai = total_n if scenes else 0
+    n_ai = min(10, len(scenes)) if scenes else 0          # sahne planındaki her cümle grubu için bir görsel
     ai = ai_clips(scenes, orientation, workdir, tag, n_ai)
     vids = []
     if os.environ.get("STOK_VIDEO") == "1":      # alakasız stok görüntü sorun çıkardı: varsayılan kapalı
@@ -1081,7 +1142,7 @@ def pick_photos(photo_map, text, uses, limit=2):
         for it in items:
             if uses.get(it["path"], 0) < 2:
                 uses[it["path"]] = uses.get(it["path"], 0) + 1
-                got.append({"path": it["path"], "duration": 999, "still": True, "photo": True})
+                got.append({"path": it["path"], "duration": 999, "still": True, "photo": True, "key": stem})
                 CREDITS.setdefault(it["path"], it["credit"])
                 break
         if len(got) >= limit:
@@ -1255,6 +1316,78 @@ def grade_filter(W, H, each, idx=0, caption=None, letterbox=False, still=False, 
     return f
 
 
+def sentence_groups(words, wtimes, p_start, p_end, target):
+    """Paragrafı ardışık cümle gruplarına böler (~target sn). Dönüş: [(metin, baş, son)] paragraf başına göre (0..süre).
+    Bir grubun görseli, o grubun ilk cümlesi başlamadan 0,15 sn önce gelir ve sonraki grup başlayana kadar kalır."""
+    sents, cur = [], []
+    for w, t in zip(words, wtimes):
+        cur.append((w, t))
+        if re.search(r"[.!?…]$", w):
+            sents.append(cur)
+            cur = []
+    if cur:
+        sents.append(cur)
+    groups, g = [], []
+    for st in sents:
+        g.append(st)
+        span = g[-1][-1][1][1] - g[0][0][1][0]
+        if span >= target * 0.75:
+            groups.append(g)
+            g = []
+    if g:
+        if groups and (g[-1][-1][1][1] - g[0][0][1][0]) < target * 0.4:
+            groups[-1].extend(g)          # çok kısa son grubu bir öncekine kat
+        else:
+            groups.append(g)
+    d = p_end - p_start
+    out = []
+    for i, gg in enumerate(groups):
+        txt = " ".join(w for st in gg for w, _ in st)
+        a = 0.0 if i == 0 else max(0.0, gg[0][0][1][0] - p_start - 0.15)
+        out.append([txt, a, d])
+    for i in range(len(out) - 1):
+        out[i][2] = max(out[i][1] + 0.4, out[i + 1][1])
+    return [tuple(x) for x in out] or [(" ".join(words), 0.0, d)]
+
+
+def timed_clips(clips, groups, d):
+    """Her cümle grubuna kendi yapay zeka görselini oturtur; fotoğraf ve mesaj kartları, adı/tetikleyicisi geçen
+    grubun süresini paylaşır. Dönüş: süresi ('dur') belli klipler listesi (toplam = d)."""
+    ai = [c for c in clips if not c.get("photo") and not c.get("card")]
+    extras = [c for c in clips if c.get("photo") or c.get("card")]
+    slots = [[] for _ in groups]
+    for c in extras:
+        gi = None
+        key = (c.get("key") or c.get("trig") or "").lower()
+        if key:
+            gi = next((i for i, g in enumerate(groups) if key in g[0].lower()), None)
+        if gi is None:
+            gi = (len(groups) - 1) if c.get("card") else 0
+        slots[gi].append(c)
+    out, last = [], None
+    for i, (txt, a, b) in enumerate(groups):
+        base = ai[i] if i < len(ai) else None
+        items = ([base] if base else []) + slots[i]
+        if not items:
+            items = [last] if last else (ai[-1:] or extras[:1])
+        if not items:
+            continue
+        span = max(0.1, b - a)
+        if base and slots[i]:
+            shares = [0.5] + [0.5 / len(slots[i])] * len(slots[i])
+        else:
+            shares = [1.0 / len(items)] * len(items)
+        for c, sh in zip(items, shares):
+            cc = dict(c)
+            cc["dur"] = span * sh
+            out.append(cc)
+        last = base or last
+    tot = sum(c["dur"] for c in out) or 1.0
+    for c in out:
+        c["dur"] *= d / tot
+    return out
+
+
 def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
     """Süre kadar klibi belgesel tonuyla birleştirir (ses yok). clips boşsa koyu animasyonlu zemin."""
     parts = []
@@ -1270,11 +1403,14 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
              "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p", out_path])
         return out_path
     any_still = any(c.get("still") for c in clips)
-    n = len(clips) if any_still else max(1, math.ceil(total / 6.0))
+    timed = all(c.get("dur") for c in clips)          # cümleye bağlı süreler verilmişse onlara uy
+    n = len(clips) if (any_still or timed) else max(1, math.ceil(total / 6.0))
     each = total / n
     specs = []
     for i in range(n):
         c = clips[i % len(clips)]
+        if timed:
+            each = c["dur"]
         if c.get("card"):                         # mesaj kartı: kırpma ve renk oyunu yok, olduğu gibi göster
             specs.append((c, each, "card"))
         elif c.get("photo"):                        # gerçek fotoğraf: tek parça, yavaş yaklaşma (Ken Burns)
@@ -1284,16 +1420,26 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
             specs.append((c, each * 0.45, "punch"))
         else:
             specs.append((c, each, "pan"))
+    # kare hassasiyeti: süreler 30 fps karelere birikimli yuvarlanır, böylece parça parça kayma birikmez
+    tot = sum(x[1] for x in specs) or 1.0
+    scale_ = total / tot
+    frames, acc, prev = [], 0.0, 0
+    for x in specs:
+        acc += x[1] * scale_
+        f_ = max(1, round(acc * 30) - prev)
+        frames.append(f_)
+        prev += f_
+    specs = [(c, frames[i] / 30.0, kind) for i, (c, _, kind) in enumerate(specs)]
     for i, (c, dur, kind) in enumerate(specs):
         p = os.path.join(workdir, f"seg_{tag}_{i}.mp4")
         cap = caption if i == 0 else None
         if kind == "card":
-            vf = (f"scale={W}:{H}:flags=lanczos,zoompan=z='1+0.03*on/{max(2, int(dur * 30))}':d={max(2, int(dur * 30))}:"
+            vf = (f"scale={W}:{H}:flags=lanczos,zoompan=z='1+0.03*on/{max(2, round(dur * 30))}':d={max(2, round(dur * 30)) + 2}:"
                   f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps=30,fade=t=in:st=0:d=0.25,format=yuv420p")
             src = ["-i", c["path"]]
         elif kind == "punch":
             fx, fy = random.choice([0.28, 0.5, 0.72]), random.choice([0.3, 0.5, 0.7])
-            N = max(2, int(dur * 30))
+            N = max(2, round(dur * 30))
             za = 0.16 if c.get("photo") else 0.4
             if c.get("photo") and W < H:
                 fx = 0.5
@@ -1301,10 +1447,10 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
                 kk = W / 1920.0
                 bw, bh = int(3200 * kk / 2) * 2, int(1800 * kk / 2) * 2
                 g = (f"scale={bw}:-2:flags=lanczos,unsharp=5:5:0.8:3:3:0.0,crop={bw}:{bh}:0:(ih-{bh})*{fy},zoompan=z='1+{za}*on/{N}':"
-                     f"x='{fx}*(iw-iw/zoom)':y='{fy}*(ih-ih/zoom)':d={N}:s={W}x{H}:fps=30")
+                     f"x='{fx}*(iw-iw/zoom)':y='{fy}*(ih-ih/zoom)':d={N + 2}:s={W}x{H}:fps=30")
             else:
                 g = (f"scale=-2:3200:flags=lanczos,unsharp=5:5:0.8:3:3:0.0,crop=1800:3200:(iw-1800)*{fx}:0,zoompan=z='1+{za}*on/{N}':"
-                     f"x='{fx}*(iw-iw/zoom)':y='{fy}*(ih-ih/zoom)':d={N}:s={W}x{H}:fps=30")
+                     f"x='{fx}*(iw-iw/zoom)':y='{fy}*(ih-ih/zoom)':d={N + 2}:s={W}x{H}:fps=30")
             vf = grade_filter(W, H, dur, i, cap, geom=g, photo=bool(c.get("photo")))
             src = ["-i", c["path"]]
         else:
@@ -1316,7 +1462,7 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
                 ss = random.uniform(0, room) if room > 0 else 0.0
                 src = ["-stream_loop", "-1", "-ss", f"{ss:.2f}", "-i", c["path"]]
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + src +
-            ["-t", f"{dur:.3f}", "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", p])
+            ["-frames:v", str(frames[i]), "-an", "-vf", vf, "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", p])
         parts.append(p)
     lst = os.path.join(workdir, f"list_{tag}.txt")
     with open(lst, "w") as f:
@@ -1642,9 +1788,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     topic = meta.get("BAŞLIK", "")
     fb = [x.strip() for x in (meta.get("ARAMA") or "").split(";") if x.strip()]
     queries = gemini_queries(paras, topic, fb or None)
-    scene_counts = [max(1, min(10, round((e - s) / (4.0 if k < hook_n else SCENE_SEC)))) for k, (s, e) in enumerate(ptimes)]
-    scenes = ai_scene_prompts(paras, topic, scene_counts) if os.environ.get("GEMINI_API_KEY") else None
-    log(f"Sahne planı: {sum(scene_counts)} görsel (her {SCENE_SEC:.1f} sn'de bir, cümleye bağlı)")
+    # sahne planı: her paragraf, okunuş zamanlarına göre ~SCENE_SEC'lik cümle gruplarına bölünür; her gruba tek görsel
+    pgroups = []
+    for k, (a, b) in enumerate(para_idx):
+        pgroups.append(sentence_groups(words_all[a:b + 1], times[a:b + 1], ptimes[k][0], ptimes[k][1],
+                                       4.0 if k < hook_n else SCENE_SEC))
+    scene_counts = [len(g) for g in pgroups]
+    scenes = ai_scene_prompts(paras, topic, scene_counts, groups=[[g[0] for g in gs] for gs in pgroups]) \
+        if os.environ.get("GEMINI_API_KEY") else None
+    log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
     used = set()
     photo_map, photo_uses = {}, {}
     CREDITS.clear()
@@ -1687,7 +1839,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     def visuals_for(plist, out, tag):
         parts = []
         for k in plist:
-            d = ptimes[k][1] - ptimes[k][0]
+            d = (round(ptimes[k][1] * 30) - round(ptimes[k][0] * 30)) / 30.0     # kare hassasiyetli paragraf süresi
             if d < 0.3:
                 continue
             nonlocal first_clip
@@ -1704,9 +1856,11 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
             for trig, cp in cards:
                 if trig and trig in paras[k].lower():
-                    clips.insert(min(1, len(clips)), {"path": cp, "duration": 999, "still": True, "photo": True, "card": True})
+                    clips.insert(min(1, len(clips)), {"path": cp, "duration": 999, "still": True, "photo": True, "card": True, "trig": trig})
             if k in auto and not any(c.get("card") for c in clips):
                 clips.insert(min(1, len(clips)), {"path": auto[k], "duration": 999, "still": True, "photo": True, "card": True})
+            if scenes and any(not c.get("photo") for c in clips):
+                clips = timed_clips(clips, pgroups[k], d)          # her görsel kendi cümlesi okunurken
             if clips and first_clip is None:
                 first_clip = clips[0]["path"]
             p = os.path.join(workdir, f"{tag}_{k}.mp4")
@@ -1732,6 +1886,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
 
     # altyazı + filigran + son birleştirme
     sub_words, sub_times = merge_sub_words(words_all, wh)      # altyazı: kayıttaki gerçek söyleyişten
+    sub_times = snap_onsets(wav, sub_times)                    # duraklamadan sonraki kelime: sesin başladığı an
     vid_len = duration(video_full)
     ass = build_subtitles(sub_words, sub_times, os.path.join(workdir, "subs.ass"),
                           shift_after=t_hook - 0.01, shift=IDENT_SECONDS,
