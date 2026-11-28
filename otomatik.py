@@ -52,6 +52,8 @@ def main():
         say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
         raise
     print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
+    if et.NOTE["msg"]:
+        say(et.NOTE["msg"])
     ident = os.path.join(HERE, "assets", "ident.wav")
     out = os.path.join(ti.WORK, "out")
     say(f"'{meta.get('BAŞLIK', sid)}' hazırlanıyor (klon ses, {used} kredi). Yaklaşık 1,5 saat sürer.")
