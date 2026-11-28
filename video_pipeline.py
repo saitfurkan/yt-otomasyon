@@ -102,6 +102,7 @@ def spoken_numbers(text):
         words[-1] = _ORD_SUFFIX.get(words[-1], words[-1])
         return " ".join(words) + m.group(2)
     text = re.sub(r"\b(\d{1,6})\.(\s+)(?=[a-zçğıöşü])", ordinal, text)
+    text = re.sub(r"\b(\d{1,3})\.(\s+)(?=(?:Lig|Dünya|Dönem|Bölge|Sınıf|Gün|Hafta|Tur|Kat|Yüzyıl|Sayfa|Madde|Cumhuriyet|Kitap|Sezon)\b)", ordinal, text)
     text = re.sub(r"\b0-0\b", "sıfır sıfır", text)
     text = re.sub(r"\b(\d+),5\b", lambda m: tr_num_words(int(m.group(1))) + " buçuk", text)
     text = re.sub(r"\b(\d+),(\d)\b", lambda m: tr_num_words(int(m.group(1))) + " virgül " + tr_num_words(int(m.group(2))), text)

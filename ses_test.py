@@ -9,7 +9,8 @@ import elevenlabs_tts as et
 cid = open(os.path.join(HERE, ".chat", "id")).read().strip()
 sp = os.path.join(HERE, "hazir", ti.LATEST() + ".md")
 meta, paras, hook = vp.parse_script(sp)
-sents = re.split(r"(?<=[.!?])\s+", paras[0].replace("[duraklama]", " "))
+pi = next((i for i, p in enumerate(paras) if "Lig" in p), 0)
+sents = re.split(r"(?<=[.!?])\s+", paras[pi].replace("[duraklama]", " "))
 text = " ".join(sents[:3])[:260]
 before = et.credits_left()
 out = os.path.join(HERE, "deneme.mp3")

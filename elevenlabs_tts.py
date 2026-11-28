@@ -1,6 +1,7 @@
 """ElevenLabs ile metinden ses (klon ses). Aynı metin için ikinci kez kredi harcamaz (önbellek)."""
 import hashlib
 import json
+import re
 import os
 import urllib.error
 import urllib.request
@@ -29,10 +30,22 @@ def credits_left():
         return None
 
 
+SPEED = float(os.environ.get("ELEVEN_SPEED", "0.88"))
+PAUSE = os.environ.get("ELEVEN_PAUSE", "0.45")
+
+
+def prep(text):
+    """Cümle sonlarına kısa duraklama ekler (noktalamaya uysun, nefes payı olsun)."""
+    t = re.sub(r"([.!?…])\s+", lambda m: m.group(1) + f' <break time="{PAUSE}s" /> ', text.strip())
+    t = re.sub(r":\s+", f': <break time="0.3s" /> ', t)
+    return t
+
+
 def synth(text, out_path):
     """text -> mp3. Önbellekte varsa kredi harcamaz. Dönüş: (yol, harcanan_karakter)."""
     os.makedirs(CACHE, exist_ok=True)
-    h = hashlib.sha256((MODEL + "|" + text).encode()).hexdigest()[:24]
+    text_in = prep(text)
+    h = hashlib.sha256((MODEL + "|" + str(SPEED) + "|" + PAUSE + "|" + text_in).encode()).hexdigest()[:24]
     cached = os.path.join(CACHE, h + ".mp3")
     if os.path.exists(cached):
         if cached != out_path:
@@ -40,8 +53,8 @@ def synth(text, out_path):
         return out_path, 0
     k, v = _key()
     body = json.dumps({
-        "text": text, "model_id": MODEL, "language_code": "tr",
-        "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True},
+        "text": text_in, "model_id": MODEL, "language_code": "tr",
+        "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": SPEED},
     }).encode()
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=mp3_44100_128", data=body,
