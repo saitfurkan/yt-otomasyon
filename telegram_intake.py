@@ -102,6 +102,66 @@ def next_slot(n):
     return datetime.datetime(d.year, d.month, d.day, 16, 0).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def publish(chat, spath, info, shorts_only=False):
+    """Üretilen videoyu kontrol et, Telegram'a önizleme gönder, YouTube'a zamanlanmış yükle."""
+    if info.get("kontrol"):
+        say(chat, "Okuma kontrolü:\n" + info["kontrol"])
+    qa = info.get("qa") or {}
+    say(chat, "Kalite kontrol: " + ("TAMAM" if qa.get("ok") else "SORUNLU") + f" | ses {qa.get('ses_db')} dB, "
+              f"ses-görüntü farkı {qa.get('fark_sn')} sn, altyazı kayması medyan {qa.get('kayma_medyan')} sn"
+        + ("\n" + "\n".join(qa.get("notlar", [])) if qa.get("notlar") else ""))
+    if not qa.get("ok"):
+        say(chat, "Video hatalı göründüğü için YouTube'a YÜKLEMEDİM. Sorunu düzeltip /tekrar yazarsan aynı seslerle yeniden üretirim.")
+        return
+    try:
+        pv = make_preview(info["video"], os.path.join(WORK, "onizleme.mp4"))
+        if pv:
+            send_video(chat, pv, "Ana video önizlemesi (küçültülmüş; asıl video 4K olarak YouTube'a yüklenecek)")
+        for n, s in enumerate(info["shorts"], 1):
+            send_video(chat, s["file"], f"Short {n} | ses seviyesi {s.get('db')} dB")
+    except Exception as e:
+        print("önizleme gönderilemedi:", e)
+    os.makedirs(os.path.join(HERE, "assets"), exist_ok=True)
+    open(os.path.join(HERE, "assets", "bitenler.txt"), "a").write(os.path.basename(spath)[:-3] + "\n")
+    meta = info["meta"]
+    title = meta["BAŞLIK"]
+    desc = meta.get("AÇIKLAMA") or (title + "\n\nSon Tanık: karar verilmeden önce, son sözü tanık söyler.")
+    if info.get("credits"):
+        desc += "\n\nGörsel ve müzik kaynakları (Wikimedia Commons):"
+        for cl in info["credits"]:             # açıklama 5000 bayt sınırını aşmasın
+            if len((desc + "\n" + cl).encode("utf-8")) > 4200:
+                break
+            desc += "\n" + cl
+    tags = [t.strip() for t in meta.get("ETİKETLER", "son tanık,gerçek hikaye,belgesel").split(",") if t.strip()]
+    if all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
+        import youtube_upload as yu
+        lines = []
+        try:
+            if shorts_only:
+                vid = yu.find_uploaded(title)
+                if not vid:
+                    say(chat, "Kanalda bu başlıkla ana video bulamadım; Shorts yüklenmedi. Ana videoyu yeniden yüklemek için /tekrar yaz.")
+                    return
+                lines.append(f"Ana video zaten yüklü, tekrar yüklenmedi: https://youtu.be/{vid}")
+            else:
+                vid = yu.upload(info["video"], title, desc, tags, publish_at=next_slot(0), thumb=info["thumbnail"])
+                lines.append(f"Ana video yüklendi (zamanlandı): https://youtu.be/{vid}")
+                lines.append("Kapak: " + ("YÜKLENEMEDİ (" + yu.THUMB_ERR["msg"] + ")" if yu.THUMB_ERR["msg"] else "yüklendi"))
+            for n, s in enumerate(info["shorts"], 1):
+                if s.get("db", 0) < -40:
+                    lines.append(f"Short {n}: sessiz çıktığı için YÜKLENMEDİ ({s.get('db')} dB)")
+                    continue
+                sv = yu.upload(s["file"], f"{s['hint']}... #Shorts"[:95], f"Hikâyenin tamamı: https://youtu.be/{vid}\n\n" + desc + "\n#Shorts", tags + ["shorts"],
+                               publish_at=next_slot(n))
+                lines.append(f"Short {n}: https://youtu.be/{sv}")
+            say(chat, "\n".join(lines) + "\nYouTube Studio'dan kontrol edebilirsin.")
+        except Exception as e:
+            say(chat, "\n".join(lines) + "\nYouTube yükleme hatası: " + str(e)[:500])
+            raise
+    else:
+        say(chat, "Video hazır ama YouTube anahtarları yok, yüklenmedi.")
+
+
 def main():
     if not TOKEN:
         print("TELEGRAM_BOT_TOKEN yok")
@@ -215,62 +275,7 @@ def main():
         tg("getUpdates", offset=msgs[end][0] + 1)
         raise
     tg("getUpdates", offset=msgs[end][0] + 1)          # işlendi
-    if info.get("kontrol"):
-        say(chat, "Okuma kontrolü:\n" + info["kontrol"])
-    qa = info.get("qa") or {}
-    say(chat, "Kalite kontrol: " + ("TAMAM" if qa.get("ok") else "SORUNLU") + f" | ses {qa.get('ses_db')} dB, "
-              f"ses-görüntü farkı {qa.get('fark_sn')} sn, altyazı kayması medyan {qa.get('kayma_medyan')} sn"
-        + ("\n" + "\n".join(qa.get("notlar", [])) if qa.get("notlar") else ""))
-    if not qa.get("ok"):
-        say(chat, "Video hatalı göründüğü için YouTube'a YÜKLEMEDİM. Sorunu düzeltip /tekrar yazarsan aynı seslerle yeniden üretirim.")
-        return
-    try:
-        pv = make_preview(info["video"], os.path.join(WORK, "onizleme.mp4"))
-        if pv:
-            send_video(chat, pv, "Ana video önizlemesi (küçültülmüş; asıl video 4K olarak YouTube'a yüklenecek)")
-        for n, s in enumerate(info["shorts"], 1):
-            send_video(chat, s["file"], f"Short {n} | ses seviyesi {s.get('db')} dB")
-    except Exception as e:
-        print("önizleme gönderilemedi:", e)
-    os.makedirs(os.path.join(HERE, "assets"), exist_ok=True)
-    open(os.path.join(HERE, "assets", "bitenler.txt"), "a").write(os.path.basename(spath)[:-3] + "\n")
-    meta = info["meta"]
-    title = meta["BAŞLIK"]
-    desc = meta.get("AÇIKLAMA") or (title + "\n\nSon Tanık: karar verilmeden önce, son sözü tanık söyler.")
-    if info.get("credits"):
-        desc += "\n\nGörsel ve müzik kaynakları (Wikimedia Commons):"
-        for cl in info["credits"]:             # açıklama 5000 bayt sınırını aşmasın
-            if len((desc + "\n" + cl).encode("utf-8")) > 4200:
-                break
-            desc += "\n" + cl
-    tags = [t.strip() for t in meta.get("ETİKETLER", "son tanık,gerçek hikaye,belgesel").split(",") if t.strip()]
-    if all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
-        import youtube_upload as yu
-        lines = []
-        try:
-            if shorts_only:
-                vid = yu.find_uploaded(title)
-                if not vid:
-                    say(chat, "Kanalda bu başlıkla ana video bulamadım; Shorts yüklenmedi. Ana videoyu yeniden yüklemek için /tekrar yaz.")
-                    return
-                lines.append(f"Ana video zaten yüklü, tekrar yüklenmedi: https://youtu.be/{vid}")
-            else:
-                vid = yu.upload(info["video"], title, desc, tags, publish_at=next_slot(0), thumb=info["thumbnail"])
-                lines.append(f"Ana video yüklendi (zamanlandı): https://youtu.be/{vid}")
-                lines.append("Kapak: " + ("YÜKLENEMEDİ (" + yu.THUMB_ERR["msg"] + ")" if yu.THUMB_ERR["msg"] else "yüklendi"))
-            for n, s in enumerate(info["shorts"], 1):
-                if s.get("db", 0) < -40:
-                    lines.append(f"Short {n}: sessiz çıktığı için YÜKLENMEDİ ({s.get('db')} dB)")
-                    continue
-                sv = yu.upload(s["file"], f"{s['hint']}... #Shorts"[:95], f"Hikâyenin tamamı: https://youtu.be/{vid}\n\n" + desc + "\n#Shorts", tags + ["shorts"],
-                               publish_at=next_slot(n))
-                lines.append(f"Short {n}: https://youtu.be/{sv}")
-            say(chat, "\n".join(lines) + "\nYouTube Studio'dan kontrol edebilirsin.")
-        except Exception as e:
-            say(chat, "\n".join(lines) + "\nYouTube yükleme hatası: " + str(e)[:500])
-            raise
-    else:
-        say(chat, "Video hazır ama YouTube anahtarları yok, yüklenmedi.")
+    publish(chat, spath, info, shorts_only)
 
 
 if __name__ == "__main__":
