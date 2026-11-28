@@ -7,8 +7,7 @@ on:
         description: "Belirli hikaye (bos birakirsan siradakini secer)"
         required: false
         default: ""
-  schedule:
-    - cron: "0 2 * * 0"
+  # schedule kapatıldı: hikâye listesi Türkiye odaklı olana kadar otomatik senaryo yazılmaz
 
 permissions:
   contents: write
