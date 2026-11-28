@@ -697,6 +697,58 @@ def _cf_flux(prompt, orientation, dest):
 AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead": False}
 
 
+BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")
+
+
+def _bfl_image(prompt, orientation, dest):
+    """Black Forest Labs (FLUX'ın üreticisi) FLUX.2 [pro]. BFL_API_KEY varsa. Görsel başına ~0,03 $.
+    İstek gönderilir, polling_url ile hazır olana kadar beklenir, imzalı adres 10 dk içinde indirilir."""
+    key = os.environ.get("BFL_API_KEY", "").strip()
+    if not key or AI_PROV.get("bfl_dead") or AI_PROV.get("paid_used", 0) >= PAID_MAX:
+        return None
+    w, h = (1280, 720) if orientation == "landscape" else (720, 1280)
+    body = {"prompt": (prompt + ", " + STYLE)[:1800], "width": w, "height": h, "output_format": "jpeg"}
+    hdr = {"x-key": key, "accept": "application/json", "Content-Type": "application/json", "User-Agent": UA}
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(f"https://api.bfl.ai/v1/{BFL_MODEL}", data=json.dumps(body).encode(), method="POST", headers=hdr)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                job = json.load(r)
+            poll = job.get("polling_url") or f"https://api.bfl.ai/v1/get_result?id={job['id']}"
+            t0 = time.time()
+            while time.time() - t0 < 180:
+                time.sleep(1.5)
+                with urllib.request.urlopen(urllib.request.Request(poll, headers=hdr), timeout=60) as r:
+                    res = json.load(r)
+                st = res.get("status")
+                if st == "Ready":
+                    url = res["result"]["sample"]
+                    data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=120).read()
+                    with open(dest, "wb") as f:
+                        f.write(data)
+                    AI_PROV["paid_used"] = AI_PROV.get("paid_used", 0) + 1
+                    return dest
+                if st in ("Error", "Failed") or "Moderated" in str(st) or st == "Content Moderated":
+                    log(f"   [BFL görsel reddedildi] {st}")
+                    return None
+            log("   [BFL zaman aşımı]")
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "ignore")[:200]
+            if e.code == 429:
+                time.sleep(8 * (attempt + 1))
+                continue
+            log(f"   [BFL hata] {e.code} {msg[:150]}")
+            if e.code in (401, 402, 403):
+                AI_PROV["bfl_dead"] = True
+                if e.code == 402:
+                    log("   [BFL kredisi bitti: ücretsiz servislere geçiliyor]")
+            return None
+        except Exception as e:
+            log(f"   [BFL hata] {str(e)[:100]}")
+            time.sleep(4)
+    return None
+
+
 TOGETHER_MODEL = os.environ.get("TOGETHER_MODEL", "black-forest-labs/FLUX.2-pro")
 PAID_MAX = int(os.environ.get("AI_PAID_MAX", "130"))          # video başına üst sınır (~0,03 $ x 130 = ~4 $)
 
@@ -778,8 +830,8 @@ def _pollinations_image(prompt, orientation, dest):
 
 
 def cf_image(prompt, orientation, dest):
-    """Sağlayıcı havuzu: Together (ücretli FLUX.2 pro, kaliteli) → Cloudflare (ücretsiz) → Pollinations. Hiçbiri olmazsa None."""
-    return _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
+    """Sağlayıcı havuzu: Black Forest Labs (ücretli FLUX.2 pro) → Together (varsa) → Cloudflare (ücretsiz) → Pollinations."""
+    return _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
 
 
 def ai_clips(scenes, orientation, workdir, tag, need):

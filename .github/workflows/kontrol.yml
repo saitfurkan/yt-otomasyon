@@ -27,6 +27,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+          BFL_API_KEY: ${{ secrets.BFL_API_KEY }}
           LAND_W: "1920"
       - name: Kareleri dala yaz
         if: always()
