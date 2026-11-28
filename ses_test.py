@@ -1,4 +1,5 @@
-"""Kısa ElevenLabs denemesi: senaryonun ilk iki cümlesini klon sesle okutup Telegram'a gönderir."""
+"""Kısa ElevenLabs denemesi: senaryonun ilk 2 paragrafını (en fazla ~700 karakter) yeni doğal ayarlarla,
+birbirine bağlı (stitching) okutup, videodaki hafif ses işlemesinden geçirip Telegram'a gönderir."""
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -9,13 +10,22 @@ import elevenlabs_tts as et
 cid = open(os.path.join(HERE, ".chat", "id")).read().strip()
 sp = os.path.join(HERE, "hazir", ti.LATEST() + ".md")
 meta, paras, hook = vp.parse_script(sp)
-pi = next((i for i, p in enumerate(paras) if "Lig" in p), 0)
-sents = re.split(r"(?<=[.!?])\s+", paras[pi].replace("[duraklama]", " "))
-text = " ".join(sents[:3])[:260]
+parts, n = [], 0
+for p in paras:
+    p = p.replace("[duraklama]", " ").strip()
+    if parts and n + len(p) > 700:
+        break
+    parts.append(p[:700])
+    n += len(p)
 before = et.credits_left()
+os.environ["TTS_SES"] = "1"
+wd = os.path.join(HERE, "deneme_ses")
+os.makedirs(wd, exist_ok=True)
 out = os.path.join(HERE, "deneme.mp3")
 try:
-    _, used = et.synth(text, out)
+    files, used = et.synth_all(parts, wd)
+    wav = vp.clean_voice(files, os.path.join(wd, "temiz.wav"))
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-c:a", "libmp3lame", "-b:a", "160k", out], check=True)
 except Exception as e:
     ti.say(cid, "ElevenLabs denemesi başarısız: " + str(e)[:400])
     raise

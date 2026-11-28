@@ -25,6 +25,7 @@ def pick():
 
 def main():
     os.environ["NO_WHISPER_PROMPT"] = "1"      # temiz klon sesde ipucu metni Whisper'ı yanıltıyor
+    os.environ["TTS_SES"] = "1"                # klon ses: ağır mikrofon temizliği yerine hafif işlem
     cidf = os.path.join(HERE, ".chat", "id")
     chat = open(cidf).read().strip() if os.path.exists(cidf) else None
     say = (lambda t: ti.say(chat, t)) if chat else print
@@ -41,13 +42,8 @@ def main():
         return
     shutil.rmtree(ti.WORK, ignore_errors=True)
     os.makedirs(ti.WORK)
-    files, used = [], 0
     try:
-        for i, p in enumerate(paras):
-            f = os.path.join(ti.WORK, f"in{i:03d}.mp3")
-            _, u = et.synth(p, f)
-            files.append(f)
-            used += u
+        files, used = et.synth_all(paras, ti.WORK)     # paragraflar birbirine bağlı: tonlama kopmaz
     except Exception as e:
         say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
         raise

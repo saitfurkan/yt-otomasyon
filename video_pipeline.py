@@ -156,6 +156,15 @@ def clean_voice(inputs, out_wav):
     n = len(inputs)
     pre = "".join(f"[{i}:a]aresample=44100,aformat=channel_layouts=mono[a{i}];" for i in range(n))
     cat = "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[c];"
+    if os.environ.get("TTS_SES") == "1":
+        # Klon ses zaten temiz: gürültü azaltma/exciter sesi bozuyor, sert kompresör tonlamayı düzleştiriyor.
+        chain = ("[c]highpass=f=70,equalizer=f=320:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1.2:g=1.2,"
+                 "acompressor=threshold=-20dB:ratio=1.6:attack=15:release=250:makeup=1,"
+                 "silenceremove=start_periods=1:start_threshold=-50dB:stop_periods=-1:"
+                 "stop_duration=1.0:stop_threshold=-50dB:stop_silence=0.45,"
+                 "loudnorm=I=-16:TP=-1.5:LRA=13[o]")
+        run(args + ["-filter_complex", pre + cat + chain, "-map", "[o]", "-ar", "44100", "-ac", "1", out_wav])
+        return out_wav
     chain = ("[c]highpass=f=80,lowpass=f=14000,afftdn=nf=-30:nr=12,deesser=i=0.35:m=0.5:f=0.5,"
              "equalizer=f=110:t=q:w=1:g=2.2,equalizer=f=320:t=q:w=1:g=-2.2,"          # sıcaklık, boğukluk kesimi
              "equalizer=f=3200:t=q:w=1.2:g=2.6,highshelf=f=9500:g=2.5,"               # anlaşılırlık ve hava
@@ -285,6 +294,77 @@ def apply_cuts(wav, cuts, out_wav):
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(out.tobytes())
+    return out_wav
+
+
+FILLER_RE = re.compile(r"^(ı+h*|i+h+|ı+m+|a+h+|e+h+|e{2,}|u+h*|o{2,}h*|h+m+|m{2,}|hı+|öh+|ah|uh|eh|oh)$")
+
+
+def find_fillers(wav, wh, script_words):
+    """Cümle aralarındaki 'ah, uh, ıı' gibi senaryoda olmayan kısa sesleri bulur. Dönüş: [(baş, son)].
+    İki yol: (1) Whisper'ın yazdığı dolgu kelimeleri, (2) noktalamayla biten kelimeden sonraki boşlukta
+    hiçbir kelimeye ait olmayan kısa ses adacıkları."""
+    sw = {norm_word(w) for w in script_words}
+    out = []
+    for w, s0, e0 in wh:
+        t = norm_word(w)
+        if t and t not in sw and FILLER_RE.match(t):
+            out.append((s0 - 0.04, e0 + 0.06))
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", "silencedetect=noise=-38dB:d=0.06",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    sil = []
+    st = None
+    for line in r.splitlines():
+        m = re.search(r"silence_start: ([\d.]+)", line)
+        if m:
+            st = float(m.group(1))
+        m = re.search(r"silence_end: ([\d.]+)", line)
+        if m and st is not None:
+            sil.append((st, float(m.group(1))))
+            st = None
+    voiced, pos = [], 0.0
+    for a, b in sil:
+        if a > pos:
+            voiced.append((pos, a))
+        pos = b
+    voiced.append((pos, duration(wav)))
+    for k in range(len(wh) - 1):
+        w, _, e_prev = wh[k]
+        s_next = wh[k + 1][1]
+        if s_next - e_prev < 0.25 or not re.search(r"[.!?…:;,]$", w.strip()):
+            continue
+        for a, b in voiced:
+            if a >= e_prev + 0.04 and b <= s_next - 0.04 and 0.07 <= b - a <= 0.7:
+                out.append((a - 0.03, b + 0.05))
+    out = sorted((max(0.0, a), b) for a, b in out)
+    total = sum(b - a for a, b in out)
+    if total > 0.04 * max(1.0, duration(wav)):       # bu kadar çoksa yanlış tespit: dokunma
+        log(f"   [dolgu temizliği atlandı: {total:.1f} sn fazla görünüyor]")
+        return []
+    return out
+
+
+def mute_ranges(wav, ranges, out_wav):
+    """Aralıkları yumuşak geçişle sessize alır (zamanlama değişmez, altyazı kaymaz)."""
+    import wave
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-f", "s16le", "-ac", "1", "-ar", "44100", "-"],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
+    sr, f = 44100, int(0.015 * 44100)
+    for s0, e0 in ranges:
+        i0, i1 = max(0, int(s0 * sr)), min(len(a), int(e0 * sr))
+        if i1 - i0 <= 2 * f:
+            continue
+        g = np.zeros(i1 - i0, dtype=np.float32)
+        g[:f] = np.linspace(1, 0, f)
+        g[-f:] = np.linspace(0, 1, f)
+        a[i0:i1] *= g
+    with wave.open(out_wav, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(np.clip(a, -32768, 32767).astype(np.int16).tobytes())
     return out_wav
 
 
@@ -522,8 +602,14 @@ STYLE = ("graphic novel noir illustration, bold ink lines, dramatic chiaroscuro 
 AI_STATE = {"used": 0, "dead": False}
 
 
-def ai_scene_prompts(paragraphs, topic=""):
-    """Her paragraf için 3 İngilizce sahne tarifi (yapay zeka görseli için). Başarısızsa None."""
+BANNED_SCENE = re.compile(r"newspaper|document|paper|book|screen|monitor|sign\b|signboard|billboard|poster|board|"
+                          r"notebook|phone|scoreboard|jersey|shirt number|letter|text|label|banner|bookshel|library|map\b|chart|ticket|banknote|contract|file\b", re.I)
+
+
+def ai_scene_prompts(paragraphs, topic="", counts=None):
+    """Her paragraf için, anlatım sırasına göre cümleye bağlı İngilizce sahne tarifleri (yapay zeka görseli için).
+    counts[k] = o paragrafta kaç görsel gerekiyor (süreye göre). Önce hikâyenin kişileri için SABİT bir görünüm
+    tarifi çıkarılır ve her sahnede aynen kullanılır: böylece aynı kişi her karede aynı görünür. Başarısızsa None."""
     try:
         sys.path.insert(0, HERE)
         import script_writer as sw
@@ -531,27 +617,43 @@ def ai_scene_prompts(paragraphs, topic=""):
         if not key:
             return None
         models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
+        counts = counts or [3] * len(paragraphs)
+        full = "\n".join(paragraphs)[:12000]
+        cast = {}
+        try:
+            _, cd = sw.generate(key, models,
+                f"Video konusu: {topic}. Aşağıdaki Türkçe belgesel anlatımındaki tekrar eden kişileri ve ana mekânları çıkar. "
+                "Her biri için görsel üretim yapay zekasına verilecek SABİT, kısa İngilizce görünüm tarifi yaz (yaş aralığı, yapı, saç, "
+                "kıyafet, renkler; mekân için mimari, ışık, renk). Gerçek kişinin yüzünü taklit etme, sadece genel tip. Herkes yetişkin.\n\n"
+                f"{full}\n\nSadece JSON: {{\"cast\": {{\"Türkçe ad veya rol\": \"English fixed look\"}}}}",
+                json_out=True, temperature=0.3, max_tokens=2000)
+            cast = {k: v for k, v in (cd.get("cast") or {}).items() if isinstance(v, str)}
+        except Exception as e:
+            log(f"   [karakter tarifi alınamadı] {str(e)[:100]}")
+        cast_txt = "\n".join(f"- {k}: {v}" for k, v in cast.items())
         out = []
-        for i in range(0, len(paragraphs), 12):
-            chunk = paragraphs[i:i + 12]
-            listing = "\n".join(f"{j + 1}. {p[:400]}" for j, p in enumerate(chunk))
+        for i in range(0, len(paragraphs), 6):
+            chunk = paragraphs[i:i + 6]
+            need = counts[i:i + 6]
+            listing = "\n".join(f"{j + 1}. [{need[j]} sahne] {p[:700]}" for j, p in enumerate(chunk))
             prompt = (
-                f"Video konusu: {topic}. Aşağıdaki Türkçe belgesel anlatımının her paragrafı için, anlatılan şeyi BİREBİR gösteren 3 farklı "
-                "İngilizce sahne tarifi yaz (görsel üretim yapay zekası için). Somut ol: mekân, nesne, ışık, eylem "
-                "(ör. 'a bank employee's empty desk at night with a glowing computer screen showing a long row of "
-                "numbers'). Gerçek kişileri, ünlüleri, marka ve logoları anlatma. Üzerinde yazı olabilecek HİÇBİR nesne olmasın: gazete, belge, kâğıt, kitap, ekran, "
-                "tabela, pano, afiş, tahta, defter, telefon, skor tabelası, forma numarası, kitaplık YASAK (yapay zeka bunlara anlamsız harf basıyor); "
-                "bunların yerine manzara, bina cephesi (yazısız), stadyum, çim, tünel, koridor, silüet, eller, eşya, ışık kullan; insanlar "
-                "gerekiyorsa arkadan, siluet ya da uzaktan göster. Karakterler her zaman yetişkin olsun (çocuk ya da genç gösterme). "
-                "Her tarif tek cümle, 15-30 kelime.\n\n"
-                f"{listing}\n\nSadece JSON: {{\"scenes\": [[\"a\",\"b\",\"c\"], ...]}} ({len(chunk)} liste)")
-            _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=6000)
+                f"Video konusu: {topic}. Aşağıda Türkçe belgesel anlatımının paragrafları var; her paragrafın başında kaç sahne "
+                "istendiği yazıyor. Her paragraf için TAM o sayıda İngilizce sahne tarifi yaz. Sahneler anlatım SIRASINI izlesin: "
+                "1. sahne paragrafın ilk cümlesini, son sahne son cümlesini göstersin; her sahne o anda SÖYLENEN şeyi birebir göstersin "
+                "(genel ruh hali değil, somut olay: kim, nerede, ne yapıyor). Aynı paragraftaki sahneler aynı mekânda ve aynı ışıkta "
+                "devam etsin, kamera açısı değişsin (geniş plan, yakın plan, detay). Kişiler geçtiğinde aşağıdaki SABİT görünüm "
+                "tarifini kelimesi kelimesine sahnenin içine yaz:\n"
+                f"{cast_txt or '- (sabit kişi yok)'}\n"
+                "Gerçek kişileri, ünlüleri, marka ve logoları adıyla anlatma. Üzerinde yazı olabilecek HİÇBİR nesne olmasın: gazete, "
+                "belge, kâğıt, kitap, ekran, tabela, pano, afiş, tahta, defter, telefon, skor tabelası, forma numarası YASAK "
+                "(yapay zeka bunlara anlamsız harf basıyor); bunların yerine mekân, yüz ifadesi, eller, eşya, ışık, silüet kullan. "
+                "Karakterler her zaman yetişkin. Her tarif tek cümle, 20-40 kelime.\n\n"
+                f"{listing}\n\nSadece JSON: {{\"scenes\": [[\"...\", ...], ...]}} ({len(chunk)} liste)")
+            _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=8000)
             sc = data.get("scenes", [])
             for j in range(len(chunk)):
-                q = [x for x in (sc[j] if j < len(sc) else []) if isinstance(x, str) and len(x) > 10
-                     and not re.search(r"newspaper|document|paper|book|screen|monitor|sign\b|signboard|billboard|poster|board|"
-                                       r"notebook|phone|scoreboard|jersey|shirt number|letter|text|label|banner|bookshel|library|map\b|chart|ticket|banknote|contract|file\b", x, re.I)]
-                out.append(q[:3])
+                q = [x for x in (sc[j] if j < len(sc) else []) if isinstance(x, str) and len(x) > 10 and not BANNED_SCENE.search(x)]
+                out.append(q[:max(1, need[j])])
         return out
     except Exception as e:
         log(f"   [sahne tarifleri alınamadı] {str(e)[:120]}")
@@ -595,36 +697,48 @@ def _cf_flux(prompt, orientation, dest):
 AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead": False}
 
 
+TOGETHER_MODEL = os.environ.get("TOGETHER_MODEL", "black-forest-labs/FLUX.2-pro")
+PAID_MAX = int(os.environ.get("AI_PAID_MAX", "130"))          # video başına üst sınır (~0,03 $ x 130 = ~4 $)
+
+
 def _together_image(prompt, orientation, dest):
-    """Together AI ücretsiz FLUX.1-schnell (TOGETHER_API_KEY varsa)."""
+    """Together AI ücretli FLUX.2 [pro] (TOGETHER_API_KEY varsa). Görsel başına ~0,03 $."""
     key = os.environ.get("TOGETHER_API_KEY", "").strip()
-    if not key or AI_PROV["together_dead"]:
+    if not key or AI_PROV["together_dead"] or AI_PROV.get("paid_used", 0) >= PAID_MAX:
         return None
     import base64
     w, h = (1280, 720) if orientation == "landscape" else (720, 1280)
-    body = {"model": "black-forest-labs/FLUX.1-schnell-Free", "prompt": (prompt + ", " + STYLE)[:1500],
-            "width": w, "height": h, "steps": 4, "n": 1, "response_format": "b64_json"}
+    body = {"model": TOGETHER_MODEL, "prompt": (prompt + ", " + STYLE)[:1500],
+            "width": w, "height": h, "n": 1, "response_format": "b64_json"}
+    if "schnell" in TOGETHER_MODEL.lower():
+        body["steps"] = 4
     for attempt in range(4):
         req = urllib.request.Request("https://api.together.xyz/v1/images/generations", data=json.dumps(body).encode(),
                                      method="POST", headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": UA})
         try:
-            with urllib.request.urlopen(req, timeout=150) as r:
+            with urllib.request.urlopen(req, timeout=180) as r:
                 res = json.load(r)
+            d0 = res["data"][0]
+            if d0.get("b64_json"):
+                data = base64.b64decode(d0["b64_json"])
+            else:
+                data = urllib.request.urlopen(urllib.request.Request(d0["url"], headers={"User-Agent": UA}), timeout=120).read()
             with open(dest, "wb") as f:
-                f.write(base64.b64decode(res["data"][0]["b64_json"]))
+                f.write(data)
+            AI_PROV["paid_used"] = AI_PROV.get("paid_used", 0) + 1
             return dest
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "ignore")[:160]
-            if e.code == 429:
-                time.sleep(15 * (attempt + 1))
+            msg = e.read().decode("utf-8", "ignore")[:200]
+            if e.code in (429, 500, 502, 503):
+                time.sleep(10 * (attempt + 1))
                 continue
-            log(f"   [Together hata] {e.code} {msg[:100]}")
+            log(f"   [Together hata] {e.code} {msg[:150]}")
             if e.code in (401, 402, 403, 404):
                 AI_PROV["together_dead"] = True
             return None
         except Exception as e:
             log(f"   [Together hata] {str(e)[:100]}")
-            return None
+            time.sleep(5)
     return None
 
 
@@ -664,8 +778,8 @@ def _pollinations_image(prompt, orientation, dest):
 
 
 def cf_image(prompt, orientation, dest):
-    """Sağlayıcı havuzu: Cloudflare → Together (ücretsiz FLUX) → Pollinations. Hiçbiri olmazsa None (stok devreye girer)."""
-    return _cf_flux(prompt, orientation, dest) or _together_image(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
+    """Sağlayıcı havuzu: Together (ücretli FLUX.2 pro, kaliteli) → Cloudflare (ücretsiz) → Pollinations. Hiçbiri olmazsa None."""
+    return _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
 
 
 def ai_clips(scenes, orientation, workdir, tag, need):
@@ -677,6 +791,7 @@ def ai_clips(scenes, orientation, workdir, tag, need):
     return out
 
 
+SCENE_SEC = float(os.environ.get("SCENE_SEC", "5.5"))     # her kaç saniyede bir yeni görsel
 LAND_W = int(os.environ.get("LAND_W", "3840"))
 LAND_H = LAND_W * 9 // 16
 CREDITS = {}
@@ -1387,6 +1502,16 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         log("Okuma kontrolü: %d kesim, %d yutulan" % (len(cuts), len(swallowed)))
     except Exception as e:
         log("Okuma kontrolü atlandı: " + str(e)[:120])
+    try:        # cümle aralarındaki "ah, uh, ıı" seslerini sustur
+        fills = find_fillers(wav, wh, words_all)
+        if fills:
+            wav = mute_ranges(wav, fills, os.path.join(workdir, "voice_dolgusuz.wav"))
+            fset = [(a, b) for a, b in fills]
+            wh = [w for w in wh if not (FILLER_RE.match(norm_word(w[0]) or "-") and any(a <= w[1] and w[2] <= b for a, b in fset))]
+            kontrol.append(f"Cümle aralarında {len(fills)} 'ah/uh' benzeri ses bulup susturdum.")
+        log(f"Dolgu sesi temizliği: {len(fills)} yer")
+    except Exception as e:
+        log("Dolgu temizliği atlandı: " + str(e)[:120])
     times = align(words_all, wh, total)
     # paragraf zamanları
     idx, para_idx = 0, []
@@ -1444,7 +1569,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     topic = meta.get("BAŞLIK", "")
     fb = [x.strip() for x in (meta.get("ARAMA") or "").split(";") if x.strip()]
     queries = gemini_queries(paras, topic, fb or None)
-    scenes = ai_scene_prompts(paras, topic) if (os.environ.get("CF_API_TOKEN") or os.environ.get("GEMINI_API_KEY")) else None
+    scene_counts = [max(1, min(10, round((e - s) / (4.0 if k < hook_n else SCENE_SEC)))) for k, (s, e) in enumerate(ptimes)]
+    scenes = ai_scene_prompts(paras, topic, scene_counts) if os.environ.get("GEMINI_API_KEY") else None
+    log(f"Sahne planı: {sum(scene_counts)} görsel (her {SCENE_SEC:.1f} sn'de bir, cümleye bağlı)")
     used = set()
     photo_map, photo_uses = {}, {}
     CREDITS.clear()
@@ -1498,7 +1625,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         ph.append({"path": it["path"], "duration": 999, "still": True, "photo": True})
                         CREDITS.setdefault(it["path"], it["credit"])
             clips = mix_clips(scenes[k] if scenes else None, queries[k], "landscape", workdir, f"{tag}{k}", d, used, search,
-                              ph, per=4.0 if tag == "h" else 8.0)
+                              ph, per=4.0 if tag == "h" else SCENE_SEC)
             if not clips:
                 fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
                 clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
