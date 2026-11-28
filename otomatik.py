@@ -24,6 +24,7 @@ def pick():
 
 
 def main():
+    os.environ["NO_WHISPER_PROMPT"] = "1"      # temiz klon sesde ipucu metni Whisper'ı yanıltıyor
     cidf = os.path.join(HERE, ".chat", "id")
     chat = open(cidf).read().strip() if os.path.exists(cidf) else None
     say = (lambda t: ti.say(chat, t)) if chat else print

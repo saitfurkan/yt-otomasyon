@@ -348,6 +348,7 @@ def qa_check(video, words_all, times, t_hook, transcribe_fn=None):
                           sorted(range(len(diffs)), key=lambda x: -abs(diffs[x]))[:12]]
         if len(diffs) < 0.25 * len(words_all):
             out["notlar"].append("uyarı: sesin çoğu yazıya çevrilemedi, altyazı doğrulaması sınırlı kaldı")
+        diffs_o, idxs_o = list(diffs), list(idxs)
         if diffs:
             diffs.sort()
             med = diffs[len(diffs) // 2]
@@ -356,6 +357,10 @@ def qa_check(video, words_all, times, t_hook, transcribe_fn=None):
             out["kayma_p90"] = round(max(abs(diffs[int(len(diffs) * 0.1)]), abs(tail)), 2)
             bad = sum(1 for d in diffs if abs(d) > 2.5) / len(diffs)     # cümle sonlarındaki Whisper uzatmaları sayılmasın
             out["kotu_oran"] = round(bad, 2)
+            head = [diffs_o[x] for x in range(len(diffs_o)) if idxs_o[x] < 25]
+            if len(head) >= 6 and sorted(abs(x) for x in head)[len(head) // 2] > 1.2:      # videonun başı kaymışsa
+                out["ok"] = False
+                out["notlar"].append("videonun başında altyazı ile ses tutmuyor")
             if abs(med) > 0.6 or bad > 0.25:
                 out["ok"] = False
                 out["notlar"].append(f"altyazı ile ses tutmuyor (medyan {med:+.1f} sn, {bad:.0%} kelime 2,5 sn'den fazla kaymış)")
@@ -1339,7 +1344,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     total = duration(wav)
     log(f"Temiz ses: {total:.0f} sn")
     words_all = [w for p in paras for w in p.split()]
-    wh = (transcribe_fn or transcribe)(wav, " ".join(words_all[:60]))
+    wh = (transcribe_fn or transcribe)(wav, "" if os.environ.get("NO_WHISPER_PROMPT") else " ".join(words_all[:60]))
     log(f"Whisper: {len(wh)} kelime")
     kontrol = []
     try:        # kayıt, senaryodan farklı bir "deneme okumasıyla" başlıyorsa baştan at
