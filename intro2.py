@@ -297,21 +297,28 @@ def render(tag, imgs, wav, out):
     return finish(raw, wav, out, tag)
 
 
+VOICE_AT = 1.1           # giriş sesindeki konuşma bu kadar gecikmeli başlar (make_ident ile aynı)
+
+
 def finish(raw, wav, out, tag):
-    # ses: giriş sesi + her kesmede kısa deklanşör/vuruş
-    hits = os.path.join(WORK, f"{tag}_hits.wav")
-    flt = []
-    for i, c in enumerate(CUTS[1:] + [T_TITLE]):
-        ms = int(c * 1000)
-        flt.append(f"[{i}:a]highpass=f=1800,afade=t=out:st=0:d=0.09,volume=0.5,adelay={ms}|{ms}[h{i}]")
-    ins = []
-    for _ in range(len(CUTS)):
-        ins += ["-f", "lavfi", "-i", "anoisesrc=d=0.12:c=white:a=0.6"]
-    mix = "".join(f"[h{i}]" for i in range(len(CUTS)))
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + ins + ["-filter_complex",
-                    ";".join(flt) + f";{mix}amix=inputs={len(CUTS)}:normalize=0,apad[o]", "-map", "[o]", "-t", f"{D}",
-                    "-ar", "44100", "-ac", "1", hits], check=True)
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", wav, "-i", hits, "-filter_complex",
+    """Ses: önce kısa, alçak bir vuruş ve yükselen uğultu (konuşma başlamadan biter); konuşma tek başına, altında efekt
+    yok; konuşma bitince tam sessizlik."""
+    voice = os.path.join(WORK, "ses_temiz.wav")
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", os.path.join(HERE, "assets", "ident.wav"), "-af",
+                    "highpass=f=100,deesser=i=0.4:m=0.5:f=0.5,equalizer=f=150:t=q:w=1:g=2,"
+                    "acompressor=threshold=-20dB:ratio=2:attack=10:release=200,volume=2.2,alimiter=limit=0.8:attack=5:release=60,"
+                    f"afade=t=in:d=0.04,areverse,afade=t=in:d=0.25,areverse,adelay={int(VOICE_AT * 1000)}|{int(VOICE_AT * 1000)},apad",
+                    "-t", f"{D}", "-ar", "44100", "-ac", "1", voice], check=True)
+    fx = os.path.join(WORK, f"{tag}_fx.wav")
+    v0 = VOICE_AT + 0.3                    # efektler konuşmanın ilk hecesinde tamamen susmuş olur
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi", "-i", "sine=f=46:d=2", "-f", "lavfi", "-i", "anoisesrc=d=2:c=brown:a=0.5",
+                    "-filter_complex",
+                    f"[0:a]volume=1.2,afade=t=out:st=0.1:d={v0 - 0.2:.2f}[s];"
+                    f"[1:a]lowpass=f=260,afade=t=in:d=0.3,afade=t=out:st=0.5:d={v0 - 0.6:.2f},volume=0.7[n];"
+                    f"[s][n]amix=inputs=2:normalize=0,atrim=0:{v0:.2f},apad[o]",
+                    "-map", "[o]", "-t", f"{D}", "-ar", "44100", "-ac", "1", fx], check=True)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", voice, "-i", fx, "-filter_complex",
                     "[0:v]scale=3840:2160:flags=lanczos,format=yuv420p[v];[1:a][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
                     "-map", "[v]", "-map", "[a]", "-t", f"{D}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                     "-maxrate", "20M", "-bufsize", "40M", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
@@ -323,8 +330,10 @@ def render_wall(wav, out):
     başlık ortadaki siyah panoya harf harf iner."""
     global VIG
     VIG = vignette()
+    import board_title as bt
     src = Image.open(WALL).convert("RGB").resize((2560, 1440), Image.LANCZOS)
-    src = ImageEnhance.Contrast(src).enhance(1.08)
+    src = ImageEnhance.Color(ImageEnhance.Contrast(src).enhance(1.04)).enhance(0.82)     # eski, sönük ton
+    src_t = bt.stamp(src)                    # aynı duvar, panoda yazı (kamera ile birlikte hareket eder)
     random.seed(3)
     np.random.seed(3)
     raw = os.path.join(WORK, "D_raw.mp4")
@@ -347,7 +356,10 @@ def render_wall(wav, out):
             cx, cy = bx + (1280 - bx) * e, by + (720 - by) * e
         ch = cw * 9 / 16
         box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
-        fr = src.crop(box).resize((W, H), Image.BICUBIC)
+        # yazı, lamba bir an titreyip geri yandığında panoda belirir (zıplama yok, yerinde durur)
+        a_t = 0.0 if t < T_TITLE else min(1.0, (t - T_TITLE) / 0.5)
+        base = src if a_t == 0 else (src_t if a_t >= 1 else Image.blend(src, src_t, a_t))
+        fr = base.crop(box).resize((W, H), Image.BICUBIC)
         if si < 4:
             fr = fr.filter(ImageFilter.UnsharpMask(3, 80, 2))
         dt = t - CUTS[si]
@@ -356,9 +368,10 @@ def render_wall(wav, out):
         # başlık: panonun ekrandaki yeri
         sc = W / cw
         yc = H / 2 + (by - cy) * sc
-        fr = draw_title(fr, t, "D", size=int(225 * sc), yc=yc) if t >= T_TITLE else fr
         arr = np.asarray(fr).astype(np.float32) * VIG
-        flick = 1 + 0.05 * math.sin(t * 23) * math.sin(t * 7.3) + (-0.12 if 2.0 < t < 2.08 else 0)   # lamba titremesi
+        flick = 1 + 0.04 * math.sin(t * 23) * math.sin(t * 7.3)          # lamba titremesi
+        if T_TITLE - 0.25 < t < T_TITLE - 0.12 or T_TITLE - 0.05 < t < T_TITLE + 0.02:
+            flick *= 0.45                                                  # yazı gelmeden lamba iki kez göz kırpar
         arr *= flick
         if si > 0 and dt < 0.16:
             arr = arr + (255 - arr) * (1 - dt / 0.16) ** 2
@@ -380,7 +393,8 @@ def banner_title(out):
     W0, H0 = W, H
     W, H = 2560, 1440
     try:
-        img = draw_title(src, T_TITLE + 3.0, "D", size=205, yc=BOARD[1] - 10)
+        import board_title as bt
+        img = bt.stamp(src, max_h=330, cy=712)
     finally:
         W, H = W0, H0
     img.save(out, quality=95)
@@ -399,10 +413,10 @@ def main():
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))
         prev = os.path.join(WORK, "onizleme2_D.mp4")
         ti.make_preview(out, prev)
-        ti.send_video(cid, prev, "Intro D — Duvar: beğendiğin kapaktaki dosya duvarı hareketlendi, başlık ortadaki panoya iniyor")
+        ti.send_video(cid, prev, "Intro D (düzeltilmiş): yazı panoya oturuyor, zıplama yok, renkler eskitildi; efektler sen konuşmaya başlamadan biter, konuşma bitince tam sessizlik. Bundan sonraki videolarda bu giriş kullanılacak.")
         bn = banner_title(os.path.join(OUT, "kanal_kapak_yeni.jpg"))
         subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"document=@{bn}", "-F",
-                        "caption=Yeni kanal kapağı: aynı duvar, sadece modern SON TANIK yazısı (2560x1440)", f"{ti.API}/sendDocument"],
+                        "caption=Yeni kanal kapağı: SON TANIK aynı boyda, panoya basılmış gibi. Telefonda görünen orta alana sığıyor (2560x1440)", f"{ti.API}/sendDocument"],
                        capture_output=True)
     sent = ["D"] if "D" in sec else []
     for tag, (name, prompts, style) in KONSEPT.items():
