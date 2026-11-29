@@ -97,9 +97,20 @@ def audio_of(msg):
 
 
 def next_slot(n):
-    """n. video için yayın zamanı: yarın 16:00 UTC (19:00 Türkiye) + n gün."""
-    d = datetime.datetime.utcnow().date() + datetime.timedelta(days=1 + n)
-    return datetime.datetime(d.year, d.month, d.day, 16, 0).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """Yayın zamanı (Türkiye = UTC+3). n=0 ana video: 18:00 TR (en az 1 saat sonrası, bugün olmazsa yarın).
+    n=1 ilk Short: ana videoyla aynı gün 21:30 TR. n>=2 diğer Short'lar: sonraki günlerde 12:30 TR."""
+    now = datetime.datetime.utcnow()
+    d = now.date()
+    main = datetime.datetime(d.year, d.month, d.day, 15, 0)
+    if main < now + datetime.timedelta(hours=1):
+        main += datetime.timedelta(days=1)
+    if n == 0:
+        t = main
+    elif n == 1:
+        t = main.replace(hour=18, minute=30)
+    else:
+        t = (main + datetime.timedelta(days=n - 1)).replace(hour=9, minute=30)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def publish(chat, spath, info, shorts_only=False):

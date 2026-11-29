@@ -1,8 +1,6 @@
 name: Otomatik video (klon ses)
 
 on:
-  schedule:
-    - cron: "17 5 * * *"
   workflow_dispatch:
     inputs:
       senaryo:

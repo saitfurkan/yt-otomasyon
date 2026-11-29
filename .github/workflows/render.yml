@@ -30,6 +30,11 @@ jobs:
           path: .ses
           key: ses-yok
           restore-keys: ses-
+      - name: Konu secimini oku (Telegram'da yazilan numara)
+        continue-on-error: true
+        run: python secim.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       - name: Telegram'i kontrol et
         id: probe
         run: |
