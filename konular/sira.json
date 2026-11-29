@@ -1,0 +1,7 @@
+{
+ "dongu": ["GÜNCEL", "TÜRKİYE SİSTEM", "YABANCI SİSTEM"],
+ "sonraki": "YABANCI SİSTEM",
+ "yabanci_ulke_sirasi": ["İtalya", "Hong Kong", "Meksika", "Asya (Japonya, Güney Kore, Tayland, Filipinler...)", "Brezilya"],
+ "son_yabanci_ulke": null,
+ "not": "Her 2 günde bir liste gelir; liste tek türden 3 seçenek içerir. Döngü: GÜNCEL -> TÜRKİYE SİSTEM -> YABANCI SİSTEM. 29 Kasım: Türkiye Sistem (yasa dışı bahis ağı) elle yazıldı."
+}
