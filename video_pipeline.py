@@ -734,7 +734,10 @@ def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
             _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=8000)
             sc = data.get("scenes", [])
             for j in range(len(chunk)):
-                q = [x for x in (sc[j] if j < len(sc) else []) if isinstance(x, str) and len(x) > 10 and not BANNED_SCENE.search(x)]
+                # yazı taşıyabilecek nesne geçen sahne atılmaz (yoksa paragraf görselsiz kalıp yazılı karta düşüyordu):
+                # nesne bulanık ve yazısız istenir
+                q = [(x + ", any paper or surface is blank and out of focus, no readable writing") if BANNED_SCENE.search(x) else x
+                     for x in (sc[j] if j < len(sc) else []) if isinstance(x, str) and len(x) > 10]
                 out.append(q[:max(1, need[j])])
         return out
     except Exception as e:
@@ -916,13 +919,102 @@ def cf_image(prompt, orientation, dest):
     return _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
 
 
-def ai_clips(scenes, orientation, workdir, tag, need):
+def ai_clips(scenes, orientation, workdir, tag, need, stockq=None, used=None):
+    """Her sahne için bir görsel: sahneye gerçek görüntü uyuyorsa (stockq) 4K stok video, yoksa yapay zeka çizimi."""
     out = []
     for i, sc in enumerate((scenes or [])[:need]):
+        q = (stockq or [])[i] if stockq and i < len(stockq) else ""
+        if q and used is not None:
+            v = fetch_stock(q, orientation, workdir, used)
+            if v:
+                out.append(v)
+                continue
         p = cf_image(sc, orientation, os.path.join(workdir, f"ai_{tag}_{i}.png"))
         if p:
             out.append({"path": p, "duration": 999, "still": True})
     return out
+
+
+_STOP = {"a", "an", "the", "of", "in", "on", "at", "with", "and", "to", "old", "close", "up", "view", "shot"}
+
+
+def fetch_stock(query, orientation, workdir, used):
+    """Pexels'ten aramaya GERÇEKTEN uyan (sayfa adında arama kelimesi geçen) en yüksek çözünürlüklü (4K) video."""
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key or STOCK_STATE["n"] >= STOCK_MAX:
+        return None
+    try:
+        url = ("https://api.pexels.com/videos/search?" + urllib.parse.urlencode(
+            {"query": query, "orientation": orientation, "size": "large", "per_page": 15}))
+        req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            data = json.load(r)
+    except Exception as e:
+        log(f"   [stok arama hatası] {query}: {str(e)[:80]}")
+        return None
+    words = [w for w in re.findall(r"[a-z]+", query.lower()) if w not in _STOP and len(w) > 2]
+    for v in data.get("videos", []):
+        if v["id"] in used or not (5 <= (v.get("duration") or 0) <= 40):
+            continue
+        slug = (v.get("url") or "").lower()
+        if words and not any(w[:5] in slug for w in words):      # alakasız görüntü olmasın
+            continue
+        files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4" and f.get("width")]
+        big = "width" if orientation == "landscape" else "height"
+        files = [f for f in files if f[big] >= 1920 and f[big] <= 4096]
+        if not files:
+            continue
+        f = max(files, key=lambda f: f[big])
+        try:
+            p = download(f["link"], os.path.join(workdir, f"px_{v['id']}.mp4"))
+        except Exception as e:
+            log(f"   [stok indirilemedi] {v['id']}: {str(e)[:60]}")
+            continue
+        used.add(v["id"])
+        STOCK_STATE["n"] += 1
+        CREDITS.setdefault(p, "Pexels")
+        log(f"   gerçek görüntü: '{query}' -> {f['width']}x{f['height']}")
+        return {"path": p, "duration": duration(p)}
+    return None
+
+
+STOCK_MAX = int(os.environ.get("STOK_MAX", "40"))
+STOCK_STATE = {"n": 0}
+
+
+def stock_plan(groups, topic=""):
+    """Her cümle grubu için: söylenen şey gerçek stok videoyla birebir gösterilebiliyorsa İngilizce arama, yoksa ''."""
+    try:
+        sys.path.insert(0, HERE)
+        import script_writer as sw
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not key or not os.environ.get("PEXELS_API_KEY", "").strip():
+            return None
+        models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
+        out = []
+        for i in range(0, len(groups), 7):
+            gch = groups[i:i + 7]
+            listing = "\n".join(f"{j + 1}. " + " ".join(f"({chr(97 + q)}) {g[:260]}" for q, g in enumerate(gs)) for j, gs in enumerate(gch))
+            prompt = (
+                f"Video konusu: {topic}. Türkçe belgesel anlatımının paragrafları cümle gruplarına (a), (b)... bölündü. "
+                "Videoda çizimlerin arasına GERÇEK stok video da koyacağız. Her grup için karar ver: o anda söylenen şey, insan yüzü "
+                "gerektirmeyen gerçek bir görüntüyle (mekân, şehir, hava, doğa, nesne, eller, araç, gece sokağı, otel koridoru, "
+                "müze salonu, altın takı, polis arabası, mahkeme binası dışı gibi) BİREBİR gösterilebiliyorsa 2-4 kelimelik İngilizce "
+                "Pexels araması yaz. Belirli bir kişinin yaptığı belirli bir şey anlatılıyorsa, ya da gerçek görüntü sadece genel "
+                "bir ruh hali verecekse boş \"\" yaz. Grupların yaklaşık üçte birini doldur, yarısını geçme. Ardışık iki grubu "
+                "nadiren doldur.\n\n"
+                f"{listing}\n\nSadece JSON: {{\"stock\": [[\"...\" ya da \"\", ...], ...]}} ({len(gch)} liste, her biri grup sayısı kadar)")
+            _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.3, max_tokens=4000)
+            st = data.get("stock", [])
+            for j, gs in enumerate(gch):
+                row = st[j] if j < len(st) and isinstance(st[j], list) else []
+                out.append([(row[q].strip() if q < len(row) and isinstance(row[q], str) else "") for q in range(len(gs))])
+        n = sum(1 for r in out for x in r if x)
+        log(f"Gerçek görüntü planı: {n} sahne stok video")
+        return out
+    except Exception as e:
+        log(f"   [stok planı alınamadı] {str(e)[:120]}")
+        return None
 
 
 SCENE_SEC = float(os.environ.get("SCENE_SEC", "5.5"))     # her kaç saniyede bir yeni görsel
@@ -931,11 +1023,11 @@ LAND_H = LAND_W * 9 // 16
 CREDITS = {}
 
 
-def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photos=None, per=8.0):
+def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photos=None, per=8.0, stockq=None):
     """Paragraf süresine göre yapay zeka görselleri ve stok videoyu dönüşümlü dizer (hareket + konu bağı)."""
     total_n = max(1, round(d / per))
     n_ai = min(10, len(scenes)) if scenes else 0          # sahne planındaki her cümle grubu için bir görsel
-    ai = ai_clips(scenes, orientation, workdir, tag, n_ai)
+    ai = ai_clips(scenes, orientation, workdir, tag, n_ai, stockq, used)
     vids = []
     if os.environ.get("STOK_VIDEO") == "1":      # alakasız stok görüntü sorun çıkardı: varsayılan kapalı
         vids = fetch_clips(queries, orientation, workdir, used, need=max(1, total_n - len(ai)) if len(ai) < total_n else 0, search=search)
@@ -1476,6 +1568,14 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
 def make_ident(ident_voice, out_mp4, out_wav, workdir):
     """Karanlık ekran, yankılı ses, dalga formu -> 'SON TANIK' + sentetik vuruş. ident_voice yoksa sadece vuruş."""
     D = IDENT_SECONDS
+    fixed = os.path.join(HERE, "assets", "intro.mp4")          # onaylanmış sabit giriş varsa her videoda o kullanılır
+    if os.path.exists(fixed) and not os.environ.get("ESKI_INTRO"):
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fixed, "-vn", "-ac", "1", "-ar", "44100",
+             "-af", f"apad", "-t", f"{D}", out_wav])
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fixed, "-an", "-t", f"{D}", "-vf",
+             f"scale={LAND_W}:{LAND_H}:flags=lanczos,fps=30,format=yuv420p,tpad=stop_mode=clone:stop_duration=1",
+             "-frames:v", str(round(D * 30)), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out_mp4])
+        return out_mp4, out_wav
     voice = os.path.join(workdir, "ident_voice.wav")
     if ident_voice and os.path.exists(ident_voice):
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", ident_voice, "-af",
@@ -1638,6 +1738,25 @@ def mix_ambient(voice_wav, ambient_wav, out_wav, quiet_from=None, quiet_to=None,
     return out_wav
 
 
+SHORT_AF = "loudnorm=I=-14:TP=-1.5:LRA=11"      # telefonda yüksek ve net: Shorts için standart ses seviyesi
+
+
+def short_has_voice(path, transcribe_fn=None):
+    """Short'un ses kanalında gerçekten konuşma var mı (yalnız müzik değil)? Dosyadan sesi çıkarıp yazıya döker."""
+    try:
+        wav = path + ".chk.wav"
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-t", "20", wav])
+        fn = transcribe_fn or transcribe
+        words = fn(wav)
+        os.remove(wav)
+        n = len(words or [])
+        log(f"   [short ses kontrolü] {n} kelime duyuldu")
+        return n >= 8
+    except Exception as e:
+        log(f"   [short ses kontrolü yapılamadı] {str(e)[:100]}")
+        return True
+
+
 def pick_shorts(paras, para_times, hook_n, count=3, lo=30.0, hi=58.0):
     """(başlangıç_paragraf, bitiş_paragraf) pencereleri: kanca ile başlayan 1, sonra 'bence/derim' yoğun yerler."""
     wins = []
@@ -1797,6 +1916,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     scenes = ai_scene_prompts(paras, topic, scene_counts, groups=[[g[0] for g in gs] for gs in pgroups]) \
         if os.environ.get("GEMINI_API_KEY") else None
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
+    stockq = stock_plan([[g[0] for g in gs] for gs in pgroups], topic) if scenes else None
     used = set()
     photo_map, photo_uses = {}, {}
     CREDITS.clear()
@@ -1836,6 +1956,8 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     hook_video = os.path.join(workdir, "hook_v.mp4")
     main_video = os.path.join(workdir, "main_v.mp4")
 
+    last_ai = []
+
     def visuals_for(plist, out, tag):
         parts = []
         for k in plist:
@@ -1850,10 +1972,19 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         ph.append({"path": it["path"], "duration": 999, "still": True, "photo": True})
                         CREDITS.setdefault(it["path"], it["credit"])
             clips = mix_clips(scenes[k] if scenes else None, queries[k], "landscape", workdir, f"{tag}{k}", d, used, search,
-                              ph, per=4.0 if tag == "h" else SCENE_SEC)
-            if not clips:
-                fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
-                clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
+                              ph, per=4.0 if tag == "h" else SCENE_SEC,
+                              stockq=(stockq[k] if stockq and k < len(stockq) and tag != "h" else None))
+            if not clips:          # görsel üretilemediyse: yazılı kart yerine önce gerçek görüntü, sonra önceki sahne
+                clips = fetch_clips(queries[k], "landscape", workdir, used, need=max(1, round(d / 7)), search=search) \
+                    if os.environ.get("PEXELS_API_KEY") else []
+                if not clips and last_ai:
+                    clips = [dict(c) for c in last_ai[-2:]]
+                if not clips:
+                    fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
+                    clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
+            ai_only = [c for c in clips if c.get("still") and not c.get("photo")]
+            if ai_only:
+                last_ai[:] = ai_only
             for trig, cp in cards:
                 if trig and trig in paras[k].lower():
                     clips.insert(min(1, len(clips)), {"path": cp, "duration": 999, "still": True, "photo": True, "card": True, "trig": trig})
@@ -1889,8 +2020,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     sub_times = snap_onsets(wav, sub_times)                    # duraklamadan sonraki kelime: sesin başladığı an
     vid_len = duration(video_full)
     ass = build_subtitles(sub_words, sub_times, os.path.join(workdir, "subs.ass"),
-                          shift_after=t_hook - 0.01, shift=IDENT_SECONDS,
-                          cta=("Devamı gelsin istiyorsan abone ol\\NDestek olduğun için teşekkürler", max(0.0, vid_len - 9.0), vid_len - 0.3))
+                          shift_after=t_hook - 0.01, shift=IDENT_SECONDS)       # sonda ayrıca sarı çağrı yazısı yok (sesle söyleniyor)
     t_main_start = t_hook + IDENT_SECONDS
     final = os.path.join(outdir, "video.mp4")
     ass_esc = ass.replace("\\", "/").replace(":", "\\:")
@@ -1963,14 +2093,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         sa = sass.replace("\\", "/").replace(":", "\\:")
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", swav,
              "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-             "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out])
+             "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
+             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
         first = " ".join(paras[a].split()[:9])
         db = mean_db(out)
-        if db < -40:                 # ses yoksa: yalnızca konuşmayla yeniden birleştir
+        if db < -40 or not short_has_voice(out, transcribe_fn):   # ses ya da konuşma yoksa: yalnızca konuşmayla yeniden birleştir
             log(f"   [short{n} sessiz ({db:.0f} dB), konuşma sesiyle onarılıyor]")
             run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", sdry, "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
-                 "-movflags", "+faststart", out])
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
+                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
             db = mean_db(out)
         shorts.append({"file": out, "from": round(t0, 1), "to": round(t1, 1), "hint": first, "db": round(db, 1)})
         log(f"   short{n}: {t1 - t0:.0f} sn, ses {db:.1f} dB, süre farkı {abs(duration(out) - (t1 - t0)):.2f} sn")

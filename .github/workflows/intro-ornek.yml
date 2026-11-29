@@ -1,0 +1,34 @@
+name: Intro ve kapak ornekleri
+on:
+  workflow_dispatch:
+    inputs:
+      secim:
+        description: "Hangi intro ornekleri (ABC)"
+        default: "ABC"
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg && pip install pillow numpy
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          BFL_API_KEY: ${{ secrets.BFL_API_KEY }}
+          SECIM: ${{ inputs.secim }}
+        run: python intro_ornek.py
+      - name: Ornekleri depoya kaydet
+        run: |
+          git config user.name "otomasyon"
+          git config user.email "otomasyon@users.noreply.github.com"
+          git add brand/intro
+          git commit -m "Intro ve kapak ornekleri [skip ci]" || exit 0
+          git pull --rebase && git push
