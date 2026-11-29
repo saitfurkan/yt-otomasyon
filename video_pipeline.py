@@ -1069,8 +1069,10 @@ _STOP = {"a", "an", "the", "of", "in", "on", "at", "with", "and", "to", "old", "
 def fetch_stock(query, orientation, workdir, used):
     """Pexels'ten aramaya GERÇEKTEN uyan (sayfa adında arama kelimesi geçen) en yüksek çözünürlüklü (4K) video."""
     key = os.environ.get("PEXELS_API_KEY", "").strip()
-    if not key or STOCK_STATE["n"] >= STOCK_MAX:
+    if STOCK_STATE["n"] >= STOCK_MAX:
         return None
+    if not key:
+        return fetch_stock_pixabay(query, orientation, workdir, used)
     try:
         url = ("https://api.pexels.com/videos/search?" + urllib.parse.urlencode(
             {"query": query, "orientation": orientation, "size": "large", "per_page": 15}))
@@ -1106,6 +1108,46 @@ def fetch_stock(query, orientation, workdir, used):
     return None
 
 
+def fetch_stock_pixabay(query, orientation, workdir, used):
+    """Pixabay'den aramaya GERÇEKTEN uyan (etiketlerinde arama kelimesi geçen) en yüksek çözünürlüklü video."""
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode(
+            {"key": key, "q": query[:100], "per_page": 30, "safesearch": "true"})
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40) as r:
+            data = json.load(r)
+    except Exception as e:
+        log(f"   [pixabay arama hatası] {query}: {str(e)[:80]}")
+        return None
+    words = [w for w in re.findall(r"[a-z]+", query.lower()) if w not in _STOP and len(w) > 2]
+    for v in data.get("hits", []):
+        vid = f"pb{v['id']}"
+        if vid in used or not (5 <= (v.get("duration") or 0) <= 40):
+            continue
+        tags = (v.get("tags") or "").lower() + " " + (v.get("pageURL") or "").lower()
+        if words and sum(1 for w in words if w[:5] in tags) < min(2, len(words)):
+            continue                                   # alakasız görüntü olmasın: en az 2 kelime eşleşsin
+        files = [f for f in (v.get("videos") or {}).values() if f.get("url") and f.get("width")]
+        big = "width" if orientation == "landscape" else "height"
+        files = [f for f in files if f.get(big, 0) >= 1920 and (orientation != "landscape" or f["width"] > f["height"])]
+        if not files:
+            continue
+        f = max(files, key=lambda f: f[big])
+        try:
+            p = download(f["url"], os.path.join(workdir, f"pb_{v['id']}.mp4"))
+        except Exception as e:
+            log(f"   [pixabay indirilemedi] {v['id']}: {str(e)[:60]}")
+            continue
+        used.add(vid)
+        STOCK_STATE["n"] += 1
+        CREDITS.setdefault(p, "Pixabay")
+        log(f"   gerçek görüntü (Pixabay): '{query}' -> {f['width']}x{f['height']}")
+        return {"path": p, "duration": duration(p)}
+    return None
+
+
 STOCK_MAX = int(os.environ.get("STOK_MAX", "40"))
 STOCK_STATE = {"n": 0}
 
@@ -1116,7 +1158,7 @@ def stock_plan(groups, topic=""):
         sys.path.insert(0, HERE)
         import script_writer as sw
         key = os.environ.get("GEMINI_API_KEY", "").strip()
-        if not key or not os.environ.get("PEXELS_API_KEY", "").strip():
+        if not key or not (os.environ.get("PEXELS_API_KEY", "").strip() or os.environ.get("PIXABAY_API_KEY", "").strip()):
             return None
         models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
         out = []
@@ -2174,7 +2216,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                               stockq=(stockq[k] if stockq and k < len(stockq) and tag != "h" else None))
             if not clips:          # görsel üretilemediyse: yazılı kart yerine önce gerçek görüntü, sonra önceki sahne
                 clips = fetch_clips(queries[k], "landscape", workdir, used, need=max(1, round(d / 7)), search=search) \
-                    if os.environ.get("PEXELS_API_KEY") else []
+                    if (os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY")) else []
                 if not clips and last_ai:
                     clips = [dict(c) for c in last_ai[-2:]]
                 if not clips:
