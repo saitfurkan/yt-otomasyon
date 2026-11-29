@@ -16,7 +16,7 @@ Ben derim ki: Kapıyı ne kadar kilitlersen kilitle, anahtarı kime verdiğine b
 
 [SON TANIK AÇILIŞ SESİ: "Karar verilmeden önce, son sözü tanık söyler."]
 
-Haziran 1968. Uşak'ın Güre köyü. Yaz sıcağında 5 köylü bir tepeyi kazıyor. O yıllarda define aramak yasak değil. 16 saat kazıyorlar ve sonunda bir taş kapıya çarpıyorlar. İçeride 10 metrekarelik bir oda, bir taş mezar, üstünde bir iskelet. Yanında da yüzlerce altın ve gümüş parça. İçlerinden biri hemen göze çarpıyor: Kanatlı bir denizatı. 2500 yıllık bir altın broş. [duraklama]
+Haziran 1968. Uşak'ın Güre beldesi. Haziran sıcağında 5 köylü bir tepeyi kazıyor. O yıllarda define aramak yasak değil. 16 saat kazıyorlar ve sonunda bir taş kapıya çarpıyorlar. İçeride 10 metrekarelik bir oda, bir taş mezar, üstünde bir iskelet. Yanında da yüzlerce altın ve gümüş parça. İçlerinden biri hemen göze çarpıyor: Kanatlı bir denizatı. 2500 yıllık bir altın broş. [duraklama]
 
 Köylüler bunun ne olduğunu bilmiyor. Bütün hazineyi bir antikacıya 78 bin liraya satıyorlar. Hazine önce kaçakçılara, sonra okyanusun öbür tarafına gidiyor. Ve bir gün New York'taki Metropolitan Müzesi'nin depolarına giriyor. Müzenin kendi açıklamasına göre bedeli 1,5 milyon dolar. [duraklama]
 
