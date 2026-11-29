@@ -11,6 +11,16 @@
 - Bütün sayılar rakamla (2013, 40 milyon dolar, 10 saat, 7'yi). Ondalıkta virgül (2,4 milyon). Binlik ayırıcı nokta (2.904).
 - Kapanış her zaman: izleyiciye bir soru + "Yorumlara yaz." + "Böyle videoların devamını istiyorsan, kanala abone olup beğenebilirsin. Destekler için teşekkürler. [duraklama] Artık son tanık sizsiniz."
 
+## Anlaşılırlık (Furkan: "çok hızlı ilerliyor, bir şey anlaşılmıyor")
+- Her paragraf TEK bir fikir/olay anlatsın. Bir paragrafa en fazla 2-3 rakam. Rakam yığma.
+- Önemli her bilgiden sonra ne anlama geldiğini söyle: "Yani...", "Bunu şöyle düşün...", gündelik bir benzetmeyle (ör. "bankanın kasası değil, kasanın anahtarını basan matbaa").
+- Teknik/hukuki kavramları ilk geçtiği yerde tek cümleyle, sade açıkla.
+- Konu değişirken köprü kur: "Peki bu sırada ... ne yapıyordu?", "Şimdi bir adım geri çekilelim." Bir sahneden ötekine atlama.
+- Büyük dönemeçlerden önce kısa bir toparlama: "Bir hatırlayalım: ...".
+- İzleyiciyle konuş: soru sor, tahmin ettir ("Sence ne oldu?"), sonra cevabı ver.
+- Yerinde, hafif espri ve ironi ("40 milyon doları 10 saatte kaldıran adam, bir araba alışverişinde yakalanıyor. Hayatın mizah anlayışı bu işte."). Mağdurlarla, ölümle, acıyla dalga geçme; espri suçlunun beceriksizliğine, ironik tesadüflere, absürt ayrıntılara olsun.
+- Paragraf başına 4-7 kısa cümle; daha az bilgi, daha çok anlatım. Uzunluk sınırını aşmamak için ayrıntı seç, her şeyi anlatma.
+
 ## Doğruluk
 - Her önemli bilgi en az 1 güvenilir kaynağa dayansın; tek kaynaklı ya da tartışmalı bilgiler "bir habere göre", "iddiaya göre" diye verilsin.
 - Mahkûm olmamış kişiler için "suçlanıyor / iddia ediliyor" dili. Mahkûm olmuşsa kararı aynen yaz.

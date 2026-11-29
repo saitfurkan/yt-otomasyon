@@ -184,7 +184,7 @@ def clean_voice(inputs, out_wav):
                  "stop_duration=1.0:stop_threshold=-50dB:stop_silence=0.45,"
                  "loudnorm=I=-16:TP=-1.5:LRA=13[o]")
         run(args + ["-filter_complex", pre + cat + chain, "-map", "[o]", "-ar", "44100", "-ac", "1", out_wav])
-        return out_wav
+        return slow_down(out_wav)
     chain = ("[c]highpass=f=80,lowpass=f=14000,afftdn=nf=-30:nr=12,deesser=i=0.35:m=0.5:f=0.5,"
              "equalizer=f=110:t=q:w=1:g=2.2,equalizer=f=320:t=q:w=1:g=-2.2,"          # sıcaklık, boğukluk kesimi
              "equalizer=f=3200:t=q:w=1.2:g=2.6,highshelf=f=9500:g=2.5,"               # anlaşılırlık ve hava
@@ -195,6 +195,50 @@ def clean_voice(inputs, out_wav):
              "loudnorm=I=-16:TP=-1.5:LRA=9[o]")
     run(args + ["-filter_complex", pre + cat + chain, "-map", "[o]", "-ar", "44100", "-ac", "1", out_wav])
     return out_wav
+
+
+def slow_down(wav):
+    """Anlatımı sindirilebilir kılar (kredi harcamadan, mevcut ses üzerinde):
+    1) Hafif yavaşlatma (ses tonu değişmez): ANLATIM_TEMPO, varsayılan 0.92.
+    2) Duraklamaları uzatma: cümle sonu (~0,3 sn ve üstü) +0,45 sn, paragraf arası (~0,6 sn ve üstü) +0,8 sn,
+       kısa nefesler +0,08 sn. İzleyici her cümleyi sindirip öyle bir sonrakine geçer."""
+    import numpy as np
+    tempo = float(os.environ.get("ANLATIM_TEMPO", "0.92"))
+    tmp = wav[:-4] + "_yavas.wav"
+    if abs(tempo - 1.0) > 0.005:
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-af", f"atempo={tempo}", "-ar", "44100", "-ac", "1", tmp])
+    else:
+        shutil.copy(wav, tmp)
+    log_ = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "silencedetect=noise=-38dB:d=0.12", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log_)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log_)]
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-f", "s16le", "-ac", "1", "-ar", "44100", "-"],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.int16)
+    sr = 44100
+    total = len(a) / sr
+    parts, last, added = [], 0, 0.0
+    for st, en in zip(starts, ends):
+        if st < 0.3 or en > total - 0.1:
+            continue
+        d = en - st
+        extra = 0.8 if d >= 0.6 else (0.45 if d >= 0.28 else 0.08)
+        mid = int((st + d / 2) * sr)
+        parts.append(a[last:mid])
+        parts.append(np.zeros(int(extra * sr), dtype=np.int16))
+        last = mid
+        added += extra
+    parts.append(a[last:])
+    import wave
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(np.concatenate(parts).tobytes())
+    os.remove(tmp)
+    log(f"Anlatım yavaşlatıldı: tempo {tempo}, duraklamalara +{added:.0f} sn ({(len(parts) - 1) // 2} yer)")
+    return wav
 
 
 def transcribe(wav, prompt=""):
