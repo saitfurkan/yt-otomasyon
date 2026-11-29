@@ -11,6 +11,10 @@ on:
         description: "1 = sadece kayitli ses/gorsel (ucretli istek yok)"
         required: false
         default: "0"
+      hemen:
+        description: "1 = video ve Shortlar uretilince hemen yayinda (zamanlama yok)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -51,6 +55,7 @@ jobs:
         env:
           SENARYO: ${{ github.event.inputs.senaryo }}
           KREDISIZ: ${{ github.event.inputs.kredisiz }}
+          HEMEN_YAYIN: ${{ github.event.inputs.hemen }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}

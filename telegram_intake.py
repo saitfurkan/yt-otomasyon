@@ -155,7 +155,10 @@ def publish(chat, spath, info, shorts_only=False):
                     return
                 lines.append(f"Ana video zaten yüklü, tekrar yüklenmedi: https://youtu.be/{vid}")
             else:
-                plan = yu.slots(len(info["shorts"]))          # 2 günde 1: son zamanlanmış videodan 2 gün sonra
+                if os.environ.get("HEMEN_YAYIN") == "1":        # istenirse: video ve Short'lar hemen, aynı anda yayında
+                    plan = [None] * (len(info["shorts"]) + 1)
+                else:
+                    plan = yu.slots(len(info["shorts"]))      # 2 günde 1: son zamanlanmış videodan 2 gün sonra
                 vid = yu.upload(info["video"], title, desc, tags, publish_at=plan[0], thumb=info["thumbnail"])
                 lines.append(f"Ana video yüklendi (zamanlandı): https://youtu.be/{vid}")
                 lines.append("Kapak: " + ("YÜKLENEMEDİ (" + yu.THUMB_ERR["msg"] + ")" if yu.THUMB_ERR["msg"] else "yüklendi"))
@@ -164,7 +167,8 @@ def publish(chat, spath, info, shorts_only=False):
                     lines.append(f"Short {n}: sessiz çıktığı için YÜKLENMEDİ ({s.get('db')} dB)")
                     continue
                 sv = yu.upload(s["file"], f"{s['hint']}... #Shorts"[:95], f"Hikâyenin tamamı: https://youtu.be/{vid}\n\n" + desc + "\n#Shorts", tags + ["shorts"],
-                               publish_at=(plan[n] if not shorts_only and n < len(plan) else next_slot(n)))
+                               publish_at=(plan[n] if not shorts_only and n < len(plan) else
+                                           (None if os.environ.get("HEMEN_YAYIN") == "1" else next_slot(n))))
                 lines.append(f"Short {n}: https://youtu.be/{sv}")
             say(chat, "\n".join(lines) + "\nYouTube Studio'dan kontrol edebilirsin.")
         except Exception as e:
