@@ -95,9 +95,9 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- yayın takvimi (2 günde 1 video)
-MAIN_H, MAIN_M = 15, 0        # 18:00 Türkiye
+MAIN_H, MAIN_M = 9, 0         # 12:00 Türkiye (Furkan'ın isteği)
 S1_H, S1_M = 18, 30           # 21:30 Türkiye (ilk Short, video günü)
-SN_H, SN_M = 9, 30            # 12:30 Türkiye (diğer Short'lar, sonraki günler)
+SN_H, SN_M = 15, 0            # 18:00 Türkiye (diğer Short'lar, sonraki günler; ana videoyla çakışmasın)
 GAP_DAYS = 2
 
 
@@ -136,7 +136,7 @@ def _iso(d):
 
 
 def slots(n_shorts, tok=None):
-    """Yeni video için takvim: son zamanlanmış ana videodan 2 gün sonra 18:00 TR (en erken: 1 saat sonrası).
+    """Yeni video için takvim: son zamanlanmış ana videodan 2 gün sonra 12:00 TR (en erken: 1 saat sonrası).
     Dönüş: [ana, short1, short2, ...] ISO zamanları."""
     import datetime
     now = datetime.datetime.utcnow()
@@ -167,7 +167,7 @@ def set_publish(tok, vid, when):
 
 
 def reschedule_all():
-    """Zamanlanmış ana videoları 2 günde bir 18:00 TR'ye, Short'larını 21:30 / 12:30 TR'ye yeniden dizer."""
+    """Zamanlanmış ana videoları 2 günde bir 12:00 TR'ye, Short'larını 21:30 / 18:00 TR'ye yeniden dizer."""
     import datetime
     tok = access_token()
     sch = scheduled(tok)
