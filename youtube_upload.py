@@ -92,3 +92,100 @@ def find_uploaded(title):
 
 if __name__ == "__main__":
     print(upload(sys.argv[1], "test", "test", [], None))
+
+
+# ---------------------------------------------------------------- yayın takvimi (2 günde 1 video)
+MAIN_H, MAIN_M = 15, 0        # 18:00 Türkiye
+S1_H, S1_M = 18, 30           # 21:30 Türkiye (ilk Short, video günü)
+SN_H, SN_M = 9, 30            # 12:30 Türkiye (diğer Short'lar, sonraki günler)
+GAP_DAYS = 2
+
+
+def _api(tok, url, method="GET", body=None):
+    h = {"Authorization": f"Bearer {tok}"}
+    data = None
+    if body is not None:
+        h["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h, data=data, method=method), timeout=40) as r:
+        return json.load(r) if r.length != 0 else {}
+
+
+def scheduled(tok=None):
+    """Kanaldaki zamanlanmış (gizli + publishAt) videolar: [(id, başlık, açıklama, publishAt)]."""
+    tok = tok or access_token()
+    pl = _api(tok, "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true")["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [it["snippet"]["resourceId"]["videoId"] for it in
+           _api(tok, f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId={pl}")["items"]]
+    out = []
+    for i in range(0, len(ids), 50):
+        for v in _api(tok, "https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=" + ",".join(ids[i:i + 50]))["items"]:
+            st = v["status"]
+            if st.get("privacyStatus") == "private" and st.get("publishAt"):
+                out.append((v["id"], v["snippet"]["title"], v["snippet"].get("description", ""), st["publishAt"]))
+    return out
+
+
+def _dt(s):
+    import datetime
+    return datetime.datetime.strptime(s[:19], "%Y-%m-%dT%H:%M:%S")
+
+
+def _iso(d):
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def slots(n_shorts, tok=None):
+    """Yeni video için takvim: son zamanlanmış ana videodan 2 gün sonra 18:00 TR (en erken: 1 saat sonrası).
+    Dönüş: [ana, short1, short2, ...] ISO zamanları."""
+    import datetime
+    now = datetime.datetime.utcnow()
+    day = now.date()
+    first = datetime.datetime(day.year, day.month, day.day, MAIN_H, MAIN_M)
+    if first < now + datetime.timedelta(hours=1):
+        first += datetime.timedelta(days=1)
+    try:
+        mains = [_dt(p) for _, t, _, p in scheduled(tok) if "#shorts" not in t.lower()]
+        if mains:
+            last = max(mains)
+            cand = datetime.datetime(last.year, last.month, last.day, MAIN_H, MAIN_M) + datetime.timedelta(days=GAP_DAYS)
+            first = max(first, cand)
+    except Exception as e:
+        print("takvim okunamadı:", e)
+    out = [first]
+    for k in range(1, n_shorts + 1):
+        if k == 1:
+            out.append(first.replace(hour=S1_H, minute=S1_M))
+        else:
+            out.append((first + datetime.timedelta(days=k - 1)).replace(hour=SN_H, minute=SN_M))
+    return [_iso(x) for x in out]
+
+
+def set_publish(tok, vid, when):
+    _api(tok, "https://www.googleapis.com/youtube/v3/videos?part=status", "PUT",
+         {"id": vid, "status": {"privacyStatus": "private", "publishAt": when, "selfDeclaredMadeForKids": False}})
+
+
+def reschedule_all():
+    """Zamanlanmış ana videoları 2 günde bir 18:00 TR'ye, Short'larını 21:30 / 12:30 TR'ye yeniden dizer."""
+    import datetime
+    tok = access_token()
+    sch = scheduled(tok)
+    mains = sorted([x for x in sch if "#shorts" not in x[1].lower()], key=lambda x: x[3])
+    now = datetime.datetime.utcnow()
+    day = now.date()
+    first = datetime.datetime(day.year, day.month, day.day, MAIN_H, MAIN_M)
+    if first < now + datetime.timedelta(hours=1):
+        first += datetime.timedelta(days=1)
+    plan = []
+    for k, (vid, title, _, _) in enumerate(mains):
+        d0 = first + datetime.timedelta(days=GAP_DAYS * k)
+        plan.append((vid, title, _iso(d0)))
+        shorts = sorted([x for x in sch if f"youtu.be/{vid}" in x[2]], key=lambda x: x[3])
+        for j, (sid, st, _, _) in enumerate(shorts):
+            t = d0.replace(hour=S1_H, minute=S1_M) if j == 0 else (d0 + datetime.timedelta(days=j)).replace(hour=SN_H, minute=SN_M)
+            plan.append((sid, st, _iso(t)))
+    for vid, title, when in plan:
+        set_publish(tok, vid, when)
+        print(when, vid, title)
+    return plan

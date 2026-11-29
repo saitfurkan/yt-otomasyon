@@ -626,6 +626,9 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
     for w, (s, e) in zip(words, times):
         if e < t_from or s > t_to:
             continue
+        if shift_after is not None and cur and cur[-1][1] < shift_after <= s:
+            lines.append(cur)          # kanca ile ana bölüm aynı satırda olmasın (aradaki giriş boş kalır)
+            cur = []
         cur.append((w, s, e))
         txt = " ".join(x[0] for x in cur)
         limit = maxc * 2 if vertical else maxc
@@ -649,7 +652,9 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
         else:
             e = max(e, s + 0.9)
         if shift_after is not None and ln[0][1] < shift_after:
-            e = min(e, shift_after)
+            e = min(e, shift_after - 0.02)          # kancanın son satırı girişten önce kapanır
+        elif shift_after is not None:
+            s = max(s, shift_after + 0.01)          # ana bölümün ilk satırı girişten SONRA açılır
         e = max(e, s + 0.3)
         toks, run_len = [], 0
         split_at = None

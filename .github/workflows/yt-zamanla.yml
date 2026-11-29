@@ -1,0 +1,26 @@
+name: Yayin takvimini duzenle
+on:
+  workflow_dispatch:
+jobs:
+  z:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python - <<'PY'
+          import datetime, youtube_upload as yu, telegram_intake as ti
+          plan = yu.reschedule_all()
+          def tr(s):
+              d = datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=3)
+              return d.strftime("%d.%m %H:%M")
+          ti.say(open(".chat/id").read().strip(), "Yayın takvimi düzenlendi (Türkiye saati):\n" + "\n".join(f"{tr(w)}  {t[:60]}" for _, t, w in plan))
+          PY
