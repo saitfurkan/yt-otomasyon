@@ -1,0 +1,30 @@
+name: Konu onerilerini gonder
+on:
+  workflow_dispatch:
+    inputs:
+      dosya:
+        description: "konular/ altindaki dosya (bos: en yenisi)"
+        default: ""
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DOSYA: ${{ inputs.dosya }}
+        run: |
+          f="$DOSYA"; [ -z "$f" ] && f=$(ls konular/20*.md | sort | tail -1)
+          python3 - "$f" <<'PY'
+          import sys, json, urllib.request, urllib.parse, os
+          txt = open(sys.argv[1], encoding="utf-8").read()
+          cid = open(".chat/id").read().strip()
+          tok = os.environ["TELEGRAM_BOT_TOKEN"]
+          for i in range(0, len(txt), 3900):
+              data = urllib.parse.urlencode({"chat_id": cid, "text": txt[i:i+3900]}).encode()
+              print(urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", data=data, timeout=30).status)
+          PY
