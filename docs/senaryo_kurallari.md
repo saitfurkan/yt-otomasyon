@@ -11,6 +11,10 @@
 - Bütün sayılar rakamla (2013, 40 milyon dolar, 10 saat, 7'yi). Ondalıkta virgül (2,4 milyon). Binlik ayırıcı nokta (2.904).
 - Kapanış her zaman: izleyiciye bir soru + "Yorumlara yaz." + "Böyle videoların devamını istiyorsan, kanala abone olup beğenebilirsin. Destekler için teşekkürler. [duraklama] Artık son tanık sizsiniz."
 
+## İki format
+1. TEK DOSYA: bir kişinin/olayın hikâyesi (ör. Segate).
+2. SUÇ SİSTEMİ: bir yeraltı ekonomisinin perde arkası (ör. "Türkiye'de yasa dışı bahis ağı nasıl işliyor?"). Akış: izleyicinin hayatına dokunan giriş (telefonuna gelen bahis reklamı, kiralık hesap teklifi) → sistemin parçaları (para nasıl girer, nasıl aklanır, kim kazanır) → gerçek operasyonlar ve davalar (tarih, rakam, ne bulundu) → sistemin bedeli (kim yakalandı, kim mağdur oldu) → izleyiciye soru. Kişileri ancak haberde/mahkeme kaydında geçtiği kadarıyla, "şüpheli/sanık/hükümlü" ayrımına dikkat ederek an. Sistemi "nasıl işliyor" düzeyinde anlat, "nasıl kurulur" düzeyinde değil.
+
 ## Anlaşılırlık (Furkan: "çok hızlı ilerliyor, bir şey anlaşılmıyor")
 - Her paragraf TEK bir fikir/olay anlatsın. Bir paragrafa en fazla 2-3 rakam. Rakam yığma.
 - Önemli her bilgiden sonra ne anlama geldiğini söyle: "Yani...", "Bunu şöyle düşün...", gündelik bir benzetmeyle (ör. "bankanın kasası değil, kasanın anahtarını basan matbaa").
