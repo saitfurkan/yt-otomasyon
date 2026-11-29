@@ -1,5 +1,8 @@
 """Tam otomatik üretim: sıradaki senaryoyu klon sesle okut -> video + Shorts -> YouTube'a zamanlanmış yükle.
 Kullanım: python otomatik.py [senaryo-adi]   (adı verilmezse hazir/ içinde henüz üretilmemiş ilk senaryo)"""
+import glob
+import hashlib
+import json
 import os
 import shutil
 import sys
@@ -24,6 +27,46 @@ def pick():
     return ""
 
 
+def voice_key(paras):
+    """Aynı senaryo + aynı ses ayarı = aynı anahtar. Bu anahtarla kayıtlı ses varsa ElevenLabs'e hiç istek gitmez."""
+    raw = f"{et.MODEL}|{et.SPEED}|{et.VERSION}|" + "\n".join(paras)
+    return hashlib.sha256(raw.encode()).hexdigest()[:20]
+
+
+def cached_voice(sid, paras, need):
+    """Önceki üretimin sesi: önce senaryo anahtarlı kayıt; yoksa (bu senaryo daha önce üretildiyse) önbellekteki
+    süresi metne uyan en yeni uzun ses dosyası."""
+    os.makedirs(et.CACHE, exist_ok=True)
+    mp = os.path.join(et.CACHE, f"ses_{voice_key(paras)}.json")
+    if os.path.exists(mp):
+        d = json.load(open(mp))
+        fs = [os.path.join(et.CACHE, f) for f in d["files"]]
+        if all(os.path.exists(f) for f in fs):
+            return fs, d.get("mood", "gerilim")
+    bf = os.path.join(HERE, "assets", "bitenler.txt")
+    done = open(bf).read().split() if os.path.exists(bf) else []
+    if sid in done:
+        cands = sorted(glob.glob(os.path.join(et.CACHE, "*.mp3")), key=os.path.getmtime, reverse=True)
+        for f in cands[:6]:
+            try:
+                d = vp.duration(f)
+            except Exception:
+                continue
+            if need / 20 < d < need / 8:
+                return [f], None
+    return None, None
+
+
+def save_voice(paras, files, mood):
+    names = []
+    k = voice_key(paras)
+    for i, f in enumerate(files):
+        n = f"ses_{k}_{i}.mp3"
+        shutil.copy(f, os.path.join(et.CACHE, n))
+        names.append(n)
+    json.dump({"files": names, "mood": mood}, open(os.path.join(et.CACHE, f"ses_{k}.json"), "w"))
+
+
 def main():
     os.environ["NO_WHISPER_PROMPT"] = "1"      # temiz klon sesde ipucu metni Whisper'ı yanıltıyor
     os.environ["TTS_SES"] = "1"                # klon ses: ağır mikrofon temizliği yerine hafif işlem
@@ -37,23 +80,32 @@ def main():
     spath = os.path.join(HERE, "hazir", sid + ".md")
     meta, paras, hook_n = vp.parse_script(spath)
     need = sum(len(p) for p in paras)
-    left = et.credits_left()
-    if left is not None and left < need:
-        say(f"'{meta.get('BAŞLIK', sid)}' videosu için {need} karakter lazım, ElevenLabs'te {left} kredi kaldı. Üretmedim. Kredi yenilenince otomatik devam eder.")
-        return
     shutil.rmtree(ti.WORK, ignore_errors=True)
     os.makedirs(ti.WORK)
-    # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
-    tts_paras, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))
-    os.environ["MUZIK_MODU"] = mood
-    try:
-        files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
-    except Exception as e:
-        say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
-        raise
-    print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
-    if et.NOTE["msg"]:
-        say(et.NOTE["msg"])
+    files, mood = cached_voice(sid, paras, need)
+    used = 0
+    if files:
+        print(f"ses önbellekten: {len(files)} parça, 0 kredi")
+        if not mood:
+            _, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))       # sadece müzik havası (Gemini, ücretsiz)
+        os.environ["MUZIK_MODU"] = mood
+    else:
+        left = et.credits_left()
+        if left is not None and left < need:
+            say(f"'{meta.get('BAŞLIK', sid)}' videosu için {need} karakter lazım, ElevenLabs'te {left} kredi kaldı. Üretmedim. Kredi yenilenince otomatik devam eder.")
+            return
+        # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
+        tts_paras, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))
+        os.environ["MUZIK_MODU"] = mood
+        try:
+            files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
+        except Exception as e:
+            say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
+            raise
+        save_voice(paras, files, mood)
+        print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
+        if et.NOTE["msg"]:
+            say(et.NOTE["msg"])
     ident = os.path.join(HERE, "assets", "ident.wav")
     out = os.path.join(ti.WORK, "out")
     say(f"'{meta.get('BAŞLIK', sid)}' hazırlanıyor (klon ses, {used} kredi). Yaklaşık 1,5 saat sürer.")

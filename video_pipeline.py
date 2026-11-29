@@ -836,7 +836,7 @@ def _bfl_image(prompt, orientation, dest, style=None, size=None):
 
 
 TOGETHER_MODEL = os.environ.get("TOGETHER_MODEL", "black-forest-labs/FLUX.2-pro")
-PAID_MAX = int(os.environ.get("AI_PAID_MAX", "130"))          # video başına üst sınır (~0,03 $ x 130 = ~4 $)
+PAID_MAX = int(os.environ.get("AI_PAID_MAX", "60"))          # video başına üst sınır (~0,03 $ x 130 = ~4 $)
 
 
 def _together_image(prompt, orientation, dest):
@@ -915,7 +915,44 @@ def _pollinations_image(prompt, orientation, dest):
     return None
 
 
+GCACHE = os.path.join(HERE, ".gorsel")
+
+
+def _gkey(*parts):
+    import hashlib
+    return hashlib.sha256("|".join(str(x) for x in parts).encode()).hexdigest()[:24]
+
+
+def plan_cache(name, key, fn):
+    """Senaryoya bağlı planları (sahne tarifleri, stok planı) saklar: aynı senaryo tekrar üretilirse aynı tarifler gelir,
+    görseller de önbellekten gelir, kredi harcanmaz."""
+    os.makedirs(GCACHE, exist_ok=True)
+    path = os.path.join(GCACHE, f"{name}_{key}.json")
+    if os.path.exists(path):
+        try:
+            return json.load(open(path))
+        except Exception:
+            pass
+    val = fn()
+    if val is not None:
+        json.dump(val, open(path, "w"))
+    return val
+
+
 def cf_image(prompt, orientation, dest):
+    """Aynı tarif + stil daha önce üretildiyse önbellekten (0 kredi)."""
+    os.makedirs(GCACHE, exist_ok=True)
+    c = os.path.join(GCACHE, _gkey(prompt, orientation, STYLE) + ".img")
+    if os.path.exists(c):
+        shutil.copy(c, dest)
+        return dest
+    p = _cf_image_uncached(prompt, orientation, dest)
+    if p and os.path.exists(p):
+        shutil.copy(p, c)
+    return p
+
+
+def _cf_image_uncached(prompt, orientation, dest):
     """Sağlayıcı havuzu: Black Forest Labs (ücretli FLUX.2 pro) → Together (varsa) → Cloudflare (ücretsiz) → Pollinations."""
     return _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
 
@@ -1002,7 +1039,7 @@ def stock_plan(groups, topic=""):
                 "gerektirmeyen gerçek bir görüntüyle (mekân, şehir, hava, doğa, nesne, eller, araç, gece sokağı, otel koridoru, "
                 "müze salonu, altın takı, polis arabası, mahkeme binası dışı gibi) BİREBİR gösterilebiliyorsa 2-4 kelimelik İngilizce "
                 "Pexels araması yaz. Belirli bir kişinin yaptığı belirli bir şey anlatılıyorsa, ya da gerçek görüntü sadece genel "
-                "bir ruh hali verecekse boş \"\" yaz. Grupların yaklaşık üçte birini doldur, yarısını geçme. Ardışık iki grubu "
+                "bir ruh hali verecekse boş \"\" yaz. Grupların yaklaşık yarısını doldur (gerçek görüntü ücretsiz, çizim ücretli). Ardışık iki grubu "
                 "nadiren doldur.\n\n"
                 f"{listing}\n\nSadece JSON: {{\"stock\": [[\"...\" ya da \"\", ...], ...]}} ({len(gch)} liste, her biri grup sayısı kadar)")
             _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.3, max_tokens=4000)
@@ -1018,7 +1055,7 @@ def stock_plan(groups, topic=""):
         return None
 
 
-SCENE_SEC = float(os.environ.get("SCENE_SEC", "5.5"))     # her kaç saniyede bir yeni görsel
+SCENE_SEC = float(os.environ.get("SCENE_SEC", "7"))     # her kaç saniyede bir yeni görsel
 LAND_W = int(os.environ.get("LAND_W", "3840"))
 LAND_H = LAND_W * 9 // 16
 CREDITS = {}
@@ -1953,10 +1990,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         pgroups.append(sentence_groups(words_all[a:b + 1], times[a:b + 1], ptimes[k][0], ptimes[k][1],
                                        4.0 if k < hook_n else SCENE_SEC))
     scene_counts = [len(g) for g in pgroups]
-    scenes = ai_scene_prompts(paras, topic, scene_counts, groups=[[g[0] for g in gs] for gs in pgroups]) \
+    skey = _gkey("\n".join(paras), scene_counts, STYLE)
+    scenes = plan_cache("sahne", skey, lambda: ai_scene_prompts(paras, topic, scene_counts,
+                                                              groups=[[g[0] for g in gs] for gs in pgroups])) \
         if os.environ.get("GEMINI_API_KEY") else None
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
-    stockq = stock_plan([[g[0] for g in gs] for gs in pgroups], topic) if scenes else None
+    stockq = plan_cache("stok", skey, lambda: stock_plan([[g[0] for g in gs] for gs in pgroups], topic)) if scenes else None
     used = set()
     photo_map, photo_uses = {}, {}
     CREDITS.clear()
@@ -2080,8 +2119,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     cover_text = meta.get("KAPAK") or meta["BAŞLIK"].split(":")[0]
     tpath = frame if os.path.exists(frame) else None
     try:                    # konuya özel, gerçekçi, çarpıcı kapak görseli (yazı alanı solda boş)
-        tp = _bfl_image(thumb_prompt(meta, paras, scenes), "landscape", os.path.join(workdir, "thumb_ai.jpg"),
-                        style=THUMB_STYLE, size=(1920, 1088))
+        tq = plan_cache("kapak", _gkey("\n".join(paras)), lambda: thumb_prompt(meta, paras, scenes))
+        tc = os.path.join(GCACHE, _gkey(tq, THUMB_STYLE) + ".img")
+        tp = os.path.join(workdir, "thumb_ai.jpg")
+        if os.path.exists(tc):
+            shutil.copy(tc, tp)
+        else:
+            tp = _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088))
+            if tp:
+                shutil.copy(tp, tc)
         if tp:
             tpath = tp
     except Exception as e:
