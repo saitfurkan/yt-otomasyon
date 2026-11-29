@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "otomasyon"
           git config user.email "otomasyon@users.noreply.github.com"
-          if [ -f brand/intro/intro2_D.mp4 ] && [ "${{ inputs.secim }}" = "D" ]; then cp brand/intro/intro2_D.mp4 assets/intro.mp4; true; fi
+          if [ -f brand/intro/intro2_D.mp4 ] && [[ "${{ inputs.secim }}" == *D* ]]; then cp brand/intro/intro2_D.mp4 assets/intro.mp4; true; fi
           git add brand/intro assets/intro.mp4 brand/banner.png 2>/dev/null || git add brand/intro
           git commit -m "Intro ve kapak ornekleri [skip ci]" || exit 0
           git pull --rebase && git push

@@ -339,7 +339,7 @@ def render_wall(wav, out):
     import board_title as bt
     src = Image.open(WALL).convert("RGB").resize((2560, 1440), Image.LANCZOS)
     src = ImageEnhance.Color(ImageEnhance.Contrast(src).enhance(1.04)).enhance(0.82)     # eski, sönük ton
-    stamp_l = bt.stamp_layer(src)            # lastik damga katmanı (panoda, kamera ile birlikte hareket eder)
+    stamp_l = bt.title_layer(src)            # kanal kapağındaki yazı, panonun ortasına damga gibi basılır
     src_t = src.convert("RGBA")
     src_t.alpha_composite(stamp_l)
     src_t = src_t.convert("RGB")
@@ -441,10 +441,10 @@ def main():
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))
         prev = os.path.join(WORK, "onizleme2_D.mp4")
         ti.make_preview(out, prev)
-        ti.send_video(cid, prev, "Intro D (damga): SON TANIK lastik damga gibi panoya basılıyor; tek kuru tak sesi konuşmandaki boşluğa denk geliyor, konuşma bitince tam sessizlik. Bundan sonraki videolarda bu giriş kullanılacak.")
+        ti.send_video(cid, prev, "Intro D: kanal kapağındaki yazı, sönük renklerle panonun tam ortasına damga gibi basılıyor. Çerçeve yok, eğiklik yok. Tak sesi konuşmandaki boşlukta, konuşma bitince sessizlik.")
         bn = None if "B" not in sec else banner_title(os.path.join(OUT, "kanal_kapak_yeni.jpg"))
         if bn: subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"document=@{bn}", "-F",
-                        "caption=Yeni kanal kapağı: SON TANIK aynı boyda, panoya basılmış gibi. Telefonda görünen orta alana sığıyor (2560x1440)", f"{ti.API}/sendDocument"],
+                        "caption=Kanal kapağı (renkler söndürüldü). YouTube Studio > Özelleştirme > Markalama > Banner resmi kısmından yükleyebilirsin.", f"{ti.API}/sendDocument"],
                        capture_output=True)
     sent = ["D"] if "D" in sec else []
     for tag, (name, prompts, style) in KONSEPT.items():
