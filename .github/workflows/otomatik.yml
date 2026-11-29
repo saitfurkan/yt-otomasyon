@@ -7,6 +7,10 @@ on:
         description: "Senaryo adi (bos birakirsan siradaki)"
         required: false
         default: ""
+      kredisiz:
+        description: "1 = sadece kayitli ses/gorsel (ucretli istek yok)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -46,6 +50,7 @@ jobs:
         run: python otomatik.py
         env:
           SENARYO: ${{ github.event.inputs.senaryo }}
+          KREDISIZ: ${{ github.event.inputs.kredisiz }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}

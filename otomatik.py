@@ -53,6 +53,7 @@ def cached_voice(sid, paras, need):
             except Exception:
                 continue
             if need / 20 < d < need / 8:
+                save_voice(paras, [f], "gerilim")          # bir dahaki sefere doğrudan anahtarla bulunsun
                 return [f], None
     return None, None
 
@@ -89,6 +90,9 @@ def main():
         if not mood:
             _, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))       # sadece müzik havası (Gemini, ücretsiz)
         os.environ["MUZIK_MODU"] = mood
+    elif os.environ.get("KREDISIZ") == "1":
+        say(f"'{meta.get('BAŞLIK', sid)}' için kayıtlı ses bulunamadı. Kredisiz yeniden üretim istendiği için durdum, kredi harcanmadı.")
+        return
     else:
         left = et.credits_left()
         if left is not None and left < need:

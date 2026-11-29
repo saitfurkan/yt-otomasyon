@@ -203,7 +203,7 @@ def slow_down(wav):
     2) Duraklamaları uzatma: cümle sonu (~0,3 sn ve üstü) +0,45 sn, paragraf arası (~0,6 sn ve üstü) +0,8 sn,
        kısa nefesler +0,08 sn. İzleyici her cümleyi sindirip öyle bir sonrakine geçer."""
     import numpy as np
-    tempo = float(os.environ.get("ANLATIM_TEMPO", "0.92"))
+    tempo = float(os.environ.get("ANLATIM_TEMPO", "0.9"))
     tmp = wav[:-4] + "_yavas.wav"
     if abs(tempo - 1.0) > 0.005:
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-af", f"atempo={tempo}", "-ar", "44100", "-ac", "1", tmp])
@@ -223,7 +223,7 @@ def slow_down(wav):
         if st < 0.3 or en > total - 0.1:
             continue
         d = en - st
-        extra = 0.8 if d >= 0.6 else (0.45 if d >= 0.28 else 0.08)
+        extra = 0.9 if d >= 0.6 else (0.5 if d >= 0.28 else 0.12)
         mid = int((st + d / 2) * sr)
         parts.append(a[last:mid])
         parts.append(np.zeros(int(extra * sr), dtype=np.int16))
@@ -720,10 +720,14 @@ def gemini_queries(paragraphs, topic="", fallback=None):
         return [random.sample(GENERIC_QUERIES, 2) for _ in paragraphs]
 
 
+KREDISIZ = os.environ.get("KREDISIZ") == "1"        # yeniden üretim: sadece kayıtlı ses/görsel, ücretli istek YOK
+OLD_STYLE = ("cinematic photograph, photorealistic, shot on 35mm, dramatic low-key lighting with warm practical lights and deep "
+             "shadows, rich but natural colors, shallow depth of field, fine film grain, documentary realism, no text, no letters, "
+             "no numbers, no logos, no signature")
 STYLE = os.environ.get("GORSEL_STIL") or (
     "cinematic photograph, photorealistic, shot on 35mm, dramatic low-key lighting with warm practical lights and deep "
     "shadows, rich but natural colors, shallow depth of field, fine film grain, documentary realism, no text, no letters, "
-    "no numbers, no logos, no signature")          # kapaktaki gerçekçi sinematik stil (eski: çizgi roman noir)
+    "no numbers, no logos, no signature, highly detailed, sharp textures, 4k quality")          # kapaktaki gerçekçi sinematik stil (eski: çizgi roman noir)
 AI_STATE = {"used": 0, "dead": False}
 
 
@@ -770,16 +774,23 @@ def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
                 f"Video konusu: {topic}. Aşağıda Türkçe belgesel anlatımının paragrafları var; her paragrafın başında kaç sahne "
                 "istendiği yazıyor. Her paragraf için TAM o sayıda İngilizce sahne tarifi yaz. Paragraf (a), (b), (c)... diye cümle "
                 "gruplarına bölündüyse HER GRUP İÇİN TAM BİR sahne yaz, aynı sırada: (a) grubunun sahnesi tam (a) okunurken ekranda olacak. "
-                "Sahneler anlatım SIRASINI izlesin; her sahne o anda SÖYLENEN şeyi birebir göstersin "
-                "(genel ruh hali değil, somut olay: kim, nerede, ne yapıyor). Aynı paragraftaki sahneler aynı mekânda ve aynı ışıkta "
-                "devam etsin, kamera açısı değişsin (geniş plan, yakın plan, detay). Kişiler geçtiğinde aşağıdaki SABİT görünüm "
-                "tarifini kelimesi kelimesine sahnenin içine yaz:\n"
+                "Sahneler anlatım SIRASINI izlesin; her sahne o anda SÖYLENEN şeyi birebir ve SOMUT göstersin: anlatılan NESNE, "
+                "YER ya da EYLEM (ör. ATM tuş takımına uzanan el, kart kopyalama aletine takılan kredi kartı, bavula sıkıştırılmış "
+                "dolar desteleri, geceleyin Manhattan caddesi, havalimanı terminali, mahkeme binasının dış cephesi, karakol sorgu "
+                "odası, kelepçeli eller). Genel ruh hali ya da 'düşünceli adam' sahnesi YASAK.\n"
+                "ÇEŞİTLİLİK KURALI: Art arda iki sahne aynı mekânda, aynı kişiyle ve aynı çekim tipinde OLMASIN. Çekim tiplerini "
+                "dönüşümlü kullan: geniş kuruluş planı (şehir, bina, sokak), orta plan (eylem), aşırı yakın detay (nesne, el, göz), "
+                "üstten/arka plandan silüet. Bütün videoda aynı kompozisyon iki kez geçmesin.\n"
+                "DETAY: Her tarif 35-60 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı (kaynağı ve rengi), kamera açısı ve "
+                "objektifi (ör. 35mm, 85mm macro) yaz. Gerçek bir belgesel fotoğrafı gibi.\n"
+                "Kişiler geçtiğinde aşağıdaki SABİT görünüm tarifini kelimesi kelimesine sahnenin içine yaz:\n"
                 f"{cast_txt or '- (sabit kişi yok)'}\n"
-                "Gerçek kişileri, ünlüleri, marka ve logoları adıyla anlatma. Üzerinde yazı olabilecek HİÇBİR nesne olmasın: gazete, "
-                "belge, kâğıt, kitap, ekran, tabela, pano, afiş, tahta, defter, telefon, skor tabelası, forma numarası YASAK "
-                "(yapay zeka bunlara anlamsız harf basıyor); bunların yerine mekân, yüz ifadesi, eller, eşya, ışık, silüet kullan. "
-                "Ana konu (kişi ya da nesne) her zaman karenin TAM ORTASINDA olsun, çünkü kareler Shorts için ortadan dikey kırpılıyor. "
-                "Karakterler her zaman yetişkin. Her tarif tek cümle, 20-40 kelime.\n\n"
+                "Gerçek kişilerin yüzlerini, ünlüleri, marka ve logoları adıyla anlatma (kişileri arkadan, silüetle, elleriyle göster). "
+                "Ekran, kart, ATM, para, belge gibi nesneler KULLANILABİLİR ama üzerlerindeki yazı ve rakamlar okunmasın: "
+                "'screen glowing with blurred abstract code, no legible text', 'card with no visible numbers or logo' gibi yaz. "
+                "Gazete manşeti, tabela, afiş gibi yazının ana unsur olduğu şeyleri gösterme. "
+                "Ana konu her zaman karenin TAM ORTASINDA olsun, çünkü kareler Shorts için ortadan dikey kırpılıyor. "
+                "Karakterler her zaman yetişkin.\n\n"
                 f"{listing}\n\nSadece JSON: {{\"scenes\": [[\"...\", ...], ...]}} ({len(chunk)} liste)")
             _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=8000)
             sc = data.get("scenes", [])
@@ -841,7 +852,7 @@ def _bfl_image(prompt, orientation, dest, style=None, size=None):
     key = os.environ.get("BFL_API_KEY", "").strip()
     if not key or AI_PROV.get("bfl_dead") or AI_PROV.get("paid_used", 0) >= PAID_MAX:
         return None
-    w, h = size or ((1280, 720) if orientation == "landscape" else (720, 1280))
+    w, h = size or ((1920, 1088) if orientation == "landscape" else (1088, 1920))      # tam HD, daha çok detay
     body = {"prompt": (prompt + ", " + (style or STYLE))[:1800], "width": w, "height": h, "output_format": "jpeg"}
     hdr = {"x-key": key, "accept": "application/json", "Content-Type": "application/json", "User-Agent": UA}
     for attempt in range(4):
@@ -972,6 +983,34 @@ def _gkey(*parts):
     return hashlib.sha256("|".join(str(x) for x in parts).encode()).hexdigest()[:24]
 
 
+def find_old_plan(paras):
+    """Kredisiz yeniden üretim için: bu senaryonun daha önce kullanılmış sahne planı (görselleri kayıtta olan)."""
+    import glob
+    best, best_hits = None, 0
+    for f in glob.glob(os.path.join(GCACHE, "sahne_*.json")):
+        try:
+            data = json.load(open(f))
+        except Exception:
+            continue
+        if not isinstance(data, list) or len(data) != len(paras):
+            continue
+        prompts = [x for row in data for x in row]
+        hits = sum(os.path.exists(os.path.join(GCACHE, _gkey(x, "landscape", OLD_STYLE) + ".img")) for x in prompts)
+        if prompts and hits / len(prompts) >= 0.7 and hits > best_hits:
+            best, best_hits = data, hits
+    return best
+
+
+def fit_groups(groups, n):
+    """Cümle gruplarını en kısa komşu çiftleri birleştirerek n'e indirir (görsel tekrarı olmasın diye)."""
+    g = [list(x) for x in groups]
+    while len(g) > max(1, n):
+        i = min(range(len(g) - 1), key=lambda j: g[j + 1][2] - g[j][1])
+        g[i] = [g[i][0] + " " + g[i + 1][0], g[i][1], g[i + 1][2]]
+        del g[i + 1]
+    return g
+
+
 def plan_cache(name, key, fn):
     """Senaryoya bağlı planları (sahne tarifleri, stok planı) saklar: aynı senaryo tekrar üretilirse aynı tarifler gelir,
     görseller de önbellekten gelir, kredi harcanmaz."""
@@ -995,6 +1034,8 @@ def cf_image(prompt, orientation, dest):
     if os.path.exists(c):
         shutil.copy(c, dest)
         return dest
+    if KREDISIZ:
+        return None                       # kayıtta yoksa ücretli/düşük kaliteli üretim yapma
     p = _cf_image_uncached(prompt, orientation, dest)
     if p and os.path.exists(p):
         shutil.copy(p, c)
@@ -1995,14 +2036,31 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         ptimes[k][0] = mid
     ptimes[-1][1] = total
     t_hook = ptimes[hook_n - 1][1]
+    # Kesim noktası son hecenin tam bitişi değil, kanca ile ana bölüm arasındaki SESSİZLİĞİN içi olsun
+    # (aksi halde son hece/nefes yarıda kesiliyor ve intro'dan önce "ses kopması" duyuluyor).
+    try:
+        spans = voiced_spans(wav)
+        last_end = max((e for s_, e in spans if s_ < t_hook - 0.05), default=t_hook)
+        nxt = min((s_ for s_, e in spans if s_ > last_end + 0.02), default=None)
+        if nxt is not None and nxt - last_end > 0.15:
+            t_cut = last_end + min(0.45, (nxt - last_end) * 0.6)
+            log(f"Kanca kesimi sessizliğe taşındı: {t_hook:.2f} -> {t_cut:.2f} sn")
+            t_hook = t_cut
+            ptimes[hook_n - 1][1] = t_hook
+            if hook_n < len(ptimes):
+                ptimes[hook_n][0] = t_hook
+    except Exception as e:
+        log(f"   [kanca kesimi ayarlanamadı] {str(e)[:100]}")
     log(f"Kanca bitişi: {t_hook:.1f} sn")
     log("Whisper-1: " + " ".join(f"{w[0]}@{w[1]:.0f}" for w in wh))
     log("Senaryo: " + " ".join(f"{w}@{t[0]:.0f}" for w, t in zip(words_all, times)))
 
     # ses parçaları
     hook_wav, main_wav = os.path.join(workdir, "hook.wav"), os.path.join(workdir, "main.wav")
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-t", f"{t_hook:.3f}", hook_wav])
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-ss", f"{t_hook:.3f}", main_wav])
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-t", f"{t_hook:.3f}",
+         "-af", f"afade=t=out:st={max(0.0, t_hook - 0.12):.3f}:d=0.12", hook_wav])           # yumuşak kapanış
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t_hook:.3f}", "-i", wav,
+         "-af", "afade=t=in:d=0.05", main_wav])
     ident_mp4, ident_wav = make_ident(ident_voice, os.path.join(workdir, "ident.mp4"),
                                       os.path.join(workdir, "ident.wav"), workdir)
     cat = os.path.join(workdir, "audio_full.wav")
@@ -2041,9 +2099,20 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                                        4.0 if k < hook_n else SCENE_SEC))
     scene_counts = [len(g) for g in pgroups]
     skey = _gkey("\n".join(paras), scene_counts, STYLE)
-    scenes = plan_cache("sahne", skey, lambda: ai_scene_prompts(paras, topic, scene_counts,
-                                                              groups=[[g[0] for g in gs] for gs in pgroups])) \
-        if os.environ.get("GEMINI_API_KEY") else None
+    old_plan = find_old_plan(paras) if KREDISIZ else None
+    if old_plan:
+        globals()["STYLE"] = OLD_STYLE
+        pgroups = [fit_groups(gs, len(old_plan[k])) for k, gs in enumerate(pgroups)]
+        scenes = [row[:len(pgroups[k])] for k, row in enumerate(old_plan)]
+        scene_counts = [len(g) for g in pgroups]
+        log(f"Kredisiz: kayıtlı sahne planı kullanılıyor ({sum(scene_counts)} görsel, tekrar yok)")
+    elif KREDISIZ:
+        scenes = None
+        log("Kredisiz: kayıtlı sahne planı bulunamadı")
+    else:
+        scenes = plan_cache("sahne", skey, lambda: ai_scene_prompts(paras, topic, scene_counts,
+                                                                  groups=[[g[0] for g in gs] for gs in pgroups])) \
+            if os.environ.get("GEMINI_API_KEY") else None
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
     stockq = plan_cache("stok", skey, lambda: stock_plan([[g[0] for g in gs] for gs in pgroups], topic)) if scenes else None
     used = set()
@@ -2174,7 +2243,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         tp = os.path.join(workdir, "thumb_ai.jpg")
         if os.path.exists(tc):
             shutil.copy(tc, tp)
-        else:
+        elif not KREDISIZ:
             tp = _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088))
             if tp:
                 shutil.copy(tp, tc)
