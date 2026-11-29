@@ -71,3 +71,8 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 ```
 - Okuma metni toplamı 4.800-5.800 karakter (yaklaşık 6-7 dakika). Daha uzunu kredi yakar.
 - Dosya adı: `hazir/NN-kisa-konu.md` (NN = hazir/ içindeki en büyük numara + 1, Türkçe karaktersiz küçük harf, tire ile).
+
+## Ekrana hareketli grafik düşen anlar
+- Büyük para ve adetleri rakamla, birimi hemen arkasına yaz: "40 milyon dolar", "36 bin işlem", "2.904 çekim". Videoda bu anda rakam hızla sayarak ekrana gelir.
+- Sahne açılışlarında tarihi ve yeri şu kalıpla ver: "19 Şubat 2013, New York." Ekrana dosya damgası gibi yazılır.
+- Aynı rakamı tekrar tekrar söyleme; grafik bir kez çıkar. Her videoda 4-8 böyle an olsun, arka arkaya yığma.
