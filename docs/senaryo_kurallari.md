@@ -76,3 +76,11 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 - Büyük para ve adetleri rakamla, birimi hemen arkasına yaz: "40 milyon dolar", "36 bin işlem", "2.904 çekim". Videoda bu anda rakam hızla sayarak ekrana gelir.
 - Sahne açılışlarında tarihi ve yeri şu kalıpla ver: "19 Şubat 2013, New York." Ekrana dosya damgası gibi yazılır.
 - Aynı rakamı tekrar tekrar söyleme; grafik bir kez çıkar. Her videoda 4-8 böyle an olsun, arka arkaya yığma.
+
+## Çizimle anlatılan şemalar (Furkan: "ağı oklarla yavaş yavaş çizerek anlat")
+Bir sistemi, para ya da mal akışını, örgüt yapısını anlatan paragrafa bir şema işareti koy. İşaret OKUNMAZ; o paragraf okunurken ekrana çizilir. Kutular, adı seslendirmede geçtiği anda tek tek belirir, aralarındaki oklar çizilir, sonunda yol boyunca bir nokta akar.
+- Akış (zincir, para yolu, kaçakçılık rotası): `[ŞEMA: Başlık | A > B > C > D]`
+  Örnek: `[ŞEMA: Paranın yolu | Oyuncu: telefondan kupon > Kiralık hesap: öğrenci > Finans ofisi: İzmir > Ödeme şirketi: Malta > Kripto > Yurt dışı cüzdan: Dubai]`
+- Piramit (hiyerarşi, kim ne kazanıyor; TEPEDEN tabana yaz, tabandan tepeye çizilir): `[PİRAMİT: Başlık | Patronlar: Dubai, Malta > Ödeme şirketleri > Finans ofisleri > Kiralık hesaplar: öğrenciler > Oyuncular]`
+- Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime), iki noktadan sonra küçük ek bilgi (şehir, ülke, kim). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan (kutu, adı söylendiği an belirir). İşaret paragrafın sonuna, [duraklama]'dan önce yazılır.
+- Her SİSTEM videosunda 1-2 şema olsun (biri akış, biri piramit ideal); TEK DOSYA videolarında olayın akışını anlatırken 1 şema. Şemayı taşıyan paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.

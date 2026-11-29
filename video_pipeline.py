@@ -145,6 +145,30 @@ def spoken_numbers(text):
 
 
 # ------------------------------------------------------------------ senaryo
+def parse_diagrams(path):
+    """Senaryodaki [ŞEMA: Başlık | A > B > C] ve [PİRAMİT: ...] işaretleri: [(paragraf_no, tür, başlık, öğeler)].
+    paragraf_no, parse_script'in döndürdüğü temiz paragraf listesine göredir; tek başına duran işaret sonraki paragrafa bağlanır."""
+    import grafik
+    txt = open(path, encoding="utf-8").read()
+    m = re.search(r"## OKUMA METNİ\s*\n(.*?)(?=\n## |\Z)", txt, re.S)
+    body = m.group(1) if m else txt
+    out, pending, n = [], [], 0
+    for p in [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]:
+        if p.startswith("[SON TANIK"):
+            continue
+        tags = [grafik.parse_tag(k, b) for k, b in grafik.SEMA_RE.findall(p)]
+        rest = re.sub(r"\[[^\]]*\]", "", p).strip()
+        if not rest:
+            pending += tags
+            continue
+        for kind, title, items in pending + tags:
+            if len(items) >= 2:
+                out.append((n, kind, title, items))
+        pending = []
+        n += 1
+    return out
+
+
 def parse_script(path, digits=False):
     txt = open(path, encoding="utf-8").read()
     meta = {}
@@ -165,6 +189,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -2386,9 +2411,25 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     if os.environ.get("GRAFIK", "1") != "0":
         try:
             import grafik
-            gev = [(k, (t + IDENT_SECONDS if t >= t_hook else t), d)
-                   for k, t, d in grafik.detect(disp_words, disp_times) if t >= t_hook + 1.0]
-            gclips = grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
+            vmap = lambda t: t + IDENT_SECONDS if t >= t_hook else t
+            # şemalar: paragraf okunurken, düğümler adı söylendiği anda belirir
+            sema_clips, spans = [], []
+            for si, (pi, kind, title, items) in enumerate(parse_diagrams(script_path)):
+                if pi >= len(ptimes) or pi < hook_n:
+                    continue
+                t0, t1 = ptimes[pi]
+                t1 = min(t1, t0 + 40.0)
+                app = grafik.appear_times(items, disp_words, disp_times, t0, t1, kind)
+                gp = os.path.join(workdir, "grafik", f"sema{si}.mov")
+                os.makedirs(os.path.dirname(gp), exist_ok=True)
+                fn = grafik.render_pyramid if kind == "piramit" else grafik.render_flow
+                fn(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                sema_clips.append((gp, vmap(t0)))
+                spans.append((t0, t1))
+                log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")
+            gev = [(k, vmap(t), d) for k, t, d in grafik.detect(disp_words, disp_times)
+                   if t >= t_hook + 1.0 and not any(a - 2 <= t <= b + 2 for a, b in spans)]
+            gclips = sema_clips + grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
             vw, vh = probe_size(video_full)
             for i, (gp, gt) in enumerate(gclips, start=2):
                 g_ins += ["-i", gp]

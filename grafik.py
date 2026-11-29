@@ -233,3 +233,219 @@ def overlay_args(clips):
         fc.append(f"{last}[{i + 1}:v]overlay=0:0:eof_action=pass{lab}")
         last = lab
     return ins, fc, last
+
+
+# ------------------------------------------------------------------ şema: akış ve piramit
+FS = os.path.join(HERE, "fonts", "Oswald.ttf")
+
+
+def _split_label(s):
+    s = s.strip()
+    for sep in (":", ","):
+        if sep in s:
+            a, b = s.split(sep, 1)
+            return a.strip(), b.strip()
+    return s, ""
+
+
+def _panel(W, H, k, a):
+    """Arka planı karartan yarı saydam panel: görüntü hafifçe seçilir, şema okunur."""
+    m = Image.new("L", (W, H), int(226 * a))
+    return Image.merge("RGBA", (Image.new("L", (W, H), 8), Image.new("L", (W, H), 9), Image.new("L", (W, H), 12), m))
+
+
+def _box(d, cx, cy, bw, bh, label, sub, k, p, hot):
+    """Düğüm kutusu; p: 0..1 görünme oranı (ölçek+saydamlık)."""
+    if p <= 0:
+        return
+    s = 0.85 + 0.15 * _ease(p)
+    a = int(255 * min(1.0, p * 1.6))
+    w, h = bw * s, bh * s
+    x0, y0, x1, y1 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
+    d.rounded_rectangle([x0, y0, x1, y1], radius=14 * k, fill=(20, 20, 24, int(a * 0.92)),
+                        outline=(RED if hot else CREAM) + (a,), width=max(2, int(4 * k)))
+    f1 = ImageFont.truetype(FB, int(54 * k * s))
+    f2 = ImageFont.truetype(FS, int(28 * k * s))
+    t = _up(label)
+    while f1.getlength(t) > w - 30 * k and f1.size > 20:
+        f1 = ImageFont.truetype(FB, f1.size - 2)
+    if sub:
+        d.text((cx, cy - 14 * k * s), t, font=f1, fill=CREAM + (a,), anchor="mm")
+        d.text((cx, cy + 30 * k * s), sub, font=f2, fill=(RED[0], RED[1] + 40, RED[2] + 30, a), anchor="mm")
+    else:
+        d.text((cx, cy), t, font=f1, fill=CREAM + (a,), anchor="mm")
+
+
+def _arrow(d, p0, p1, prog, k, a=255):
+    if prog <= 0:
+        return
+    x0, y0 = p0
+    x1, y1 = p1
+    xe, ye = x0 + (x1 - x0) * prog, y0 + (y1 - y0) * prog
+    d.line([x0, y0, xe, ye], fill=RED + (a,), width=max(3, int(6 * k)))
+    if prog > 0.15:
+        ang = math.atan2(ye - y0, xe - x0)
+        L = 22 * k
+        pts = [(xe, ye), (xe - L * math.cos(ang - 0.45), ye - L * math.sin(ang - 0.45)),
+               (xe - L * math.cos(ang + 0.45), ye - L * math.sin(ang + 0.45))]
+        d.polygon(pts, fill=RED + (a,))
+
+
+def _edge(c0, c1, bw, bh):
+    """İki kutu merkezi arasındaki oku kutu kenarlarından başlatıp bitirir."""
+    (x0, y0), (x1, y1) = c0, c1
+    dx, dy = x1 - x0, y1 - y0
+    L = math.hypot(dx, dy) or 1
+    ux, uy = dx / L, dy / L
+    tx = (bw / 2 + 12) / abs(ux) if abs(ux) > 1e-6 else 1e9
+    ty = (bh / 2 + 12) / abs(uy) if abs(uy) > 1e-6 else 1e9
+    m = min(tx, ty)
+    return (x0 + ux * m, y0 + uy * m), (x1 - ux * m, y1 - uy * m)
+
+
+def _pipe(W, H, out):
+    return subprocess.Popen(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
+                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "qtrle", "-pix_fmt", "argb", out],
+                            stdin=subprocess.PIPE)
+
+
+def render_flow(title, items, appear, dur, W, H, out):
+    """Akış şeması: düğümler sırayla belirir, aralarındaki oklar çizilir, sonra bir 'para' noktası yol boyunca akar.
+    items: ["Oyuncu", "Kiralık hesap: öğrenci", ...]; appear: her düğümün görünme saniyesi (klibe göre)."""
+    k = W / 1920
+    n = len(items)
+    rows = 1 if n <= 4 else 2
+    per = math.ceil(n / rows)
+    top, bot = H * (0.22 if title else 0.16), H * 0.72
+    bh = 120 * k
+    gap = 110 * k
+    bw = min(420 * k, (W - 200 * k - gap * (per - 1)) / per)
+    cs = []
+    for i in range(n):
+        r, c = divmod(i, per)
+        if r == 1:
+            c = per - 1 - c                      # yılan düzeni: alt satır sağdan sola
+        cnt = per
+        x = W / 2 + (c - (cnt - 1) / 2) * (bw + gap)
+        y = (top + bot) / 2 if rows == 1 else (top + (bot - top) * (0.22 if r == 0 else 0.78))
+        cs.append((x, y))
+    labels = [_split_label(s) for s in items]
+    ft = ImageFont.truetype(FB, int(60 * k))
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        img = _panel(W, H, k, a)
+        d = ImageDraw.Draw(img)
+        if title:
+            d.text((W / 2, H * 0.11), _up(title), font=ft, fill=CREAM + (int(255 * a),), anchor="mm")
+            d.rectangle([W / 2 - 60 * k, H * 0.11 + 40 * k, W / 2 + 60 * k, H * 0.11 + 45 * k], fill=RED + (int(255 * a),))
+        for i in range(1, n):
+            p0, p1 = _edge(cs[i - 1], cs[i], bw, bh)
+            prog = (t - (appear[i] - 0.5)) / 0.5
+            _arrow(d, p0, p1, min(1.0, prog), k, int(255 * a))
+        last = max([i for i in range(n) if t >= appear[i]] or [-1])
+        for i in range(n):
+            _box(d, cs[i][0], cs[i][1], bw, bh, labels[i][0], labels[i][1], k, (t - appear[i]) / 0.35 * a, i == last)
+        # para akışı: son düğüm de belirdikten sonra yol boyunca kayan kırmızı nokta
+        if n > 1 and t > appear[-1] + 0.4:
+            segs = [_edge(cs[i - 1], cs[i], bw, bh) for i in range(1, n)]
+            u = ((t - appear[-1] - 0.4) / 0.9) % len(segs)
+            j, fr = int(u), u - int(u)
+            (x0, y0), (x1, y1) = segs[j]
+            x, y = x0 + (x1 - x0) * fr, y0 + (y1 - y0) * fr
+            r = 11 * k
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 210, 120, int(255 * a)))
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+def render_pyramid(title, items, appear, dur, W, H, out):
+    """Piramit: items yukarıdan aşağıya (tepe = en üst katman). Katmanlar konuşma sırasına göre belirir."""
+    k = W / 1920
+    n = len(items)
+    top, bot = H * (0.20 if title else 0.13), H * 0.74
+    lh = (bot - top) / n
+    labels = [_split_label(s) for s in items]
+    ft = ImageFont.truetype(FB, int(60 * k))
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        img = _panel(W, H, k, a)
+        d = ImageDraw.Draw(img)
+        if title:
+            d.text((W / 2, H * 0.10), _up(title), font=ft, fill=CREAM + (int(255 * a),), anchor="mm")
+        last = max([i for i in range(n) if t >= appear[i]] or [-1])
+        for i in range(n):
+            p = (t - appear[i]) / 0.45 * a
+            if p <= 0:
+                continue
+            pe = _ease(min(1.0, p))
+            y0, y1 = top + i * lh + 6 * k, top + (i + 1) * lh - 6 * k
+            w0 = W * 0.10 + (W * 0.62) * (i / n)          # üst kenar genişliği
+            w1 = W * 0.10 + (W * 0.62) * ((i + 1) / n)
+            off = (1 - pe) * 40 * k
+            aa = int(255 * min(1.0, p))
+            hot = i == last
+            poly = [(W / 2 - w0 / 2, y0 + off), (W / 2 + w0 / 2, y0 + off), (W / 2 + w1 / 2, y1 + off), (W / 2 - w1 / 2, y1 + off)]
+            d.polygon(poly, fill=((120, 30, 26) if hot else (34, 34, 40)) + (int(aa * 0.95),), outline=CREAM + (aa,))
+            f1 = ImageFont.truetype(FB, int(min(52 * k, lh * 0.42)))
+            f2 = ImageFont.truetype(FS, int(min(26 * k, lh * 0.22)))
+            cy = (y0 + y1) / 2 + off
+            lab, sub = labels[i]
+            if sub:
+                d.text((W / 2, cy - lh * 0.12), _up(lab), font=f1, fill=CREAM + (aa,), anchor="mm")
+                d.text((W / 2, cy + lh * 0.22), sub, font=f2, fill=(235, 200, 190, aa), anchor="mm")
+            else:
+                d.text((W / 2, cy), _up(lab), font=f1, fill=CREAM + (aa,), anchor="mm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT)\s*:\s*([^\]]+)\]", re.I)
+
+
+def parse_tag(kind, body):
+    """'Başlık | A > B > C' -> ('akis'|'piramit', başlık, [A, B, C])"""
+    title, rest = (body.split("|", 1) if "|" in body else ("", body))
+    items = [x.strip() for x in re.split(r"\s*>\s*", rest) if x.strip()]
+    kind = "piramit" if kind.upper().startswith("P") else "akis"
+    return kind, title.strip(), items[:8]
+
+
+def _norm(w):
+    return re.sub(r"[^a-zçğıöşü0-9]", "", w.lower().replace("I", "ı").replace("İ", "i"))
+
+
+def appear_times(items, words, times, t0, t1, kind):
+    """Her düğümün adı konuşmada geçtiği an belirsin; bulunamazsa paragraf içine eşit yayılır, sıra korunur."""
+    n = len(items)
+    span = max(1.0, t1 - t0)
+    even = [t0 + 0.6 + (span - 2.0) * i / max(1, n) for i in range(n)]
+    if kind == "piramit":
+        even = list(reversed(even))                     # varsayılan: tabandan tepeye
+    found = []
+    idx = [i for i, (s, e) in enumerate(times) if t0 - 0.2 <= s <= t1]
+    for it in items:
+        lab = _split_label(it)[0]
+        keys = [_norm(x)[:5] for x in lab.split() if len(_norm(x)) >= 3]
+        hit = None
+        for i in idx:
+            nw = _norm(words[i])
+            if keys and any(nw.startswith(kk) for kk in keys):
+                hit = times[i][0]
+                break
+        found.append(hit)
+    out = []
+    for i in range(n):
+        out.append(found[i] if found[i] is not None else even[i])
+    # akışta sıra bozulmasın (oklar sırayla çizilir)
+    if kind == "akis":
+        for i in range(1, n):
+            out[i] = max(out[i], out[i - 1] + 0.7)
+    return [min(max(t0 + 0.3, x), t1 - 1.0) for x in out]
