@@ -21,6 +21,12 @@
 - Yerinde, hafif espri ve ironi ("40 milyon doları 10 saatte kaldıran adam, bir araba alışverişinde yakalanıyor. Hayatın mizah anlayışı bu işte."). Mağdurlarla, ölümle, acıyla dalga geçme; espri suçlunun beceriksizliğine, ironik tesadüflere, absürt ayrıntılara olsun.
 - Paragraf başına 4-7 kısa cümle; daha az bilgi, daha çok anlatım. Uzunluk sınırını aşmamak için ayrıntı seç, her şeyi anlatma.
 
+## Suç NASIL işlendi? (Furkan: "haber sunucusu gibi anlatma")
+- "Kart kopyaladı", "sisteme sızdı", "sahtesini koydu" deyip geçme. İzleyiciye işin MEKANİZMASINI anlat: sistem normalde nasıl işliyordu, açık neredeydi, suçlu bu açığı neden fark etti, plan adım adım nasıl ilerledi, neyi hesaplamıştı, nerede risk aldı, sonunda nerede patladı ve nasıl yakalandı.
+- Her mekanizmayı gündelik bir benzetmeyle somutlaştır ("bankanın kasası sağlam ama kasanın anahtarını basan matbaa açıkta"). İzleyici "vay be, demek böyle olmuş" demeli.
+- Bu kısım videonun merak motoru: genelde orta bölümde, en az 2-3 paragraf.
+- SINIR: Anlamaya yetecek kavramsal düzeyde kal; uygulanabilir tarif verme. Kullanılan alet/yazılım adları, kod, ayarlar, ölçüler, malzeme listesi, "şunu şuraya bağla" gibi adım adım teknik talimat YOK (YouTube'un tehlikeli içerik kuralı kanalı kapatır; ayrıca kimseye suç kılavuzu yazmıyoruz). Ayrıntı merakı, tarif değil zekâ ve ironi üzerinden kurulsun.
+
 ## Doğruluk
 - Her önemli bilgi en az 1 güvenilir kaynağa dayansın; tek kaynaklı ya da tartışmalı bilgiler "bir habere göre", "iddiaya göre" diye verilsin.
 - Mahkûm olmamış kişiler için "suçlanıyor / iddia ediliyor" dili. Mahkûm olmuşsa kararı aynen yaz.
