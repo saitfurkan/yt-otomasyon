@@ -407,14 +407,15 @@ def render_pyramid(title, items, appear, dur, W, H, out):
     return out
 
 
-SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT)\s*:\s*([^\]]+)\]", re.I)
+SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA)\s*:\s*([^\]]+)\]", re.I)
 
 
 def parse_tag(kind, body):
     """'Başlık | A > B > C' -> ('akis'|'piramit', başlık, [A, B, C])"""
     title, rest = (body.split("|", 1) if "|" in body else ("", body))
     items = [x.strip() for x in re.split(r"\s*>\s*", rest) if x.strip()]
-    kind = "piramit" if kind.upper().startswith("P") else "akis"
+    ku = kind.upper()
+    kind = "piramit" if ku.startswith("P") else ("harita" if ku.startswith("H") else "akis")
     return kind, title.strip(), items[:8]
 
 
@@ -445,7 +446,7 @@ def appear_times(items, words, times, t0, t1, kind):
     for i in range(n):
         out.append(found[i] if found[i] is not None else even[i])
     # akışta sıra bozulmasın (oklar sırayla çizilir)
-    if kind == "akis":
+    if kind in ("akis", "harita"):
         for i in range(1, n):
             out[i] = max(out[i], out[i - 1] + 0.7)
     return [min(max(t0 + 0.3, x), t1 - 1.0) for x in out]

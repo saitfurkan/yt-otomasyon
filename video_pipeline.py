@@ -189,7 +189,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -2415,15 +2415,20 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             # şemalar: paragraf okunurken, düğümler adı söylendiği anda belirir
             sema_clips, spans = [], []
             for si, (pi, kind, title, items) in enumerate(parse_diagrams(script_path)):
-                if pi >= len(ptimes) or pi < hook_n:
+                if pi >= len(ptimes) or pi < hook_n or kind == "piramit":
                     continue
                 t0, t1 = ptimes[pi]
                 t1 = min(t1, t0 + 40.0)
                 app = grafik.appear_times(items, disp_words, disp_times, t0, t1, kind)
                 gp = os.path.join(workdir, "grafik", f"sema{si}.mov")
                 os.makedirs(os.path.dirname(gp), exist_ok=True)
-                fn = grafik.render_pyramid if kind == "piramit" else grafik.render_flow
-                fn(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                if kind == "piramit":
+                    continue                          # Furkan piramidi istemedi
+                if kind == "harita":
+                    import harita
+                    harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                else:
+                    grafik.render_flow(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 sema_clips.append((gp, vmap(t0)))
                 spans.append((t0, t1))
                 log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")

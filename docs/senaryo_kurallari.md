@@ -77,10 +77,12 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 - Sahne açılışlarında tarihi ve yeri şu kalıpla ver: "19 Şubat 2013, New York." Ekrana dosya damgası gibi yazılır.
 - Aynı rakamı tekrar tekrar söyleme; grafik bir kez çıkar. Her videoda 4-8 böyle an olsun, arka arkaya yığma.
 
-## Çizimle anlatılan şemalar (Furkan: "ağı oklarla yavaş yavaş çizerek anlat")
-Bir sistemi, para ya da mal akışını, örgüt yapısını anlatan paragrafa bir şema işareti koy. İşaret OKUNMAZ; o paragraf okunurken ekrana çizilir. Kutular, adı seslendirmede geçtiği anda tek tek belirir, aralarındaki oklar çizilir, sonunda yol boyunca bir nokta akar.
-- Akış (zincir, para yolu, kaçakçılık rotası): `[ŞEMA: Başlık | A > B > C > D]`
+## Çizimle anlatılan şemalar ve haritalar (Furkan: "ağı oklarla yavaş yavaş çizerek anlat")
+Bir sistemi, para ya da mal akışını, bir rotayı anlatan paragrafa işaret koy. İşaret OKUNMAZ; o paragraf okunurken ekrana çizilir. Her öğe, adı seslendirmede geçtiği anda belirir.
+- AKIŞ ŞEMASI (zincir, para yolu, kim kime iş yapıyor): `[ŞEMA: Başlık | A > B > C > D]`. Kutular tek tek belirir, aralarındaki oklar çizilir, sonunda yol boyunca bir nokta akar.
   Örnek: `[ŞEMA: Paranın yolu | Oyuncu: telefondan kupon > Kiralık hesap: öğrenci > Finans ofisi: İzmir > Ödeme şirketi: Malta > Kripto > Yurt dışı cüzdan: Dubai]`
-- Piramit (hiyerarşi, kim ne kazanıyor; TEPEDEN tabana yaz, tabandan tepeye çizilir): `[PİRAMİT: Başlık | Patronlar: Dubai, Malta > Ödeme şirketleri > Finans ofisleri > Kiralık hesaplar: öğrenciler > Oyuncular]`
-- Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime), iki noktadan sonra küçük ek bilgi (şehir, ülke, kim). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan (kutu, adı söylendiği an belirir). İşaret paragrafın sonuna, [duraklama]'dan önce yazılır.
-- Her SİSTEM videosunda 1-2 şema olsun (biri akış, biri piramit ideal); TEK DOSYA videolarında olayın akışını anlatırken 1 şema. Şemayı taşıyan paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.
+- HARİTA (yerler arası rota, ülkeden ülkeye geçen para/mal/kişi): `[HARİTA: Başlık | Yer > Yer > Yer]`. Koyu dünya haritasında kamera yavaşça yaklaşır, her yer nabız atan bir noktayla belirir, yerler arası kavisli rota çizilir. Yer adları şehir ya da ülke olmalı (İzmir, Malta, Kıbrıs, Dubai, Napoli, Hong Kong, New York...). İki noktadan sonra kısa not yazılabilir.
+  Örnek: `[HARİTA: Paranın kaçış rotası | İzmir: finans ofisi > Malta: ödeme şirketi > Kıbrıs > Dubai: patronlar]`
+- PİRAMİT KULLANMA (Furkan istemedi).
+- Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan. İşaret paragrafın sonuna, [duraklama]'dan önce yazılır. O paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.
+- Her videoda 1-2 tane: SİSTEM videolarında bir akış şeması + yer değişiyorsa bir harita; TEK DOSYA videolarında olay birden fazla şehir/ülkeye uzanıyorsa harita, yoksa akış şeması.
