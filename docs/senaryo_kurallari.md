@@ -86,3 +86,9 @@ Bir sistemi, para ya da mal akışını, bir rotayı anlatan paragrafa işaret k
 - PİRAMİT KULLANMA (Furkan istemedi).
 - Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan. İşaret paragrafın sonuna, [duraklama]'dan önce yazılır. O paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.
 - Her videoda 1-2 tane: SİSTEM videolarında bir akış şeması + yer değişiyorsa bir harita; TEK DOSYA videolarında olay birden fazla şehir/ülkeye uzanıyorsa harita, yoksa akış şeması.
+
+## Gerçek fotoğraflar (Furkan: "ücretsiz stok videolar iş görmüyor, olayla bağlantılı gerçek görsel olsun")
+- Stok video (Pixabay) artık kullanılmıyor. Onun yerine olayın GERÇEK yer, bina, kurum ve nesnelerinin fotoğrafları Wikimedia Commons'tan otomatik çekiliyor (serbest lisanslı, videonun açıklamasına kaynak yazılıyor).
+- Bu yüzden GÖRSELLER satırını DOLU yaz: 6-10 giriş, `Anahtar=İngilizce Commons araması` biçiminde, `;` ile ayrılmış. Anahtar, metinde geçen kelimenin ilk 6 harfiyle eşleşmeli (fotoğraf, o kelimenin geçtiği paragrafta ekrana gelir). Örnek: `Malta=Valletta Malta skyline; Dubai=Dubai Marina skyline; Çağlayan=Istanbul Caglayan courthouse; Metropolitan=Metropolitan Museum of Art facade; Uşak=Usak Archaeology Museum`.
+- KİŞİLER satırı: sadece Commons'ta fotoğrafı olabilecek kamu figürleri (bakan, savcı, ünlü sanık), `Ad Soyad=Ad Soyad`. Mahkûm olmamış sıradan kişileri yazma.
+- Commons'ta bulunmayanlar için sistem olaya özel görsel üretir; ayrıca bir şey yapmana gerek yok.

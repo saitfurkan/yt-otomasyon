@@ -29,7 +29,7 @@ def _clean(t):
     return html.unescape(re.sub(r"<[^>]+>", "", t or "")).strip()
 
 
-def search(query, limit=14, min_w=2400, person=False):
+def search(query, limit=20, min_w=1600, person=False):
     q = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:bitmap",
         "gsrnamespace": "6", "gsrlimit": str(limit), "prop": "imageinfo",

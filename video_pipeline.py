@@ -25,6 +25,7 @@ FONT_LABEL = os.path.join(_FD, "BebasNeue-Regular.ttf") if os.path.exists(os.pat
 FONT_CINZEL = os.path.join(_FD, "Montserrat.ttf")
 FONT_ELEGANT = os.path.join(_FD, "AbrilFatface-Regular.ttf") if os.path.exists(os.path.join(_FD, "AbrilFatface-Regular.ttf")) else FONT_SERIF_BOLD
 IDENT_SECONDS = 6.0
+END_TAIL = 3.0          # "Artık son tanık sizsiniz"den sonra görüntü ve fon müziği 3 sn'de yavaşça kararıp susar
 UA = "Mozilla/5.0 (X11; Linux x86_64)"
 GENERIC_QUERIES = [
     "dark city night aerial", "courthouse exterior", "stack of documents desk", "bank building exterior",
@@ -1285,7 +1286,7 @@ def fetch_stock_pixabay(query, orientation, workdir, used):
     return None
 
 
-STOCK_MAX = int(os.environ.get("STOK_MAX", "40"))
+STOCK_MAX = int(os.environ.get("STOK_MAX", "0"))   # Furkan: ücretsiz stok videolar iş görmüyor; yerine gerçek olay fotoğrafı (Commons) + olaya özel görsel
 STOCK_STATE = {"n": 0}
 
 
@@ -2073,15 +2074,22 @@ def make_ambient(seconds, out_wav, seed=0):
     return out_wav
 
 
-def mix_ambient(voice_wav, ambient_wav, out_wav, quiet_from=None, quiet_to=None, level=0.55):
-    """Sesi fonla birleştirir; konuşma varken fon otomatik kısılır (sidechain). quiet aralığında fon yok (ident)."""
-    amb = f"[1:a]volume={level}"
+def mix_ambient(voice_wav, ambient_wav, out_wav, quiet_from=None, quiet_to=None, level=0.55, tail=0.0):
+    """Sesi fonla birleştirir; konuşma varken fon otomatik kısılır (sidechain). quiet aralığında fon yok (ident).
+    tail > 0: son sözden sonra fon 'tail' saniye daha sürer ve yavaşça sessizliğe iner (video birden kesilmesin)."""
+    amb = f"[1:a]apad,volume={level}"
     if quiet_from is not None:
         amb += f",volume=enable='between(t,{quiet_from:.2f},{quiet_to:.2f})':volume=0"
         amb += f",afade=t=in:st={quiet_to:.2f}:d=3"
+    vin = "[0:a]"
+    if tail > 0:
+        vl = duration(voice_wav)
+        amb += f",afade=t=out:st={vl + 0.2:.2f}:d={tail - 0.3:.2f}"
+        vin = "[v]"
     amb += "[amb];"
-    fc = (amb + "[amb][0:a]sidechaincompress=threshold=0.03:ratio=5:attack=25:release=700[duck];"
-          "[0:a][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[o]")
+    pre = f"[0:a]apad=pad_dur={tail:.2f},asplit=2[v][vs];" if tail > 0 else "[0:a]asplit=2[v][vs];"
+    fc = (pre + amb + "[amb][vs]sidechaincompress=threshold=0.03:ratio=5:attack=25:release=700[duck];"
+          "[v][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[o]")
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", voice_wav, "-i", ambient_wav,
          "-filter_complex", fc, "-map", "[o]", "-ar", "44100", "-ac", "1", out_wav])
     return out_wav
@@ -2265,7 +2273,8 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         bed = None
     try:
         amb = bed or make_ambient(dry_len, os.path.join(workdir, "ambient.wav"))
-        mix_ambient(os.path.join(workdir, "audio_dry.wav"), amb, cat, t_hook, t_hook + IDENT_SECONDS, level=music_level)
+        mix_ambient(os.path.join(workdir, "audio_dry.wav"), amb, cat, t_hook, t_hook + IDENT_SECONDS, level=music_level,
+                    tail=END_TAIL)
     except Exception as e:
         log(f"   [fon sesi eklenemedi] {str(e)[:150]}")
         shutil.copy(os.path.join(workdir, "audio_dry.wav"), cat)
@@ -2309,7 +2318,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     key, _, q = part.partition("=")
                     spec.append((key.strip(), (q or key).strip(), person))
         if spec:
-            photo_map = commons.fetch_map(spec, workdir, per_query=2)
+            photo_map = commons.fetch_map(spec, workdir, per_query=3)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
     except Exception as e:
         log(f"   [Commons atlandı] {str(e)[:150]}")
@@ -2448,7 +2457,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         except Exception as e:
             log(f"Hareketli grafik atlandı: {e}")
             g_ins, g_fc, g_last = [], [], "[0:v]"
-    fc = ";".join(g_fc + [f"{g_last}ass='{ass_esc}'[vout]"])
+    tail_v = max(0.0, duration(cat) - vid_len)            # sondaki sessizliğe iniş: son kare durur, yavaşça kararır
+    endf = f",tpad=stop_mode=clone:stop_duration={tail_v + 0.1:.2f},fade=t=out:st={vid_len + 0.3:.2f}:d={max(0.5, tail_v - 0.4):.2f}" if tail_v > 0.5 else ""
+    fc = ";".join(g_fc + [f"{g_last}ass='{ass_esc}'{endf}[vout]"])
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat] + g_ins + [
          "-filter_complex", fc, "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
          "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", final])
