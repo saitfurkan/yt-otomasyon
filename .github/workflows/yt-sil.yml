@@ -25,5 +25,5 @@ jobs:
           python - <<'PY'
           import telegram_intake as ti
           s = open("silinenler.txt").read().strip()
-          ti.say(open(".chat/id").read().strip(), "Eski (yavaşlatılmamış) sürüm YouTube'dan silindi:\n" + (s or "silinecek video bulunamadı") + "\nYeni sürüm hazırlanıyor.")
+          ti.say(open(".chat/id").read().strip(), "Eski sürüm YouTube'dan silindi (yayınlanmamıştı):\n" + (s or "silinecek video bulunamadı") + "\nYeni sürüm hazırlanıyor.")
           PY

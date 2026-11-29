@@ -26,13 +26,13 @@ Paranın bir de toplandığı yer var. Ona "finans ofisi" diyorlar. 21 Temmuz 20
 
 İçeride ne mi var? Telefonlar, bilgisayarlar, başkaları adına kayıtlı yığınla SIM kart. Ekip vardiyalı çalışıyor, tıpkı bir çağrı merkezi gibi. Talimatlar Telegram'dan geliyor. Site kapatılınca ne oluyor dersin? Bir gün içinde yeni adres bulunuyor, oyuncular oraya yönlendiriliyor. Yani kapatılan site, aslında kapatılmıyor. Sadece ev değiştiriyor. Bu ağda tespit edilen para trafiği 2 milyar lira. [duraklama]
 
-Şimdi çarkın en zekice kısmına geldik. Kiralık hesaplara giren para orada durmuyor. Hemen onlarca başka hesaba bölünüyor. Bir nehri düşün, önce yüzlerce küçük dereye ayrılıyor, sonra kumda kayboluyor. Para ödeme ve elektronik para şirketlerinden geçiyor, bankaya dönüyor, sonra kripto paraya çevriliyor. Kriptoya geçtiği an Türkiye'den çıkmış oluyor. [duraklama]
+Şimdi çarkın en zekice kısmına geldik. Kiralık hesaplara giren para orada durmuyor. Hemen onlarca başka hesaba bölünüyor. Bir nehri düşün, önce yüzlerce küçük dereye ayrılıyor, sonra kumda kayboluyor. Para ödeme ve elektronik para şirketlerinden geçiyor, bankaya dönüyor, sonra kripto paraya çevriliyor. Kriptoya geçtiği an Türkiye'den çıkmış oluyor. [ŞEMA: Paranın yolu | Kiralık hesap > Başka hesaplar > Ödeme şirketi > Banka > Kripto > Türkiye dışı] [duraklama]
 
 Bu arada buraya kadar geldiysen, kanala abone olup videoyu beğenirsen bana çok destek olursun. Çünkü asıl büyük balık şimdi geliyor. [duraklama]
 
 Paymix dosyası. Malta merkezli bir ödeme şirketi. İstanbul Cumhuriyet Başsavcılığının iddiasına göre bu şirket, yasa dışı bahis sitelerine para altyapısı sağlıyordu. Yani çarkın tesisatçısı. Temmuz 2026'da hazırlanan iddianameye göre bu altyapıdan geçen bahis hacmi 210 milyar lira. Soruşturmada 56 bahis platformu ve yaklaşık 14 milyon oyuncuya ait kayıt bulunduğu söyleniyor. 14 milyon. Neredeyse İstanbul'un nüfusu kadar. [duraklama]
 
-İddianamede çizilen yol tanıdık. Para ödeme şirketlerinden bankaya, bankadan kripto şirketlerine, oradan da yurt dışındaki cüzdanlara. İzler Malta'dan Kıbrıs'a, Dubai'den Virjin Adaları'na uzanıyor. 57 kişi hakkında 6 yıldan 39 yıla kadar hapis isteniyor. Şunu da not edelim: dava sürüyor, kimse henüz mahkûm olmuş değil. [duraklama]
+İddianamede çizilen yol tanıdık. Para ödeme şirketlerinden bankaya, bankadan kripto şirketlerine, oradan da yurt dışındaki cüzdanlara. İzler Malta'dan Kıbrıs'a, Dubai'den Virjin Adaları'na uzanıyor. 57 kişi hakkında 6 yıldan 39 yıla kadar hapis isteniyor. Şunu da not edelim: dava sürüyor, kimse henüz mahkûm olmuş değil. [HARİTA: İzlerin uzandığı yerler | Malta > Kıbrıs > Dubai > Virjin Adaları] [duraklama]
 
 Kulağa çok zekice geliyor, değil mi? Ama hemen söyleyeyim, bu çarkın en zayıf halkası hep aynı yer. O 15 bin liraya hesabını veren genç. Para onun hesabından geçtiği için soruşturma da önce onun kapısına geliyor. Ekim 2026'da MASAK yeni bir rehber yayımladı. Kiralık hesap şüphesi olan hesaplarda internet bankacılığı kısıtlanabiliyor, limitler düşürülebiliyor. Ve hesap sahipleri dolandırıcılık ya da aklamaya aracılık suçlamasıyla yargılanabiliyor. [duraklama]
 
