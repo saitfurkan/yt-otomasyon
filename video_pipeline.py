@@ -2017,6 +2017,9 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
             cur = (cur + " " + w).strip()
     if cur:
         lines.append(cur)
+    if len(lines) == 1 and len(words) >= 2:          # her kapak aynı düzende: üst satır beyaz, alt satır kırmızı
+        best = min(range(1, len(words)), key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))))
+        lines = [" ".join(words[:best]), " ".join(words[best:])]
     lines = lines[:3]
     size = {1: 260, 2: 210, 3: 165}.get(len(lines), 150)
     probe = ImageDraw.Draw(im)
