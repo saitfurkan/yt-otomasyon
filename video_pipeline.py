@@ -566,13 +566,13 @@ def _spread(cand, t0, t1):
     return out
 
 
-def merge_sub_words(script_words, wh):
+def merge_sub_words(script_words, wh, with_idx=False):
     """Altyazı zamanı KAYITTAN (Whisper), yazımı senaryodan: yanlış duyulan kelime altyazıya girmez, kayma olmaz.
     Kayıtta fazladan çıkan sesler (tekrar, Whisper hatası) altyazıya alınmaz; kesilmişlerse zaten sesten atılmıştır."""
     sw = [norm_word(w) for w in script_words]
     ww = [norm_word(w[0]) for w in wh]
     sm = difflib.SequenceMatcher(None, sw, ww, autojunk=False)
-    words, times = [], []
+    words, times, idxs = [], [], []
     last_end = wh[0][1] if wh else 0.0
     ops = sm.get_opcodes()
     for n, (tag, i1, i2, j1, j2) in enumerate(ops):
@@ -581,22 +581,82 @@ def merge_sub_words(script_words, wh):
             for k in range(i2 - i1):
                 words.append(script_words[i1 + k])
                 times.append((wh[j1 + k][1], wh[j1 + k][2]))
+                idxs.append(i1 + k)
                 last_end = wh[j1 + k][2]
         elif tag == "replace":
             t0, t1 = wh[j1][1], wh[j2 - 1][2]
-            for w, tt in zip(cand, _spread(cand, t0, t1)):
+            for k, (w, tt) in enumerate(zip(cand, _spread(cand, t0, t1))):
                 words.append(w)
                 times.append(tt)
+                idxs.append(i1 + k)
             last_end = t1
         elif tag == "delete":
             if len(cand) >= 4:          # uzun süre söylenmemiş: altyazıya girmez
                 continue
             nxt = wh[ops[n + 1][3]][1] if n + 1 < len(ops) and ops[n + 1][3] < len(wh) else last_end + 0.3 * len(cand)
-            for w, tt in zip(cand, _spread(cand, last_end, max(nxt, last_end + 0.1 * len(cand)))):
+            for k, (w, tt) in enumerate(zip(cand, _spread(cand, last_end, max(nxt, last_end + 0.1 * len(cand))))):
                 words.append(w)
                 times.append(tt)
+                idxs.append(i1 + k)
         # insert: kayıttaki fazladan kelimeler altyazıya alınmaz
-    return words, times
+    return (words, times, idxs) if with_idx else (words, times)
+
+
+def display_map(paras_raw, paras_spoken):
+    """Okunuş kelimesi -> ekranda gösterilecek yazım. Sayılar okunurken yazıya çevrilir ("12" -> "on iki"), ama altyazıda
+    RAKAMLA görünmeli. Dönüş: her okunuş kelimesi için (grup_no, ekrandaki_yazım). Hizalama harf büyüklüğüne ve
+    noktalamaya duyarsız; bağlama göre farklı çevrilen yerler de blok olarak eşlenir."""
+    out, gid = [], 0
+    for raw, sp in zip(paras_raw, paras_spoken):
+        sp_words = sp.split()
+        toks = raw.split()
+        exp, own = [], []                       # açılmış okunuş kelimeleri ve her birinin ait olduğu ham kelime
+        for ti, t in enumerate(toks):
+            for w in (spoken_numbers(t).split() or [t]):
+                exp.append(w)
+                own.append(ti)
+        sm = difflib.SequenceMatcher(None, [norm_word(w) for w in exp], [norm_word(w) for w in sp_words], autojunk=False)
+        row = [None] * len(sp_words)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == "equal":
+                for k in range(i2 - i1):
+                    row[j1 + k] = own[i1 + k]
+            elif tag == "replace" and i2 > i1:
+                ts = sorted(set(own[i1:i2]))
+                for j in range(j1, j2):
+                    row[j] = ("blok", tuple(ts))
+        last = object()
+        for j, w in enumerate(sp_words):
+            r = row[j]
+            if r is None:
+                gid += 1
+                out.append((gid, w))
+                last = object()
+                continue
+            key = r
+            if key != last:
+                gid += 1
+                last = key
+            disp = toks[r] if isinstance(r, int) else " ".join(toks[x] for x in r[1])
+            out.append((gid, disp))
+        gid += 1
+    return out
+
+
+def to_display(words, times, idxs, dmap):
+    """Aynı sayıya ait okunuş kelimelerini tek bir rakamlı kelimede birleştirir (zamanı ilk-son kelime)."""
+    if not dmap:
+        return words, times
+    dw, dt, last_g = [], [], None
+    for w, t, i in zip(words, times, idxs):
+        g, disp = dmap[i] if i < len(dmap) else (None, w)
+        if g is not None and g == last_g:
+            dt[-1] = (dt[-1][0], t[1])
+            continue
+        dw.append(disp)
+        dt.append(t)
+        last_g = g
+    return dw, dt
 
 
 # ------------------------------------------------------------------ altyazı
@@ -2270,10 +2330,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
          "-c", "copy", video_full])
 
     # altyazı + filigran + son birleştirme
-    sub_words, sub_times = merge_sub_words(words_all, wh)      # altyazı: kayıttaki gerçek söyleyişten
+    sub_words, sub_times, sub_idx = merge_sub_words(words_all, wh, with_idx=True)   # altyazı: kayıttaki gerçek söyleyişten
     sub_times = snap_onsets(wav, sub_times)                    # duraklamadan sonraki kelime: sesin başladığı an
+    try:                                                       # ekranda sayılar RAKAMLA (12, 1968, 40 milyon)
+        disp_words, disp_times = to_display(sub_words, sub_times, sub_idx, display_map(paras_raw, paras))
+    except Exception as e:
+        log(f"   [rakamlı altyazı kurulamadı] {str(e)[:100]}")
+        disp_words, disp_times = sub_words, sub_times
     vid_len = duration(video_full)
-    ass = build_subtitles(sub_words, sub_times, os.path.join(workdir, "subs.ass"),
+    ass = build_subtitles(disp_words, disp_times, os.path.join(workdir, "subs.ass"),
                           shift_after=t_hook - 0.01, shift=IDENT_SECONDS)       # sonda ayrıca sarı çağrı yazısı yok (sesle söyleniyor)
     t_main_start = t_hook + IDENT_SECONDS
     final = os.path.join(outdir, "video.mp4")
@@ -2364,7 +2429,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             f.write("".join(f"file '{p}'\n" for p in parts))
         sv = os.path.join(sdir, "v.mp4")
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lf, "-c", "copy", sv])
-        sass = build_subtitles(sub_words, sub_times, os.path.join(sdir, "s.ass"), t_from=t0, t_to=t1,
+        sass = build_subtitles(disp_words, disp_times, os.path.join(sdir, "s.ass"), t_from=t0, t_to=t1,
                                vertical=True, offset=t0,
                                cta=("Hikâyenin tamamı\\Nkanalımdaki videoda", max(0.0, t1 - t0 - 5.5), t1 - t0 - 0.2))
         out = os.path.join(outdir, f"short{n}.mp4")
