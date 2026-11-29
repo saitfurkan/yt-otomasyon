@@ -44,6 +44,12 @@ def run(cmd, **kw):
     return r
 
 
+def probe_size(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip().split(",")
+    return int(out[0]), int(out[1])
+
+
 def duration(path):
     r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path])
     return float(r.stdout.strip())
@@ -666,6 +672,21 @@ def ass_time(t):
     return f"{h}:{m:02d}:{t % 60:05.2f}"
 
 
+def _wrap2(ln, pw, safe_w):
+    """Satırı en fazla 2 parçaya böler. -1: tek satıra sığar; k: k. kelimeden sonra böl; None: sığmıyor."""
+    full = " ".join(x[0] for x in ln)
+    if pw(full) <= safe_w:
+        return -1
+    best = None
+    for k in range(len(ln) - 1):
+        a = " ".join(x[0] for x in ln[:k + 1])
+        b = " ".join(x[0] for x in ln[k + 1:])
+        m = max(pw(a), pw(b))
+        if m <= safe_w and (best is None or m < best[0]):
+            best = (m, k)
+    return best[1] if best else None
+
+
 def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=0.0, t_to=1e9,
                     vertical=False, offset=0.0, cta=None):
     """words: senaryo kelimeleri, times: (s,e). Metin senaryodan gelir, zaman sesten."""
@@ -682,6 +703,18 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
     # Kısa satırlar + kelime kelime yanma (karaoke): her kelime TAM söylendiği anda griden beyaza döner,
     # böylece altyazı ne önden ne geriden gelir; satır, ilk kelimesi söylenmeden hemen önce belirir.
     maxc = 17 if vertical else 40
+    if vertical:
+        size = 80
+        head = head.replace(f"Default,{FONT_SANS},92,", f"Default,{FONT_SANS},{size},")
+    try:
+        from PIL import ImageFont as _IF
+        _sf = _IF.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
+    except Exception:
+        _sf = None
+    safe_w = (W - 2 * 90) / 1.12       # libass harfleri PIL'den biraz geniş çizer: pay bırak
+
+    def pw(t):
+        return _sf.getlength(t) if _sf else len(t) * size * 0.62
     lines, cur = [], []
     for w, (s, e) in zip(words, times):
         if e < t_from or s > t_to:
@@ -692,6 +725,11 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
         cur.append((w, s, e))
         txt = " ".join(x[0] for x in cur)
         limit = maxc * 2 if vertical else maxc
+        if vertical and len(cur) > 1 and _wrap2(cur, pw, safe_w) is None:
+            last = cur.pop()                 # iki satıra sığmıyor: son kelimeyi yeni satıra taşı
+            lines.append(cur)
+            cur = [last]
+            txt = last[0]
         if (len(txt) >= limit - 4 or re.search(r"[.!?…:]$", w) or (len(txt) > limit * 0.5 and re.search(r"[,;]$", w))):
             lines.append(cur)
             cur = []
@@ -718,14 +756,14 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
         e = max(e, s + 0.3)
         toks, run_len = [], 0
         split_at = None
-        if vertical and len(" ".join(x[0] for x in ln)) > maxc:      # dikeyde iki satır: ortadan böl
-            half = len(" ".join(x[0] for x in ln)) / 2
-            acc = 0
-            for k, x in enumerate(ln):
-                acc += len(x[0]) + 1
-                if acc >= half:
-                    split_at = k
-                    break
+        fs_tag = ""
+        if vertical:                          # dikey: piksel genişliğine göre en dengeli iki satır
+            split_at = _wrap2(ln, pw, safe_w)
+            widest = max(pw(x[0]) for x in ln)
+            if split_at is None or widest > safe_w:
+                fs_tag = "{\\fs%d}" % max(44, int(size * safe_w / max(widest, pw(" ".join(x[0] for x in ln)) / 2)))
+            if split_at == -1:
+                split_at = None
         lead = max(0, round((ln[0][1] - s) * 100))
         for k, (w, ws, we) in enumerate(ln):
             nxt = ln[k + 1][1] if k + 1 < len(ln) else we
@@ -735,7 +773,7 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
             w = w.replace("{", "(").replace("}", ")")
             sep = "\\N" if (split_at is not None and k == split_at and k + 1 < len(ln)) else " "
             toks.append("{\\k%d}%s%s" % (cs, w, sep if k + 1 < len(ln) else ""))
-        events.append(f"Dialogue: 0,{ass_time(sh(s))},{ass_time(sh(e))},Default,,0,0,0,,{''.join(toks)}")
+        events.append(f"Dialogue: 0,{ass_time(sh(s))},{ass_time(sh(e))},Default,,0,0,0,,{fs_tag}{''.join(toks)}")
     if cta:      # (metin, başlangıç, bitiş): ekranın üst-ortasında altın renkli, yumuşak giriş/çıkışlı çağrı yazısı
         txt, c0, c1 = cta
         fs = 64 if vertical else 66
@@ -2343,8 +2381,27 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     t_main_start = t_hook + IDENT_SECONDS
     final = os.path.join(outdir, "video.mp4")
     ass_esc = ass.replace("\\", "/").replace(":", "\\:")
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat,
-         "-vf", f"ass='{ass_esc}'", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+    # hareketli grafikler: büyük rakam sayaçları + tarih/yer damgaları (yalnızca ana bölümde)
+    g_ins, g_fc, g_last = [], [], "[0:v]"
+    if os.environ.get("GRAFIK", "1") != "0":
+        try:
+            import grafik
+            gev = [(k, (t + IDENT_SECONDS if t >= t_hook else t), d)
+                   for k, t, d in grafik.detect(disp_words, disp_times) if t >= t_hook + 1.0]
+            gclips = grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
+            vw, vh = probe_size(video_full)
+            for i, (gp, gt) in enumerate(gclips, start=2):
+                g_ins += ["-i", gp]
+                g_fc.append(f"[{i}:v]scale={vw}:{vh},setpts=PTS-STARTPTS+{gt:.3f}/TB[s{i}];"
+                            f"{g_last}[s{i}]overlay=0:0:eof_action=pass[g{i}]")
+                g_last = f"[g{i}]"
+            log(f"Hareketli grafik: {len(gclips)} (" + ", ".join(f"{k}@{t:.0f}s" for k, t, _ in gev) + ")")
+        except Exception as e:
+            log(f"Hareketli grafik atlandı: {e}")
+            g_ins, g_fc, g_last = [], [], "[0:v]"
+    fc = ";".join(g_fc + [f"{g_last}ass='{ass_esc}'[vout]"])
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat] + g_ins + [
+         "-filter_complex", fc, "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
          "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", final])
     log(f"Video hazır: {duration(final) / 60:.1f} dk")
     qa_res = qa_check(final, sub_words, sub_times, t_hook, transcribe_fn)
