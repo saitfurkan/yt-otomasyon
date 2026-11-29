@@ -2142,12 +2142,31 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         os.makedirs(sdir, exist_ok=True)
         swav = os.path.join(sdir, "a.wav")
         sdry = os.path.join(sdir, "a_dry.wav")
-        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}",
-             "-af", "afade=t=in:d=0.05,afade=t=out:st=%.2f:d=0.4" % max(0, t1 - t0 - 0.4), sdry])
+
+        def _vt(t):
+            return t if t < t_hook else t + IDENT_SECONDS
+        spans = [(t0, min(t1, t_hook)), (max(t0, t_hook), t1)] if t0 < t_hook < t1 else [(t0, t1)]
+        # Ses, görüntünün kesildiği ana videonun konuşma izinden (audio_dry: kanca + giriş + ana bölüm) AYNI saniyelerden
+        # kesilir; böylece görüntüyle aynı zaman çizelgesindedir ve boş kalamaz.
+        dry_full = os.path.join(workdir, "audio_dry.wav")
+        aparts = []
+        for q, (x0, x1) in enumerate(spans):
+            if x1 - x0 < 0.05:
+                continue
+            ap = os.path.join(sdir, f"a{q}.wav")
+            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{_vt(x0):.3f}", "-t", f"{x1 - x0:.3f}",
+                 "-i", dry_full, "-ar", "44100", "-ac", "1", ap])
+            aparts.append(ap)
+        alf = os.path.join(sdir, "al.txt")
+        with open(alf, "w") as f:
+            f.write("".join(f"file '{p}'\n" for p in aparts))
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", alf,
+             "-af", "afade=t=in:d=0.05,afade=t=out:st=%.2f:d=0.4" % max(0, t1 - t0 - 0.4), "-ar", "44100", "-ac", "1", sdry])
+        log(f"   short{n} aralık {t0:.1f}-{t1:.1f} sn, konuşma izi {mean_db(sdry):.1f} dB")
         try:
             if bed:
                 sl = os.path.join(sdir, "bed.wav")
-                run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t0:.2f}", "-t", f"{t1 - t0 + 1:.2f}", "-i", bed,
+                run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{_vt(t0):.2f}", "-t", f"{t1 - t0 + 1:.2f}", "-i", bed,
                      "-af", "afade=t=in:d=1.5", sl])
                 mix_ambient(sdry, sl, swav, level=music_level)
             else:
@@ -2155,11 +2174,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         except Exception as e:
             log(f"   [short fon sesi eklenemedi] {str(e)[:120]}")
             shutil.copy(sdry, swav)
-        # Görüntü ana videodan kesilir (yeni görsel üretilmez): ana videodaki zaman = kayıttaki zaman,
-        # kancadan sonrası kanal girişi (IDENT_SECONDS) kadar kayık. Yatay kare ortadan dikey kırpılır.
-        def _vt(t):
-            return t if t < t_hook else t + IDENT_SECONDS
-        spans = [(t0, min(t1, t_hook)), (max(t0, t_hook), t1)] if t0 < t_hook < t1 else [(t0, t1)]
+        # Görüntü ana videodan kesilir (yeni görsel üretilmez). Yatay kare ortadan dikey kırpılır.
         parts = []
         for q, (x0, x1) in enumerate(spans):
             if x1 - x0 < 0.05:
@@ -2185,12 +2200,17 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
         first = " ".join(paras[a].split()[:9])
         db = mean_db(out)
-        if db < -40 or not short_has_voice(out, transcribe_fn):   # ses ya da konuşma yoksa: yalnızca konuşmayla yeniden birleştir
+        voiced = db >= -40 and short_has_voice(out, transcribe_fn)
+        if not voiced:   # ses ya da konuşma yoksa: yalnızca konuşmayla yeniden birleştir
             log(f"   [short{n} sessiz ({db:.0f} dB), konuşma sesiyle onarılıyor]")
             run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", sdry, "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a",
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
                  "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
             db = mean_db(out)
+            voiced = db >= -40 and short_has_voice(out, transcribe_fn)
+        if not voiced:
+            log(f"   [short{n} hâlâ konuşmasız: YÜKLENMEYECEK]")
+            continue
         shorts.append({"file": out, "from": round(t0, 1), "to": round(t1, 1), "hint": first, "db": round(db, 1)})
         log(f"   short{n}: {t1 - t0:.0f} sn, ses {db:.1f} dB, süre farkı {abs(duration(out) - (t1 - t0)):.2f} sn")
     info = {"credits": music_credits + sorted(set(CREDITS.values())), "video": final, "thumbnail": thumb, "shorts": shorts, "meta": meta,
