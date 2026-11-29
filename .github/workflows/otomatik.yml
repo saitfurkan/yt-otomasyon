@@ -59,8 +59,21 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: Ses onbellegini kaydet (her durumda)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .tts
+          key: tts-${{ github.run_id }}-son
+      - name: Gorsel onbellegini kaydet (her durumda)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .gorsel
+          key: gorsel-${{ github.run_id }}-son
       - name: Bitenleri kaydet
         if: always()
+        continue-on-error: true
         run: |
           git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
           git add assets/bitenler.txt 2>/dev/null || true
