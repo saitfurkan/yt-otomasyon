@@ -63,3 +63,65 @@ def stamp(img, max_h=None, cy=None):
         c = col[None, None, :] * light * tex
         out = out * (1 - m) + c * m
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+INK = np.array([214, 204, 182], np.float32)       # eski, kemik beyazı damga mürekkebi
+
+
+def stamp_layer(img, cy=None, max_w=0.86, angle=-4.0, seed=5):
+    """Lastik damga: çift çerçeve içinde 'SON TANIK', hafif eğik, mürekkebi yer yer tutmamış. Panonun ışığını ve dokusunu
+    alır. Dönüş: (RGBA katman, merkez) — kaynak görselle aynı boyutta."""
+    W, H = img.size
+    bx, by = BOARD[0], (cy if cy is not None else BOARD[1])
+    size = 250
+    while True:
+        f = ImageFont.truetype(FB, size)
+        tr = size * 0.07
+        tw = sum(f.getlength(c) for c in "SON TANIK") + tr * 8
+        bw, bh = tw + size * 0.55, size * 1.18
+        if bw <= BOARD_W * max_w or size < 80:
+            break
+        size -= 6
+    S = int(max(bw, bh) * 1.3)
+    m = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(m)
+    x0, y0 = (S - bw) / 2, (S - bh) / 2
+    lw = max(6, int(size * 0.045))
+    d.rectangle([x0, y0, x0 + bw, y0 + bh], outline=255, width=lw)                       # dış çerçeve
+    g_ = lw * 2.2
+    d.rectangle([x0 + g_, y0 + g_, x0 + bw - g_, y0 + bh - g_], outline=255, width=max(3, lw // 2))   # iç ince çerçeve
+    x = (S - tw) / 2
+    for c in "SON TANIK":
+        d.text((x, S / 2 + size * 0.03), c, font=f, fill=255, anchor="lm")
+        x += f.getlength(c) + tr
+    m = m.rotate(angle, resample=Image.BICUBIC)
+    # mürekkep: kenarlar hafif dağınık, iç kısımda tutmayan noktalar ve bir yanı daha soluk (eşit bastırılmamış)
+    rng = np.random.default_rng(seed)
+    a = np.asarray(m.filter(ImageFilter.GaussianBlur(1.3)), np.float32) / 255
+    def noise(step, blur):
+        n = rng.random((S // step + 1, S // step + 1)).astype(np.float32)
+        return np.asarray(Image.fromarray((n * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC)
+                          .filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255
+    speck = np.clip((noise(2, 0.6) - 0.70) * 5, 0, 1)
+    blot = np.clip((noise(30, 14) - 0.55) * 2.5, 0, 1)
+    side = np.linspace(1.0, 0.72, S, dtype=np.float32)[None, :]          # sağ taraf daha az bastırılmış
+    edge = np.clip((a - 0.25) * 1.8 + (noise(4, 1) - 0.5) * 0.5, 0, 1)
+    alpha = edge * (1 - 0.9 * speck) * (1 - 0.45 * blot) * side * 0.95
+    # panonun ışığı ve dokusu
+    left, top = int(bx - S / 2), int(by - S / 2)
+    reg = np.asarray(img.crop((left, top, left + S, top + S)), np.float32)
+    lum = reg.mean(axis=2, keepdims=True)
+    lumb = np.asarray(Image.fromarray(lum[..., 0].astype(np.uint8)).filter(ImageFilter.GaussianBlur(50)), np.float32)[..., None]
+    light = np.clip(0.6 + lumb / 95.0, 0.6, 1.12)
+    tex = np.clip(0.85 + (lum - lumb) / 70.0, 0.7, 1.15)
+    col = INK[None, None, :] * light * tex
+    lay = np.concatenate([np.clip(col, 0, 255), (alpha * 255)[..., None]], axis=2).astype(np.uint8)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    L.alpha_composite(Image.fromarray(lay, "RGBA"), (left, top))
+    return L
+
+
+def stamped(img, cy=None, max_w=0.86):
+    out = img.convert("RGBA")
+    out.alpha_composite(stamp_layer(img, cy, max_w))
+    return out.convert("RGB")

@@ -671,9 +671,10 @@ def gemini_queries(paragraphs, topic="", fallback=None):
         return [random.sample(GENERIC_QUERIES, 2) for _ in paragraphs]
 
 
-STYLE = ("graphic novel noir illustration, bold ink lines, dramatic chiaroscuro lighting, limited palette of black, warm grey "
-         "and deep red-orange accents, stylized illustrated adult characters, painterly texture, cinematic wide composition, "
-         "no text, no letters, no numbers, no logos, no signature")
+STYLE = os.environ.get("GORSEL_STIL") or (
+    "cinematic photograph, photorealistic, shot on 35mm, dramatic low-key lighting with warm practical lights and deep "
+    "shadows, rich but natural colors, shallow depth of field, fine film grain, documentary realism, no text, no letters, "
+    "no numbers, no logos, no signature")          # kapaktaki gerçekçi sinematik stil (eski: çizgi roman noir)
 AI_STATE = {"used": 0, "dead": False}
 
 

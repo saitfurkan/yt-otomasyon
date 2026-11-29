@@ -297,6 +297,7 @@ def render(tag, imgs, wav, out):
     return finish(raw, wav, out, tag)
 
 
+T_STAMP = 4.06           # damganın panoya bastığı an: sesteki "son sözü" ile "tanık söyler" arasındaki boşluk
 VOICE_AT = 1.1           # giriş sesindeki konuşma bu kadar gecikmeli başlar (make_ident ile aynı)
 
 
@@ -313,10 +314,15 @@ def finish(raw, wav, out, tag):
     v0 = VOICE_AT + 0.3                    # efektler konuşmanın ilk hecesinde tamamen susmuş olur
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-f", "lavfi", "-i", "sine=f=46:d=2", "-f", "lavfi", "-i", "anoisesrc=d=2:c=brown:a=0.5",
+                    "-f", "lavfi", "-i", "sine=f=62:d=0.2", "-f", "lavfi", "-i", "anoisesrc=d=0.2:c=pink:a=0.8",
                     "-filter_complex",
                     f"[0:a]volume=1.2,afade=t=out:st=0.1:d={v0 - 0.2:.2f}[s];"
                     f"[1:a]lowpass=f=260,afade=t=in:d=0.3,afade=t=out:st=0.5:d={v0 - 0.6:.2f},volume=0.7[n];"
-                    f"[s][n]amix=inputs=2:normalize=0,atrim=0:{v0:.2f},apad[o]",
+                    f"[s][n]amix=inputs=2:normalize=0,atrim=0:{v0:.2f},apad[pre];"
+                    # damga sesi: kısa, kuru "tak" (0,2 sn), konuşmadaki boşluğa denk gelir
+                    "[2:a]volume=1.6,afade=t=out:st=0.02:d=0.16[t1];[3:a]lowpass=f=900,afade=t=out:st=0.0:d=0.09,volume=0.8[t2];"
+                    f"[t1][t2]amix=inputs=2:normalize=0,adelay={int(T_STAMP * 1000)}|{int(T_STAMP * 1000)},apad[th];"
+                    "[pre][th]amix=inputs=2:normalize=0[o]",
                     "-map", "[o]", "-t", f"{D}", "-ar", "44100", "-ac", "1", fx], check=True)
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", voice, "-i", fx, "-filter_complex",
                     "[0:v]scale=3840:2160:flags=lanczos,format=yuv420p[v];[1:a][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
@@ -333,7 +339,13 @@ def render_wall(wav, out):
     import board_title as bt
     src = Image.open(WALL).convert("RGB").resize((2560, 1440), Image.LANCZOS)
     src = ImageEnhance.Color(ImageEnhance.Contrast(src).enhance(1.04)).enhance(0.82)     # eski, sönük ton
-    src_t = bt.stamp(src)                    # aynı duvar, panoda yazı (kamera ile birlikte hareket eder)
+    stamp_l = bt.stamp_layer(src)            # lastik damga katmanı (panoda, kamera ile birlikte hareket eder)
+    src_t = src.convert("RGBA")
+    src_t.alpha_composite(stamp_l)
+    src_t = src_t.convert("RGB")
+    bbox = stamp_l.getbbox()
+    piece = stamp_l.crop(bbox)
+    pcx, pcy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
     random.seed(3)
     np.random.seed(3)
     raw = os.path.join(WORK, "D_raw.mp4")
@@ -356,9 +368,25 @@ def render_wall(wav, out):
             cx, cy = bx + (1280 - bx) * e, by + (720 - by) * e
         ch = cw * 9 / 16
         box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
-        # yazı, lamba bir an titreyip geri yandığında panoda belirir (zıplama yok, yerinde durur)
-        a_t = 0.0 if t < T_TITLE else min(1.0, (t - T_TITLE) / 0.5)
-        base = src if a_t == 0 else (src_t if a_t >= 1 else Image.blend(src, src_t, a_t))
+        # damga: T_STAMP'ten 0,14 sn önce büyük ve soluk iner, T_STAMP'te panoya "güm" diye basılır
+        if t >= T_STAMP:
+            base = src_t
+        elif t >= T_STAMP - 0.14:
+            q = (t - (T_STAMP - 0.14)) / 0.14
+            sc_ = 1.45 - 0.45 * q * q
+            pc = piece.resize((int(piece.width * sc_), int(piece.height * sc_)), Image.BILINEAR)
+            al = pc.split()[3].point(lambda v: int(v * (0.25 + 0.35 * q)))
+            pc.putalpha(al)
+            base = src.convert("RGBA")
+            base.alpha_composite(pc, (int(pcx - pc.width / 2), int(pcy - pc.height / 2)))
+            base = base.convert("RGB")
+        else:
+            base = src
+        if t >= T_STAMP:                                  # çarpma sarsıntısı
+            k = t - T_STAMP
+            amp = 16 * math.exp(-k * 11)
+            box = (box[0] + int(amp * math.sin(k * 90)), box[1] + int(amp * math.cos(k * 77)),
+                   box[2] + int(amp * math.sin(k * 90)), box[3] + int(amp * math.cos(k * 77)))
         fr = base.crop(box).resize((W, H), Image.BICUBIC)
         if si < 4:
             fr = fr.filter(ImageFilter.UnsharpMask(3, 80, 2))
@@ -370,8 +398,8 @@ def render_wall(wav, out):
         yc = H / 2 + (by - cy) * sc
         arr = np.asarray(fr).astype(np.float32) * VIG
         flick = 1 + 0.04 * math.sin(t * 23) * math.sin(t * 7.3)          # lamba titremesi
-        if T_TITLE - 0.25 < t < T_TITLE - 0.12 or T_TITLE - 0.05 < t < T_TITLE + 0.02:
-            flick *= 0.45                                                  # yazı gelmeden lamba iki kez göz kırpar
+        if T_STAMP <= t < T_STAMP + 0.05:
+            flick *= 1.12                                                  # çarpma anında hafif parlama
         arr *= flick
         if si > 0 and dt < 0.16:
             arr = arr + (255 - arr) * (1 - dt / 0.16) ** 2
@@ -413,9 +441,9 @@ def main():
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))
         prev = os.path.join(WORK, "onizleme2_D.mp4")
         ti.make_preview(out, prev)
-        ti.send_video(cid, prev, "Intro D (düzeltilmiş): yazı panoya oturuyor, zıplama yok, renkler eskitildi; efektler sen konuşmaya başlamadan biter, konuşma bitince tam sessizlik. Bundan sonraki videolarda bu giriş kullanılacak.")
-        bn = banner_title(os.path.join(OUT, "kanal_kapak_yeni.jpg"))
-        subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"document=@{bn}", "-F",
+        ti.send_video(cid, prev, "Intro D (damga): SON TANIK lastik damga gibi panoya basılıyor; tek kuru tak sesi konuşmandaki boşluğa denk geliyor, konuşma bitince tam sessizlik. Bundan sonraki videolarda bu giriş kullanılacak.")
+        bn = None if "B" not in sec else banner_title(os.path.join(OUT, "kanal_kapak_yeni.jpg"))
+        if bn: subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={cid}", "-F", f"document=@{bn}", "-F",
                         "caption=Yeni kanal kapağı: SON TANIK aynı boyda, panoya basılmış gibi. Telefonda görünen orta alana sığıyor (2560x1440)", f"{ti.API}/sendDocument"],
                        capture_output=True)
     sent = ["D"] if "D" in sec else []
@@ -432,7 +460,9 @@ def main():
         ti.make_preview(out, prev)
         ti.send_video(cid, prev, f"Intro {tag} — {name}")
         sent.append(tag)
-    try:                       # konuya özel video kapağı örneği (son senaryo)
+    try:                       # konuya özel video kapağı örneği (son senaryo), yalnız istenirse
+        if "T" not in sec:
+            raise RuntimeError("kapak örneği istenmedi")
         sp = os.path.join(HERE, "hazir", ti.LATEST() + ".md")
         meta, paras, _ = vp.parse_script(sp)
         tp = vp._bfl_image(vp.thumb_prompt(meta, paras), "landscape", os.path.join(WORK, "thumb.jpg"),
@@ -443,7 +473,8 @@ def main():
                         f"{ti.API}/sendPhoto"], capture_output=True)
     except Exception as e:
         print("kapak örneği:", e)
-    ti.say(cid, "Yeni intro örnekleri: " + ", ".join(sent) + ". Hangisi olsun? (D / G / S / K)")
+    if sec != "D":
+        ti.say(cid, "Yeni intro örnekleri: " + ", ".join(sent) + ". Hangisi olsun? (D / G / S / K)")
 
 
 if __name__ == "__main__":
