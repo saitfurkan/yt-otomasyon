@@ -1,0 +1,29 @@
+name: Zamanlanmis videoyu sil
+on:
+  workflow_dispatch:
+    inputs:
+      baslik:
+        description: "Ana videonun tam basligi"
+        required: true
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          BASLIK: ${{ inputs.baslik }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python yt_sil.py
+          python - <<'PY'
+          import telegram_intake as ti
+          s = open("silinenler.txt").read().strip()
+          ti.say(open(".chat/id").read().strip(), "Eski (yavaşlatılmamış) sürüm YouTube'dan silindi:\n" + (s or "silinecek video bulunamadı") + "\nYeni sürüm hazırlanıyor.")
+          PY
