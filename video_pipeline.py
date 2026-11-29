@@ -1122,12 +1122,20 @@ def fetch_stock_pixabay(query, orientation, workdir, used):
         log(f"   [pixabay arama hatası] {query}: {str(e)[:80]}")
         return None
     words = [w for w in re.findall(r"[a-z]+", query.lower()) if w not in _STOP and len(w) > 2]
+    # Stok olduğu belli olan "ucuz" görüntüleri ele: animasyon/çizim/yeşil perde/ofiste gülümseyen insanlar/yazılı intro vb.
+    cheap = re.compile(r"animation|animated|cartoon|3d|render|illustration|green ?screen|chroma|loop|intro|logo|text|"
+                       r"presentation|template|abstract|particles|background|wallpaper|smiling|smile|handshake|"
+                       r"teamwork|meeting|office|business ?people|thumbs|selfie|vlog|emoji|icon|vector|clipart", re.I)
+    cands = []
     for v in data.get("hits", []):
         vid = f"pb{v['id']}"
-        if vid in used or not (5 <= (v.get("duration") or 0) <= 40):
+        if vid in used or v.get("type") == "animation" or not (6 <= (v.get("duration") or 0) <= 40):
             continue
         tags = (v.get("tags") or "").lower() + " " + (v.get("pageURL") or "").lower()
-        if words and sum(1 for w in words if w[:5] in tags) < min(2, len(words)):
+        if cheap.search(tags):
+            continue
+        hit = sum(1 for w in words if w[:5] in tags)
+        if words and hit < min(2, len(words)):
             continue                                   # alakasız görüntü olmasın: en az 2 kelime eşleşsin
         files = [f for f in (v.get("videos") or {}).values() if f.get("url") and f.get("width")]
         big = "width" if orientation == "landscape" else "height"
@@ -1135,15 +1143,21 @@ def fetch_stock_pixabay(query, orientation, workdir, used):
         if not files:
             continue
         f = max(files, key=lambda f: f[big])
+        # kalite puanı: konu eşleşmesi + topluluk beğenisi (indirme/beğeni) + 4K + sinematik etiketler
+        score = hit * 3 + math.log10(1 + (v.get("downloads") or 0)) + 2 * math.log10(1 + (v.get("likes") or 0))
+        score += 3 if f.get(big, 0) >= 3840 else 0
+        score += 2 if re.search(r"cinematic|night|aerial|drone|close.?up|macro|slow motion|dark|moody", tags) else 0
+        cands.append((score, v, f))
+    for score, v, f in sorted(cands, key=lambda c: -c[0])[:3]:
         try:
             p = download(f["url"], os.path.join(workdir, f"pb_{v['id']}.mp4"))
         except Exception as e:
             log(f"   [pixabay indirilemedi] {v['id']}: {str(e)[:60]}")
             continue
-        used.add(vid)
+        used.add(f"pb{v['id']}")
         STOCK_STATE["n"] += 1
         CREDITS.setdefault(p, "Pixabay")
-        log(f"   gerçek görüntü (Pixabay): '{query}' -> {f['width']}x{f['height']}")
+        log(f"   gerçek görüntü (Pixabay): '{query}' -> {f['width']}x{f['height']}, puan {score:.1f} ({len(cands)} aday)")
         return {"path": p, "duration": duration(p)}
     return None
 
@@ -1170,8 +1184,8 @@ def stock_plan(groups, topic=""):
                 "Videoda çizimlerin arasına GERÇEK stok video da koyacağız. Her grup için karar ver: o anda söylenen şey, insan yüzü "
                 "gerektirmeyen gerçek bir görüntüyle (mekân, şehir, hava, doğa, nesne, eller, araç, gece sokağı, otel koridoru, "
                 "müze salonu, altın takı, polis arabası, mahkeme binası dışı gibi) BİREBİR gösterilebiliyorsa 2-4 kelimelik İngilizce "
-                "Pexels araması yaz. Belirli bir kişinin yaptığı belirli bir şey anlatılıyorsa, ya da gerçek görüntü sadece genel "
-                "bir ruh hali verecekse boş \"\" yaz. Grupların yaklaşık yarısını doldur (gerçek görüntü ücretsiz, çizim ücretli). Ardışık iki grubu "
+                "stok video araması yaz (sinematik, gece/hava çekimi/yakın plan gibi kaliteli görüntü verecek somut kelimelerle; ör. 'atm keypad night close up', 'airport terminal night', 'dollar bills counting close up'). Belirli bir kişinin yaptığı belirli bir şey anlatılıyorsa, ya da gerçek görüntü sadece genel "
+                "bir ruh hali verecekse boş \"\" yaz. Grupların en fazla yarısını doldur; ancak gerçek görüntünün çizimden DAHA ETKİLİ olacağı yerlerde (gerçek mekân, şehir, nesne). Ofiste gülümseyen insanlar, el sıkışma, toplantı gibi klişe stok görüntü gerektiren sahnelere ASLA yazma. Ardışık iki grubu "
                 "nadiren doldur.\n\n"
                 f"{listing}\n\nSadece JSON: {{\"stock\": [[\"...\" ya da \"\", ...], ...]}} ({len(gch)} liste, her biri grup sayısı kadar)")
             _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.3, max_tokens=4000)
