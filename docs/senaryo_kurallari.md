@@ -25,6 +25,7 @@
 - "Kart kopyaladı", "sisteme sızdı", "sahtesini koydu" deyip geçme. İzleyiciye işin MEKANİZMASINI anlat: sistem normalde nasıl işliyordu, açık neredeydi, suçlu bu açığı neden fark etti, plan adım adım nasıl ilerledi, neyi hesaplamıştı, nerede risk aldı, sonunda nerede patladı ve nasıl yakalandı.
 - Her mekanizmayı gündelik bir benzetmeyle somutlaştır ("bankanın kasası sağlam ama kasanın anahtarını basan matbaa açıkta"). İzleyici "vay be, demek böyle olmuş" demeli.
 - Bu kısım videonun merak motoru: genelde orta bölümde, en az 2-3 paragraf.
+- Mekanizmayı anlattıktan sonra doğal, kısa ve vaaz vermeyen bir uyarı ekle; tercihen bedeli üzerinden ("Ve hemen söyleyeyim: bu işin sonu hep aynı yere çıkıyor, birazdan göreceksin." / "Kulağa zekice geliyor, değil mi? Ama bunu yapan herkesin hikâyesi bir mahkeme salonunda bitti."). Suçu özendirme; yakalanma ve ödenen bedeli mutlaka net anlat.
 - SINIR: Anlamaya yetecek kavramsal düzeyde kal; uygulanabilir tarif verme. Kullanılan alet/yazılım adları, kod, ayarlar, ölçüler, malzeme listesi, "şunu şuraya bağla" gibi adım adım teknik talimat YOK (YouTube'un tehlikeli içerik kuralı kanalı kapatır; ayrıca kimseye suç kılavuzu yazmıyoruz). Ayrıntı merakı, tarif değil zekâ ve ironi üzerinden kurulsun.
 
 ## Doğruluk
