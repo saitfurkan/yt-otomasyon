@@ -1918,6 +1918,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     os.makedirs(outdir, exist_ok=True)
     os.makedirs(workdir, exist_ok=True)
     meta, paras, hook_n = parse_script(script_path)
+    _, paras_raw, _ = parse_script(script_path, digits=True)      # başlıklarda rakamlı yazım (19 Şubat, 40 milyon)
     log(f"Senaryo: {len(paras)} paragraf, kanca {hook_n} paragraf")
     wav = clean_voice(voice_files, os.path.join(workdir, "voice.wav"))
     total = duration(wav)
@@ -2247,7 +2248,8 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
              "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
              "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
-        first = " ".join(paras[a].split()[:9])
+        src_p = paras_raw[a] if a < len(paras_raw) else paras[a]
+        first = " ".join(src_p.split()[:9])
         db = mean_db(out)
         voiced = db >= -40 and short_has_voice(out, transcribe_fn)
         if not voiced:   # ses ya da konuşma yoksa: yalnızca konuşmayla yeniden birleştir
