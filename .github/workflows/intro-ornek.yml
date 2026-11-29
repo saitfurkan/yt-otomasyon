@@ -4,7 +4,7 @@ on:
     inputs:
       secim:
         description: "Hangi intro ornekleri (ABC)"
-        default: "ABC"
+        default: "DGSK"
 permissions:
   contents: write
 jobs:
@@ -23,8 +23,9 @@ jobs:
       - env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           BFL_API_KEY: ${{ secrets.BFL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SECIM: ${{ inputs.secim }}
-        run: python intro_ornek.py
+        run: python intro2.py
       - name: Ornekleri depoya kaydet
         run: |
           git config user.name "otomasyon"

@@ -785,14 +785,14 @@ AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead"
 BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")
 
 
-def _bfl_image(prompt, orientation, dest):
+def _bfl_image(prompt, orientation, dest, style=None, size=None):
     """Black Forest Labs (FLUX'ın üreticisi) FLUX.2 [pro]. BFL_API_KEY varsa. Görsel başına ~0,03 $.
     İstek gönderilir, polling_url ile hazır olana kadar beklenir, imzalı adres 10 dk içinde indirilir."""
     key = os.environ.get("BFL_API_KEY", "").strip()
     if not key or AI_PROV.get("bfl_dead") or AI_PROV.get("paid_used", 0) >= PAID_MAX:
         return None
-    w, h = (1280, 720) if orientation == "landscape" else (720, 1280)
-    body = {"prompt": (prompt + ", " + STYLE)[:1800], "width": w, "height": h, "output_format": "jpeg"}
+    w, h = size or ((1280, 720) if orientation == "landscape" else (720, 1280))
+    body = {"prompt": (prompt + ", " + (style or STYLE))[:1800], "width": w, "height": h, "output_format": "jpeg"}
     hdr = {"x-key": key, "accept": "application/json", "Content-Type": "application/json", "User-Agent": UA}
     for attempt in range(4):
         try:
@@ -1637,39 +1637,73 @@ def make_watermark(path, w=150):
 
 
 # ------------------------------------------------------------------ kapak
-def make_thumbnail(frame_png, text, out_jpg, tag="DOSYA", keep_color=False):
-    """Kapak: güçlü çizim, Anton başlık, altın vurgu, kırmızı bant, anahtar deliği imzası, ince çerçeve."""
-    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+THUMB_STYLE = ("YouTube thumbnail, cinematic photograph, photorealistic, dramatic high contrast lighting, rich saturated "
+               "colors with deep shadows, sharp focus, main subject large and close on the RIGHT half of the frame, the LEFT "
+               "40 percent of the frame is darker and simple with no important details, no text, no letters, no logos")
+
+
+def thumb_prompt(meta, paras, scenes=None):
+    """Kapak görseli için İngilizce sahne: konunun en çarpıcı, tek bakışta anlaşılan anı (Gemini), yoksa ilk sahne."""
+    title = meta.get("BAŞLIK", "")
+    try:
+        sys.path.insert(0, HERE)
+        import script_writer as sw
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if key:
+            models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
+            _, d = sw.generate(key, models,
+                f"YouTube suç belgeseli: '{title}'. Kapak yazısı: '{meta.get('KAPAK', '')}'. Özet: {' '.join(paras[:4])[:1500]}\n"
+                "Bu video için tıklatan, tek bakışta konuyu anlatan bir kapak görseli tarif et (İngilizce, 25-45 kelime): konunun "
+                "simgesi olan nesne ya da an, yakın ve büyük (örnek: banka soygunu için kasadan saçılan paralar ve maskeli bir "
+                "silüet; hazine hırsızlığı için müze vitrininde parlayan altın broş ve gölgede bir el). Gerçek kişinin yüzü yok, "
+                "yazı, belge, gazete yok. Sadece JSON: {\"prompt\": \"...\"}", json_out=True, temperature=0.6, max_tokens=600)
+            if isinstance(d.get("prompt"), str) and len(d["prompt"]) > 20:
+                return d["prompt"]
+    except Exception as e:
+        log(f"   [kapak tarifi alınamadı] {str(e)[:100]}")
+    if scenes and scenes[0]:
+        return scenes[0][0]
+    return f"dramatic symbolic still life about {title}"
+
+
+def _keyhole_icon(size, color):
+    from PIL import Image, ImageDraw
+    S = size * 4
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    r = S * 0.26
+    cx, cy = S / 2, S * 0.36
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
+    d.polygon([(cx - S * 0.12, cy + r * 0.4), (cx + S * 0.12, cy + r * 0.4), (cx + S * 0.22, S * 0.95), (cx - S * 0.22, S * 0.95)], fill=color)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
+    """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
+    (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte anahtar deliği + 'SON TANIK' imzası. Siyah kutu yok:
+    okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
     W, H = 1280, 720
-    GOLD, RED, CREAM = (232, 190, 70), (205, 36, 36), (248, 244, 234)
+    RED, WHITE = (226, 38, 38), (250, 247, 240)
+    FB = os.path.join(_FD, "BebasNeue-Regular.ttf")
     if frame_png and os.path.exists(frame_png):
         im = Image.open(frame_png).convert("RGB")
-        r = max(W / im.width, H / im.height) * 1.05
-        im = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
-        x0 = (im.width - W) // 2
-        x0 = min(im.width - W, x0 + min(90, x0))
-        y0 = int((im.height - H) * 0.3) if keep_color else (im.height - H) // 2
+        r = max(W / im.width, H / im.height)
+        im = im.resize((int(im.width * r + 1), int(im.height * r + 1)), Image.LANCZOS)
+        x0, y0 = (im.width - W) // 2, (im.height - H) // 2
         im = im.crop((x0, y0, x0 + W, y0 + H))
     else:
         im = Image.new("RGB", (W, H), (22, 22, 26))
-    if keep_color:
-        im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.15)
-        im = ImageEnhance.Brightness(im).enhance(1.08).convert("RGBA")
-    else:
-        g = ImageOps.autocontrast(ImageOps.grayscale(im), cutoff=2)
-        im = ImageOps.colorize(ImageEnhance.Contrast(g).enhance(1.25), black=(6, 6, 9), mid=(70, 62, 58), white=(236, 226, 208)).convert("RGBA")
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.12).convert("RGBA")
     sh = Image.new("RGBA", (W, H))
     sd = ImageDraw.Draw(sh)
     for x in range(W):
-        sd.line([(x, 0), (x, H)], fill=(3, 3, 5, int(245 * max(0.0, 1 - x / (W * 0.72)) ** 1.0)))
-    for y in range(H):
-        sd.line([(0, y), (W, y)], fill=(0, 0, 0, int(150 * (y / H) ** 3)))
+        sd.line([(x, 0), (x, H)], fill=(0, 0, 0, int(200 * max(0.0, 1 - x / (W * 0.62)) ** 1.6)))
     im = Image.alpha_composite(im, sh)
-    d = ImageDraw.Draw(im)
     words = text.replace("i", "İ").replace("ı", "I").upper().split()
     lines, cur = [], ""
     for w in words:
-        if len(cur) + len(w) + 1 > 15 and cur:
+        if len(cur) + len(w) + 1 > 12 and cur:
             lines.append(cur)
             cur = w
         else:
@@ -1677,33 +1711,38 @@ def make_thumbnail(frame_png, text, out_jpg, tag="DOSYA", keep_color=False):
     if cur:
         lines.append(cur)
     lines = lines[:3]
-    size = {1: 250, 2: 215, 3: 150}.get(len(lines), 130)
-    font = ImageFont.truetype(FONT_HEAD, size)
-    while size > 90 and max(d.textlength(l, font=font) for l in lines) > 760:
+    size = {1: 260, 2: 210, 3: 165}.get(len(lines), 150)
+    probe = ImageDraw.Draw(im)
+    font = ImageFont.truetype(FB, size)
+    while size > 90 and max(probe.textlength(l, font=font) + 0.04 * size * len(l) for l in lines) > 640:
         size -= 6
-        font = ImageFont.truetype(FONT_HEAD, size)
-    lh = int(size * 1.0)
-    total_h = len(lines) * lh
-    y = (H - total_h) // 2 + 50
-    # başlığın altına yumuşak karartma
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).rectangle([30, y - 20, 840, y + total_h + 40], fill=(0, 0, 0, 120))
-    im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(40)))
-    d = ImageDraw.Draw(im)
+        font = ImageFont.truetype(FB, size)
+    track = int(size * 0.04)
+    lh = int(size * 0.92)
+    y = (H - lh * len(lines)) // 2 + 40
+    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt)
+    maxw = 0
     for i, ln in enumerate(lines):
-        col = GOLD if i == len(lines) - 1 else CREAM
-        d.text((72 + 6, y + 7), ln, font=font, fill=(0, 0, 0, 255))
-        d.text((72, y), ln, font=font, fill=col)
+        col = RED if (i == len(lines) - 1 and len(lines) > 1) else WHITE
+        x = 70
+        for ch in ln:
+            td.text((x, y), ch, font=font, fill=col + (255,))
+            x += td.textlength(ch, font=font) + track
+        maxw = max(maxw, x - 70)
         y += lh
-    d.rectangle([72, y + 26, 72 + 210, y + 34], fill=RED)
-    # imza
-    kx, ky, kr = 100, 96, 19
-    d.ellipse([kx - kr, ky - kr, kx + kr, ky + kr], fill=CREAM)
-    d.polygon([(kx - kr * 0.5, ky + kr * 0.5), (kx + kr * 0.5, ky + kr * 0.5), (kx + kr * 0.95, ky + 58), (kx - kr * 0.95, ky + 58)], fill=CREAM)
-    d.ellipse([kx - 7, ky - 7, kx + 7, ky + 7], fill=RED)
-    d.text((142, 64), "SON TANIK", font=ImageFont.truetype(FONT_LABEL, 62), fill=CREAM)
-    d.text((144, 118), tag, font=ImageFont.truetype(FONT_LABEL, 34), fill=GOLD)
-    d.rectangle([22, 22, W - 22, H - 22], outline=(232, 190, 70, 130), width=2)
+    td.rectangle([72, y + 18, 72 + min(maxw, 520), y + 26], fill=RED + (255,))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow.putalpha(txt.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.9)))
+    im = Image.alpha_composite(im, shadow)
+    im = Image.alpha_composite(im, txt)
+    # imza: anahtar deliği + SON (kırmızı) TANIK (beyaz), intro ile aynı yazı
+    icon = _keyhole_icon(58, RED + (255,))
+    im.alpha_composite(icon, (64, 46))
+    d = ImageDraw.Draw(im)
+    fs = ImageFont.truetype(FB, 64)
+    d.text((136, 44), "SON", font=fs, fill=RED)
+    d.text((136 + d.textlength("SON ", font=fs) + 4, 44), "TANIK", font=fs, fill=WHITE)
     im.convert("RGB").save(out_jpg, quality=94)
     return out_jpg
 
@@ -2038,13 +2077,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     elif first_clip:
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "1", "-i", first_clip, "-vframes", "1", frame])
     cover_text = meta.get("KAPAK") or meta["BAŞLIK"].split(":")[0]
-    tpath, tcolor = (frame if os.path.exists(frame) else None), False
-    if scenes and scenes[0] and os.environ.get("CF_API_TOKEN"):
-        tp = cf_image(scenes[0][0] + ", one dramatic stylized adult character in close-up on the right side of the frame, "
-                      "large dark empty space on the left", "landscape", os.path.join(workdir, "thumb_ai.png"))
+    tpath = frame if os.path.exists(frame) else None
+    try:                    # konuya özel, gerçekçi, çarpıcı kapak görseli (yazı alanı solda boş)
+        tp = _bfl_image(thumb_prompt(meta, paras, scenes), "landscape", os.path.join(workdir, "thumb_ai.jpg"),
+                        style=THUMB_STYLE, size=(1920, 1088))
         if tp:
-            tpath, tcolor = tp, True
-    thumb = make_thumbnail(tpath, cover_text, os.path.join(outdir, "kapak.jpg"), keep_color=tcolor)
+            tpath = tp
+    except Exception as e:
+        log(f"   [kapak görseli üretilemedi] {str(e)[:100]}")
+    thumb = make_thumbnail(tpath, cover_text, os.path.join(outdir, "kapak.jpg"))
 
     # shorts
     shorts = []
