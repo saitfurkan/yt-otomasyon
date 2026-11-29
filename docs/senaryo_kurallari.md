@@ -9,7 +9,8 @@
 - Sahne açılışları canlı: tarih, yer, an. AMA kaynakta olmayan ayrıntı (hava durumu, kıyafet, duygu) uydurma.
 - Sade, günlük, sıcak konuşma Türkçesi. Kısa, söylemesi kolay cümleler; dili dolandıran kelime yok; dolgu yok.
 - Bütün sayılar rakamla (2013, 40 milyon dolar, 10 saat, 7'yi). Ondalıkta virgül (2,4 milyon). Binlik ayırıcı nokta (2.904).
-- Kapanış her zaman: izleyiciye bir soru + "Yorumlara yaz." + "Böyle videoların devamını istiyorsan, kanala abone olup beğenebilirsin. Destekler için teşekkürler. [duraklama] Artık son tanık sizsiniz."
+- ABONE ÇAĞRISI VİDEONUN ORTASINDA (sonunda DEĞİL): metnin yaklaşık %40-60'ında, bir merak/gerilim anının hemen ardından, tek-iki kısa cümle, doğal ve samimi; sonra hikâyeye hemen dön. Örnek: "Bu arada buraya kadar geldiysen, kanala abone olup videoyu beğenirsen bana çok destek olursun. Neyse, kaldığımız yerden devam edelim: ..." Her videoda kelimeleri biraz değiştir, kalıp gibi durmasın.
+- KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: "[duraklama] Artık son tanık sizsiniz." Kapanışta abone/beğen/destek çağrısı YOK.
 
 ## İki format
 1. TEK DOSYA: bir kişinin/olayın hikâyesi (ör. Segate).
@@ -60,7 +61,7 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 
 <12-15 paragraf, her biri 4-9 cümle, her biri [duraklama] ile biter>
 
-<kapanış paragrafı (soru + abone çağrısı + Artık son tanık sizsiniz.)>
+<kapanış paragrafı (düşündüren son cümle + soru + Artık son tanık sizsiniz.); abone çağrısı ortadaki bir paragrafın içinde>
 
 ## Kaynaklar
 - ...
