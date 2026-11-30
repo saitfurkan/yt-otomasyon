@@ -88,6 +88,41 @@ def archive_grade(img, tone="mavi", seed=0):
     return out
 
 
+def phone_on_table(img, seed=0):
+    """140journos tarzı: arşiv fotoğrafı, ahşap masanın üstünde yatan bir telefonun ekranında. Kenar karartmalı, sıcak ışık."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageChops
+    W, H = img.size
+    # ahşap: yatay gerilmiş gürültü + damar çizgileri, kahverengi
+    n = Image.effect_noise((max(8, W // 40), max(8, H // 2)), 60).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2))
+    grain = Image.effect_noise((W // 3, H // 3), 20).resize((W, H))
+    wood = ImageChops.add(n, grain, scale=2.0)
+    wood = ImageOps.colorize(ImageOps.autocontrast(wood), black=(28, 14, 8), mid=(92, 52, 30), white=(150, 96, 60))
+    # telefon
+    pw, ph = int(W * 0.56), int(W * 0.56 * 0.48)
+    phone = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(phone)
+    r = int(ph * 0.16)
+    d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=r, fill=(12, 12, 14, 255), outline=(70, 70, 76, 255), width=max(2, W // 900))
+    m = int(ph * 0.05)
+    sw, sh = pw - 2 * m - int(pw * 0.03), ph - 2 * m
+    scr = ImageOps.fit(img, (sw, sh))
+    mask = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], radius=int(r * 0.7), fill=255)
+    phone.paste(scr, (m + int(pw * 0.03), m), mask)
+    d.ellipse([int(m * 0.55), ph // 2 - m // 3, int(m * 0.55) + m * 2 // 3, ph // 2 + m // 3], fill=(30, 30, 34, 255))
+    phone = phone.rotate(-3 + (seed % 3) * 2.5, expand=True, resample=Image.BICUBIC)
+    out = wood.convert("RGBA")
+    sh_ = Image.new("RGBA", phone.size, (0, 0, 0, 0))
+    sh_.putalpha(phone.split()[3].filter(ImageFilter.GaussianBlur(W // 80)).point(lambda v: int(v * 0.8)))
+    x0, y0 = (W - phone.width) // 2, (H - phone.height) // 2
+    out.alpha_composite(sh_, (x0 + W // 90, y0 + W // 60))
+    out.alpha_composite(phone, (x0, y0))
+    v = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(v).ellipse([-W * 0.1, -H * 0.2, W * 1.1, H * 1.2], fill=255)
+    v = v.filter(ImageFilter.GaussianBlur(W // 10))
+    return Image.composite(out.convert("RGB"), Image.new("RGB", (W, H), (0, 0, 0)), v)
+
+
 def to_canvas(src, dst, W=3840, H=2160, tone=None):
     """Her fotoğrafı ekranı tam dolduran 16:9 kareye çevirir: 16:9'a yakınsa doldur-kırp, değilse bulanık arka plan + ortada tam kadraj."""
     from PIL import Image, ImageFilter
@@ -107,7 +142,9 @@ def to_canvas(src, dst, W=3840, H=2160, tone=None):
         fg = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
         out = bg.copy()
         out.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
-    if tone:
+    if tone == "telefon":
+        out = phone_on_table(Image.open(src).convert("RGB") if False else out)
+    elif tone:
         out = archive_grade(out, tone)
     out.save(dst, quality=93)
     return dst
@@ -128,7 +165,7 @@ def fetch_map(spec, workdir, per_query=2):
             base = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_{len(got)}")
             try:
                 open(base + "_raw.jpg", "wb").write(data)
-                to_canvas(base + "_raw.jpg", base + ".jpg", tone=("kirmizi" if person else ("mavi", "sepya")[len(res) % 2]))
+                to_canvas(base + "_raw.jpg", base + ".jpg", tone=("kirmizi" if person else ("mavi", "telefon", "sepya")[(len(res) + len(got)) % 3]))
             except Exception:
                 continue
             got.append({"path": base + ".jpg", "credit": f"Görsel: {it['author'][:45]}, {it['license']}, {it['page']}"})

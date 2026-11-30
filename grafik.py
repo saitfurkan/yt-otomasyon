@@ -179,26 +179,41 @@ def render_counter(value, unit, W, H, out, dur=3.6):
     return out
 
 
-def render_stamp(text, W, H, out, dur=3.8):
-    """Sol altta, altyazının üstünde daktilo gibi yazılan dosya damgası; önünde kırmızı çizgi."""
+def render_stamp(text, W, H, out, dur=4.0):
+    """Dosya damgası (140journos tarzı): sağda, siyah zemine yakın, büyük harfli kısa bilgi bloğu. Harfler önce rastgele
+    karakterler olarak akar, soldan sağa doğru doğru harfe 'çözülür'; yanında ince kırmızı çizgi."""
+    import random
     k = W / 1920
-    font = ImageFont.truetype(FB, int(64 * k))
+    parts = [p.strip() for p in text.split("·")] if "·" in text else [text]
+    lines = [_up(p) for p in parts if p]
+    fonts = [ImageFont.truetype(FB, int((70 if i == 0 else 54) * k)) for i in range(len(lines))]
+    rnd = random.Random(len(text))
+    pool = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789#/"
     frames = int(dur * FPS)
-    pipe = subprocess.Popen(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba",
-                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "qtrle", "-pix_fmt", "argb", out],
-                            stdin=subprocess.PIPE)
-    x0, y0 = 90 * k, H * 0.12
+    pipe = _pipe(W, H, out)
+    xr = W - 110 * k
+    y0 = H * 0.34
     for f in range(frames):
         t = f / FPS
-        nchar = int(len(text) * min(1.0, t / max(0.5, len(text) * 0.035)))
-        a = min(1.0, (dur - t) / 0.4)
-        shown = text[:nchar] + ("|" if nchar < len(text) and int(t * 8) % 2 == 0 else "")
+        a = min(1.0, t / 0.2) * min(1.0, (dur - t) / 0.45)
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
-        def draw(d, shown=shown, t=t):
-            h = 70 * k * min(1.0, t / 0.2)
-            d.rectangle([x0, y0 - h / 2, x0 + 8 * k, y0 + h / 2], fill=RED + (255,))
-            d.text((x0 + 28 * k, y0), shown, font=font, fill=CREAM + (255,), anchor="lm")
-        img = _shadowed(W, H, draw, 12 * k)
+        def draw(d, t=t):
+            y = y0
+            for li, (ln, fo) in enumerate(zip(lines, fonts)):
+                start = 0.15 + li * 0.25
+                done = int(len(ln) * min(1.0, max(0.0, (t - start) / 0.75)))
+                vis = ""
+                for ci, ch in enumerate(ln):
+                    if ci < done or ch == " ":
+                        vis += ch
+                    elif t >= start + ci * 0.012:
+                        vis += rnd.choice(pool)
+                d.text((xr, y), vis, font=fo, fill=(CREAM if li == 0 else (210, 205, 196)) + (255,), anchor="ra")
+                y += fo.size * 1.12
+            hgt = (y - y0) * min(1.0, t / 0.3)
+            d.rectangle([xr + 26 * k, y0 + 6 * k, xr + 33 * k, max(y0 + 6 * k, y0 + hgt)], fill=RED + (255,))
+        img = _shadowed(W, H, draw, 14 * k)
         if a < 1:
             img.putalpha(img.split()[3].point(lambda x, a=a: int(x * a)))
         pipe.stdin.write(img.tobytes())
