@@ -171,7 +171,7 @@ def parse_diagrams(path):
             pending += tags
             continue
         for kind, title, items in pending + tags:
-            if len(items) >= 2:
+            if len(items) >= 2 or (kind == "ifade" and items):
                 out.append((n, kind, title, items))
         pending = []
         n += 1
@@ -1136,6 +1136,59 @@ def find_old_plan(paras):
         if prompts and hits / len(prompts) >= 0.7 and hits > best_hits:
             best, best_hits = data, hits
     return best
+
+
+def reuse_pool(scenes, hint, new_max=6):
+    """Kredi tasarrufu (Furkan: krediyi minimumda tut): aynı konunun daha önce üretilmiş görsellerini havuz yapar;
+    yeni sahne tariflerini havuzdaki en benzer görselle eşler. En az benzeyen en fazla new_max sahne için yeni görsel üretilir."""
+    import glob
+    hint_w = [h.strip().lower() for h in hint.split(",") if h.strip()]
+    pool, seen = [], set()
+    for f in sorted(glob.glob(os.path.join(GCACHE, "sahne_*.json")), key=os.path.getmtime, reverse=True):
+        try:
+            data = json.load(open(f))
+        except Exception:
+            continue
+        if not isinstance(data, list):
+            continue
+        prompts = [x for row in data if isinstance(row, list) for x in row if isinstance(x, str)]
+        if not prompts:
+            continue
+        hit = sum(any(h in x.lower() for h in hint_w) for x in prompts) / len(prompts)
+        if hit < 0.15:
+            continue
+        for x in prompts:
+            if x not in seen and os.path.exists(os.path.join(GCACHE, _gkey(x, "landscape", STYLE) + ".img")):
+                pool.append(x)
+                seen.add(x)
+    if not pool:
+        log("Havuz: eşleşen eski görsel yok, normal üretim")
+        return scenes
+
+    def words(x):
+        return set(re.findall(r"[a-z]{4,}", x.lower())) - {"with", "from", "that", "this", "into", "light", "dark", "shot", "scene"}
+    flat = [(k, j, x) for k, row in enumerate(scenes) for j, x in enumerate(row)]
+    pw = [words(x) for x in pool]
+    cand = []
+    for k, j, x in flat:
+        w = words(x)
+        sims = [(len(w & q) / (len(w | q) or 1), i) for i, q in enumerate(pw)]
+        cand.append(sorted(sims, reverse=True))
+    order = sorted(range(len(flat)), key=lambda n: -cand[n][0][0])
+    used, out, new = set(), [list(r) for r in scenes], 0
+    weakest = sorted(range(len(flat)), key=lambda n: cand[n][0][0])[:new_max]
+    for n in order:
+        k, j, x = flat[n]
+        if n in weakest:
+            new += 1
+            continue                                  # yeni üretilecek (kendi tarifi kalır)
+        pick = next((i for _, i in cand[n] if i not in used), None)
+        if pick is None:
+            pick = cand[n][0][1]                      # havuz bitti: en benzerini tekrar kullan
+        used.add(pick)
+        out[k][j] = pool[pick]
+    log(f"Havuz: {len(pool)} eski görsel; {len(flat) - new} sahne havuzdan, {new} yeni görsel üretilecek")
+    return out
 
 
 def fit_groups(groups, n):
@@ -2329,6 +2382,8 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         scenes = plan_cache("sahne", skey, lambda: ai_scene_prompts(paras, topic, scene_counts,
                                                                   groups=[[g[0] for g in gs] for gs in pgroups])) \
             if os.environ.get("GEMINI_API_KEY") else None
+    if scenes and os.environ.get("HAVUZ"):
+        scenes = reuse_pool(scenes, os.environ["HAVUZ"], int(os.environ.get("YENI_GORSEL", "6")))
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
     stockq = plan_cache("stok", skey, lambda: stock_plan([[g[0] for g in gs] for gs in pgroups], topic)) if scenes else None
     used = set()
