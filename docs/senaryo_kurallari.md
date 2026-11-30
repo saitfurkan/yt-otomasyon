@@ -69,7 +69,7 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 ## KONTROL ET (2 dakika)
 1. ...
 ```
-- Okuma metni toplamı 4.800-5.800 karakter (yaklaşık 6-7 dakika). Daha uzunu kredi yakar.
+- Okuma metni toplamı 7.000-9.500 karakter (yaklaşık 9-12 dakika; Furkan 30 Kasım: "6-7 dakika sınırından çıkabilirsin", örnek aldığı 140journos uzun ve derin). Uzunluk dolgu değil derinlik olsun: daha çok insan hikâyesi, dönemeç, ayrıntı ve sahne. 16-24 paragraf.
 - Dosya adı: `hazir/NN-kisa-konu.md` (NN = hazir/ içindeki en büyük numara + 1, Türkçe karaktersiz küçük harf, tire ile).
 
 ## Ekrana hareketli grafik düşen anlar
