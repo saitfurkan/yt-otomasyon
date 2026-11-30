@@ -45,7 +45,9 @@ def cached_voice(sid, paras, need):
             return fs, d.get("mood", "gerilim")
     bf = os.path.join(HERE, "assets", "bitenler.txt")
     done = open(bf).read().split() if os.path.exists(bf) else []
-    if sid in done:
+    # Eski "süresi uyan en yeni ses" tahmini yalnızca açıkça istenirse: metin değişmişse eski sesi almak
+    # altyazı/ses uyumsuzluğu yaratır (30 Kasım Casperlar hatası).
+    if sid in done and os.environ.get("ESKI_SES") == "1":
         cands = sorted(glob.glob(os.path.join(et.CACHE, "*.mp3")), key=os.path.getmtime, reverse=True)
         for f in cands[:6]:
             try:

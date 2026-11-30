@@ -573,6 +573,9 @@ def qa_check(video, words_all, times, t_hook, transcribe_fn=None):
                           sorted(range(len(diffs)), key=lambda x: -abs(diffs[x]))[:12]]
         if len(diffs) < 0.25 * len(words_all):
             out["notlar"].append("uyarı: sesin çoğu yazıya çevrilemedi, altyazı doğrulaması sınırlı kaldı")
+        elif len(diffs) < 0.6 * len(words_all):     # seste söylenen metin, altyazıdaki metinle aynı değil (yanlış ses dosyası vb.)
+            out["ok"] = False
+            out["notlar"].append(f"altyazı metni sesle uyuşmuyor: kelimelerin yalnız {len(diffs)}/{len(words_all)} tanesi seste var")
         diffs_o, idxs_o = list(diffs), list(idxs)
         if diffs:
             diffs.sort()
