@@ -35,13 +35,18 @@ vids = get("videos", part="snippet,statistics,contentDetails", id=",".join(ids))
 vids = [v for v in vids if dur_s(v["contentDetails"]["duration"]) > 300]
 rapor.append("EN ÇOK İZLENEN UZUN VİDEOLAR:")
 for v in vids[:12]:
+    try:
+        th = v["snippet"]["thumbnails"]
+        urllib.request.urlretrieve((th.get("maxres") or th["high"])["url"], os.path.join(OUT, f"kapak_{v['id']}.jpg"))
+    except Exception:
+        pass
     rapor.append(f"  {v['id']} | {int(v['statistics'].get('viewCount', 0)):,} izlenme | {dur_s(v['contentDetails']['duration'])//60} dk | {v['snippet']['title'][:90]}")
 # son yüklenenlerden de 1 tane (güncel tarz)
 up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
 recent = [i["snippet"]["resourceId"]["videoId"] for i in get("playlistItems", part="snippet", playlistId=up, maxResults=10)["items"]]
 rv = [v for v in get("videos", part="snippet,contentDetails,statistics", id=",".join(recent))["items"] if dur_s(v["contentDetails"]["duration"]) > 300]
 secim = vids[:N - 1] + [v for v in rv if v["id"] not in [x["id"] for x in vids[:N - 1]]][:1]
-for v in secim:
+for v in (secim if os.environ.get("INDIR", "1") == "1" else []):
     vid = v["id"]
     d = os.path.join(OUT, vid)
     os.makedirs(d, exist_ok=True)

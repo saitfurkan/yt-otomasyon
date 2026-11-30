@@ -24,6 +24,7 @@ jobs:
       - env:
           KANAL: ${{ inputs.kanal }}
           ADET: ${{ inputs.adet }}
+          INDIR: "0"
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
