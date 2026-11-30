@@ -2516,6 +2516,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     continue
                 t0, t1 = ptimes[pi]
                 t1 = min(t1, t0 + 40.0)
+                if t1 - t0 < 3.0:
+                    log(f"Şema atlandı (paragraf çok kısa): {kind} '{title}'")
+                    continue
                 app = grafik.appear_times(items, disp_words, disp_times, t0, t1, kind)
                 gp = os.path.join(workdir, "grafik", f"sema{si}.mov")
                 os.makedirs(os.path.dirname(gp), exist_ok=True)

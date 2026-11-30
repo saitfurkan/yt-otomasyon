@@ -85,7 +85,7 @@ def main():
     need = sum(len(p) for p in paras)
     shutil.rmtree(ti.WORK, ignore_errors=True)
     os.makedirs(ti.WORK)
-    files, mood = cached_voice(sid, paras, need)
+    files, mood = (None, None) if os.environ.get("SES_YENILE") == "1" else cached_voice(sid, paras, need)
     used = 0
     if files:
         print(f"ses önbellekten: {len(files)} parça, 0 kredi")

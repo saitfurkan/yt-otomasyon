@@ -19,6 +19,10 @@ on:
         description: "Eski gorsel havuzu ipucu kelimeleri (virgulle; bos = kapali). Yeni gorsel sayisi YENI_GORSEL"
         required: false
         default: ""
+      ses_yenile:
+        description: "1 = kayitli sesi kullanma, metni yeniden seslendir"
+        required: false
+        default: "0"
       yeni_gorsel:
         description: "Havuz modunda en fazla kac yeni gorsel uretilsin"
         required: false
@@ -67,6 +71,7 @@ jobs:
           HEMEN_YAYIN: ${{ github.event.inputs.hemen }}
           HAVUZ: ${{ github.event.inputs.havuz }}
           YENI_GORSEL: ${{ github.event.inputs.yeni_gorsel }}
+          SES_YENILE: ${{ github.event.inputs.ses_yenile }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
