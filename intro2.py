@@ -298,6 +298,11 @@ def render(tag, imgs, wav, out):
 
 
 T_STAMP = 4.06           # damganın panoya bastığı an: sesteki "son sözü" ile "tanık söyler" arasındaki boşluk
+HIZLI = os.environ.get("HIZLI") == "1"   # Furkan: konuşmasız, kısa, hızlı ve "premium" giriş
+if HIZLI:
+    D = 3.0
+    CUTS = [0.0, 0.2, 0.4, 0.6, 0.8]
+    T_STAMP = 1.62
 VOICE_AT = 1.1           # giriş sesindeki konuşma bu kadar gecikmeli başlar (make_ident ile aynı)
 
 
@@ -327,6 +332,35 @@ def finish(raw, wav, out, tag):
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", voice, "-i", fx, "-filter_complex",
                     "[0:v]scale=3840:2160:flags=lanczos,format=yuv420p[v];[1:a][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
                     "-map", "[v]", "-map", "[a]", "-t", f"{D}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-maxrate", "20M", "-bufsize", "40M", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    return out
+
+
+def finish_fast(raw, out):
+    """Konuşmasız kısa giriş sesi: flaşlarda kısa kayıt-çekim tıkları, yükselen hava (riser), damga anında derin ve kuru
+    bir vuruş; vuruşun kuyruğu yumuşakça söner, sonda sessizlik."""
+    fx = os.path.join(WORK, "H_fx.wav")
+    ts = int(T_STAMP * 1000)
+    clicks = "".join(f"[c{i}]" for i in range(4))
+    pre = ";".join(f"[3:a]asplit=1[x{i}];[x{i}]adelay={int(c * 1000)}|{int(c * 1000)},apad[c{i}]" if False else
+                   f"anoisesrc=d=0.05:c=white:a=0.5,highpass=f=2500,afade=t=out:d=0.05,volume=0.35,"
+                   f"adelay={int(c * 1000)}|{int(c * 1000)},apad[c{i}]" for i, c in enumerate(CUTS[:4]))
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi", "-i", f"anoisesrc=d={T_STAMP:.2f}:c=pink:a=0.6",
+                    "-f", "lavfi", "-i", "sine=f=44:d=1.4", "-f", "lavfi", "-i", "anoisesrc=d=0.25:c=brown:a=0.9",
+                    "-filter_complex",
+                    pre + ";"
+                    # riser: bant geçiren hava, yükselerek damgaya kadar
+                    f"[0:a]highpass=f=400,lowpass=f=5000,volume='0.5*pow(t/{T_STAMP:.2f},2.2)':eval=frame,"
+                    f"afade=t=out:st={T_STAMP - 0.05:.2f}:d=0.05,apad[r];"
+                    # vuruş: derin sinüs + kısa gürültü darbesi
+                    f"[1:a]volume=1.5,afade=t=out:st=0.05:d=1.2,adelay={ts}|{ts},apad[b];"
+                    f"[2:a]lowpass=f=700,afade=t=out:d=0.2,volume=0.9,adelay={ts}|{ts},apad[k];"
+                    f"[r]{clicks}[b][k]amix=inputs=7:normalize=0,alimiter=limit=0.9,afade=t=out:st={D - 0.35:.2f}:d=0.35[o]",
+                    "-map", "[o]", "-t", f"{D}", "-ar", "44100", "-ac", "1", fx], check=True)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", fx, "-filter_complex",
+                    "[0:v]scale=3840:2160:flags=lanczos,format=yuv420p[v]",
+                    "-map", "[v]", "-map", "1:a", "-t", f"{D}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                     "-maxrate", "20M", "-bufsize", "40M", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
     return out
 
@@ -401,8 +435,9 @@ def render_wall(wav, out):
         if T_STAMP <= t < T_STAMP + 0.05:
             flick *= 1.12                                                  # çarpma anında hafif parlama
         arr *= flick
-        if si > 0 and dt < 0.16:
-            arr = arr + (255 - arr) * (1 - dt / 0.16) ** 2
+        fl_d, fl_a = (0.06, 0.55) if HIZLI else (0.16, 1.0)
+        if si > 0 and dt < fl_d:
+            arr = arr + (255 - arr) * fl_a * (1 - dt / fl_d) ** 2
         arr = grain(arr, 7)
         if t > D - 0.3:
             arr *= (D - t) / 0.3
@@ -411,7 +446,7 @@ def render_wall(wav, out):
         pipe.stdin.write(np.clip(arr, 0, 255).astype(np.uint8).tobytes())
     pipe.stdin.close()
     pipe.wait()
-    return finish(raw, wav, out, "D")
+    return finish_fast(raw, out) if HIZLI else finish(raw, wav, out, "D")
 
 
 def banner_title(out):
@@ -437,6 +472,12 @@ def main():
     _, wav = vp.make_ident(os.path.join(HERE, "assets", "ident.wav"), os.path.join(WORK, "eski.mp4"),
                            os.path.join(WORK, "ses.wav"), WORK)
     sec = os.environ.get("SECIM", "DGSK").upper()
+    if HIZLI:
+        out = render_wall(None, os.path.join(OUT, "intro2_H.mp4"))
+        prev = os.path.join(WORK, "onizleme2_H.mp4")
+        ti.make_preview(out, prev)
+        ti.send_video(cid, prev, "Yeni kısa intro (3 sn): konuşma yok. Duvarda hızlı flaşlar, SON TANIK damga gibi basılıyor, sessizce kararıyor. Beğenirsen Claude'a 'introyu onayla' yaz.")
+        return
     if "D" in sec and os.path.exists(WALL):
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))
         prev = os.path.join(WORK, "onizleme2_D.mp4")

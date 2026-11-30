@@ -25,6 +25,14 @@ FONT_LABEL = os.path.join(_FD, "BebasNeue-Regular.ttf") if os.path.exists(os.pat
 FONT_CINZEL = os.path.join(_FD, "Montserrat.ttf")
 FONT_ELEGANT = os.path.join(_FD, "AbrilFatface-Regular.ttf") if os.path.exists(os.path.join(_FD, "AbrilFatface-Regular.ttf")) else FONT_SERIF_BOLD
 IDENT_SECONDS = 6.0
+try:        # giriş süresi sabit intro dosyasından okunur (Furkan'ın yeni kısa girişi 3 sn)
+    _fi = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "intro.mp4")
+    if os.path.exists(_fi) and not os.environ.get("ESKI_INTRO"):
+        import subprocess as _sp
+        IDENT_SECONDS = round(float(_sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", _fi],
+                                            capture_output=True, text=True).stdout.strip()), 2) or 6.0
+except Exception:
+    IDENT_SECONDS = 6.0
 END_TAIL = 3.0          # "Artık son tanık sizsiniz"den sonra görüntü ve fon müziği 3 sn'de yavaşça kararıp susar
 UA = "Mozilla/5.0 (X11; Linux x86_64)"
 GENERIC_QUERIES = [

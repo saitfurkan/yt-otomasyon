@@ -25,6 +25,7 @@ jobs:
           BFL_API_KEY: ${{ secrets.BFL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SECIM: ${{ inputs.secim }}
+          HIZLI: ${{ contains(inputs.secim, 'H') && '1' || '0' }}
         run: python intro2.py
       - name: Ornekleri depoya kaydet
         run: |
