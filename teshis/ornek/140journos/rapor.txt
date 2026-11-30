@@ -2,19 +2,13 @@ KANAL: 140journos | abone 1580000 | video 227
 EN ÇOK İZLENEN UZUN VİDEOLAR:
   mkRqF8-Hqqc | 15,584,637 izlenme | 76 dk | kedicik
   gs0tJjTQeaA | 5,226,126 izlenme | 28 dk | tarih tekerrür
-  2nL5XRBhykk | 5,019,066 izlenme | 89 dk | adnan
+  2nL5XRBhykk | 5,019,080 izlenme | 89 dk | adnan
   kD5vEQmIgZI | 4,596,217 izlenme | 31 dk | sakın kader deme
   eX2-qhdvYdA | 4,164,471 izlenme | 24 dk | dedim dedim inanmadınız
-  sYPn5BDK3HY | 4,018,987 izlenme | 15 dk | atatürk'e benzeyen adam
-  MYCMF1K-D3o | 4,003,624 izlenme | 14 dk | bırakmadılar yaşayayım: 33 yıl 9 ay 17 gün 11 saat
-  _l3yTqwjsr4 | 3,485,968 izlenme | 56 dk | ya devlet başa
-  5BzGetrwpoU | 3,181,047 izlenme | 45 dk | panel
-  72ja0mS3yjM | 3,044,315 izlenme | 17 dk | esenler otogar: alt kat
-  4RMpc-RWkVk | 2,910,397 izlenme | 41 dk | kader planı
-  p46QYOqXuI8 | 2,837,460 izlenme | 34 dk | killa
-mkRqF8-Hqqc: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-
-gs0tJjTQeaA: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-
-ze9cRutAVFs: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-
+  sYPn5BDK3HY | 4,018,985 izlenme | 15 dk | atatürk'e benzeyen adam
+  MYCMF1K-D3o | 4,003,623 izlenme | 14 dk | bırakmadılar yaşayayım: 33 yıl 9 ay 17 gün 11 saat
+  _l3yTqwjsr4 | 3,485,964 izlenme | 56 dk | ya devlet başa
+  5BzGetrwpoU | 3,181,043 izlenme | 45 dk | panel
+  72ja0mS3yjM | 3,044,316 izlenme | 17 dk | esenler otogar: alt kat
+  4RMpc-RWkVk | 2,910,399 izlenme | 41 dk | kader planı
+  p46QYOqXuI8 | 2,837,469 izlenme | 34 dk | killa
