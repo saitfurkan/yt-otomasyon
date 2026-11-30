@@ -1,0 +1,34 @@
+name: Transkript (analiz)
+on:
+  workflow_dispatch:
+    inputs:
+      dosya:
+        required: true
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install faster-whisper
+      - env:
+          DOSYA: ${{ inputs.dosya }}
+        run: |
+          python - <<'PY'
+          import os
+          from faster_whisper import WhisperModel
+          f = os.environ["DOSYA"]
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          segs, _ = m.transcribe(f, language="tr", vad_filter=True)
+          with open(f.rsplit(".", 1)[0] + ".txt", "w") as o:
+              for s in segs:
+                  o.write(f"[{int(s.start//60):02d}:{int(s.start%60):02d}] {s.text.strip()}\n")
+          PY
+          git rm -q "$DOSYA"
+      - run: |
+          git config user.name "analiz-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A teshis/transkript && git commit -m "transkript [skip ci]" && (git pull --rebase && git push) || true
