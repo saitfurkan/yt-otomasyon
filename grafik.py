@@ -407,15 +407,17 @@ def render_pyramid(title, items, appear, dur, W, H, out):
     return out
 
 
-SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA)\s*:\s*([^\]]+)\]", re.I)
+SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN)\s*:\s*([^\]]+)\]", re.I)
 
 
 def parse_tag(kind, body):
     """'Başlık | A > B > C' -> ('akis'|'piramit', başlık, [A, B, C])"""
     title, rest = (body.split("|", 1) if "|" in body else ("", body))
-    items = [x.strip() for x in re.split(r"\s*>\s*", rest) if x.strip()]
     ku = kind.upper()
-    kind = "piramit" if ku.startswith("P") else ("harita" if ku.startswith("H") else "akis")
+    if ku.startswith("B"):                              # belge satırları | ile ayrılır, * vurgulu satır
+        return "belge", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:8]
+    items = [x.strip() for x in re.split(r"\s*>\s*", rest) if x.strip()]
+    kind = {"P": "piramit", "H": "harita", "Z": "zaman"}.get(ku[0], "akis")
     return kind, title.strip(), items[:8]
 
 
@@ -433,8 +435,8 @@ def appear_times(items, words, times, t0, t1, kind):
     found = []
     idx = [i for i, (s, e) in enumerate(times) if t0 - 0.2 <= s <= t1]
     for it in items:
-        lab = _split_label(it)[0]
-        keys = [_norm(x)[:5] for x in lab.split() if len(_norm(x)) >= 3]
+        lab = _split_label(it.lstrip("*"))[0]
+        keys = [_norm(x)[:5] for x in lab.split() if len(_norm(x)) >= 3][:3]
         hit = None
         for i in idx:
             nw = _norm(words[i])
@@ -446,7 +448,150 @@ def appear_times(items, words, times, t0, t1, kind):
     for i in range(n):
         out.append(found[i] if found[i] is not None else even[i])
     # akışta sıra bozulmasın (oklar sırayla çizilir)
-    if kind in ("akis", "harita"):
+    if kind in ("akis", "harita", "zaman", "belge"):
         for i in range(1, n):
             out[i] = max(out[i], out[i - 1] + 0.7)
     return [min(max(t0 + 0.3, x), t1 - 1.0) for x in out]
+
+
+# ------------------------------------------------------------------ belge (iddianame/rapor) ve zaman çizelgesi
+FSERIF = os.path.join(HERE, "fonts", "Montserrat.ttf")
+for _c in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"):
+    if os.path.exists(_c):
+        FSERIF = _c
+        break
+
+
+def _paper(w, h, seed=3):
+    import random
+    rnd = random.Random(seed)
+    img = Image.new("RGB", (w, h), (236, 231, 218))
+    px = img.load()
+    for _ in range(w * h // 60):
+        x, y = rnd.randrange(w), rnd.randrange(h)
+        v = rnd.randint(-14, 8)
+        r, g, b = px[x, y]
+        px[x, y] = (r + v, g + v, b + v)
+    return img.filter(ImageFilter.GaussianBlur(0.6)).convert("RGBA")
+
+
+def render_document(title, lines, appear, dur, W, H, out):
+    """Belge: kâğıt bir sayfa hafif eğik süzülerek gelir, satırlar daktilo gibi belirir; '*' ile işaretli satır
+    söylendiği anda fosforlu kalemle çizilir. Coffeezilla / MagnatesMedia tarzı kanıt gösterimi.
+    lines: ["İstanbul Cumhuriyet Başsavcılığı", "*210 milyar lira işlem hacmi", ...]"""
+    k = W / 1920
+    pw = int(1100 * k)
+    fh = ImageFont.truetype(FB, int(62 * k))
+    fl = ImageFont.truetype(FSERIF, int(34 * k))
+    items = [(l.startswith("*"), l.lstrip("*").strip()) for l in lines]
+    # satır kaydırma
+    wrapped = []
+    for hi, t in items:
+        cur, rows = "", []
+        for w in t.split():
+            if fl.getlength((cur + " " + w).strip()) > pw - 140 * k and cur:
+                rows.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        rows.append(cur)
+        wrapped.append((hi, rows))
+    ph = int((70 + (120 if title else 0) + 70) * k + sum(len(r) * 50 * k + 16 * k for _, r in wrapped))
+    paper = _paper(pw, ph)
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.35) * min(1.0, (dur - t) / 0.5)
+        img = _panel(W, H, k, a * 0.9)
+        pg = paper.copy()
+        d = ImageDraw.Draw(pg)
+        y = 70 * k
+        if title:
+            d.text((70 * k, y), _up(title), font=fh, fill=(30, 28, 26, 255))
+            y += 86 * k
+            d.line([70 * k, y, pw - 70 * k, y], fill=(120, 30, 26, 255), width=max(2, int(4 * k)))
+            y += 34 * k
+        for i, (hi, rows) in enumerate(wrapped):
+            ti = appear[i] if i < len(appear) else appear[-1]
+            if t < ti - 0.6:
+                break
+            for r in rows:
+                if hi:
+                    hp = _ease((t - ti) / 0.7)
+                    if hp > 0:
+                        wl = fl.getlength(r) * hp
+                        d.rectangle([66 * k, y - 4 * k, 74 * k + wl, y + 44 * k], fill=(255, 226, 60, 200))
+                n = len(r) if t >= ti else int(len(r) * max(0.0, (t - (ti - 0.6)) / 0.6))
+                d.text((70 * k, y), r[:n], font=fl, fill=(25, 24, 22, 255) if hi else (60, 58, 55, 255))
+                y += 50 * k
+            y += 16 * k
+        # sayfa: hafif eğik, yukarıdan süzülerek, yavaşça yakınlaşır
+        z = 0.92 + 0.06 * (t / dur)
+        ang = -2.2 + 1.2 * (t / dur)
+        enter = (1 - _ease(t / 0.6)) * 140 * k
+        pr = pg.resize((int(pw * z), int(ph * z)), Image.BILINEAR).rotate(ang, expand=True, resample=Image.BICUBIC)
+        sh = Image.new("RGBA", pr.size, (0, 0, 0, 0))
+        sh.putalpha(pr.split()[3].filter(ImageFilter.GaussianBlur(20 * k)).point(lambda v: int(v * 0.7)))
+        x0, y0 = int(W / 2 - pr.width / 2), int(max(H * 0.06, H * 0.44 - pr.height / 2) + enter)
+        img.alpha_composite(sh, (x0 + int(18 * k), y0 + int(24 * k)))
+        img.alpha_composite(pr, (x0, y0))
+        if a < 1:
+            img.putalpha(img.split()[3].point(lambda x, a=a: int(x * a)))
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+def render_timeline(title, items, appear, dur, W, H, out):
+    """Zaman çizelgesi: yatay çizgi soldan sağa uzar, her tarih söylendiği anda işaretlenir; altında kısa olay.
+    items: ["2019: Site açılıyor", "2022: İlk operasyon", ...]"""
+    k = W / 1920
+    n = len(items)
+    labs = [_split_label(s) for s in items]
+    xL, xR, yL = 160 * k, W - 160 * k, H * 0.47
+    xs = [xL + (xR - xL) * (i + 0.5) / n for i in range(n)]
+    fd = ImageFont.truetype(FB, int(72 * k))
+    fe = ImageFont.truetype(FS, int(30 * k))
+    ft = ImageFont.truetype(FB, int(60 * k))
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        A = int(255 * a)
+        img = _panel(W, H, k, a)
+        d = ImageDraw.Draw(img)
+        if title:
+            d.text((W / 2, H * 0.14), _up(title), font=ft, fill=CREAM + (A,), anchor="mm")
+        reach = xL + (xR - xL) * min(1.0, max([(t - appear[i] + 0.4) / 0.4 * (i + 0.5) / n if t >= appear[i] - 0.4 else 0
+                                               for i in range(n)] + [0.02]))
+        d.line([xL, yL, xR, yL], fill=(70, 70, 78, A), width=max(2, int(4 * k)))
+        d.line([xL, yL, reach, yL], fill=RED + (A,), width=max(3, int(7 * k)))
+        for i in range(n):
+            p = (t - appear[i]) / 0.35
+            if p <= 0:
+                continue
+            pa = int(A * min(1.0, p))
+            r = (12 + 6 * (1 - _ease(p))) * k
+            hot = all(t < appear[j] for j in range(i + 1, n))
+            d.ellipse([xs[i] - r, yL - r, xs[i] + r, yL + r], fill=(RED if hot else CREAM) + (pa,))
+            up = i % 2 == 0
+            date, ev = labs[i]
+            d.text((xs[i], yL + (-70 if up else 70) * k), _up(date), font=fd, fill=(RED if hot else CREAM) + (pa,), anchor="mm")
+            # olay metni iki satıra kadar
+            words, rows, cur = ev.split(), [], ""
+            for w in words:
+                if fe.getlength((cur + " " + w).strip()) > (xR - xL) / n - 20 * k and cur:
+                    rows.append(cur)
+                    cur = w
+                else:
+                    cur = (cur + " " + w).strip()
+            if cur:
+                rows.append(cur)
+            for j, row in enumerate(rows[:3]):
+                yy = yL + ((-140 - 38 * (len(rows[:3]) - 1 - j)) if up else (140 + 38 * j)) * k
+                d.text((xs[i], yy), row, font=fe, fill=(215, 210, 200, pa), anchor="mm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out

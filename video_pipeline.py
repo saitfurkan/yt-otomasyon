@@ -190,7 +190,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -2439,6 +2439,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 if kind == "harita":
                     import harita
                     harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                elif kind == "belge":
+                    grafik.render_document(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                elif kind == "zaman":
+                    grafik.render_timeline(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 else:
                     grafik.render_flow(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 sema_clips.append((gp, vmap(t0)))

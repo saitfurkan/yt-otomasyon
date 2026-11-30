@@ -87,6 +87,15 @@ Bir sistemi, para ya da mal akışını, bir rotayı anlatan paragrafa işaret k
 - Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan. İşaret paragrafın sonuna, [duraklama]'dan önce yazılır. O paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.
 - Her videoda 1-2 tane: SİSTEM videolarında bir akış şeması + yer değişiyorsa bir harita; TEK DOSYA videolarında olay birden fazla şehir/ülkeye uzanıyorsa harita, yoksa akış şeması.
 
+## Büyük belgesel kanallarının görsel dili (Furkan: "sade görselleri bırak, büyük kanallardan ilham al")
+Örnek alınan tarz: Johnny Harris / Vox (animasyonlu harita), Coffeezilla / MagnatesMedia (belge ve kanıt gösterimi, fosforlu kalem), suç belgeselleri (zaman çizelgesi, dosya estetiği). Her videoda bu araçlardan EN AZ 3 farklısı olsun, toplam 4-6 işaret; aynı türü üst üste kullanma:
+- `[ŞEMA: Başlık | A > B > C]` akış (para/mal/emir zinciri)
+- `[HARİTA: Başlık | Şehir > Ülke > Şehir]` rota
+- `[BELGE: Belge adı | satır | *vurgulanacak satır | satır]` iddianame, rapor, mahkeme kararı, resmi açıklama. Satırlar senin ÖZETİNDİR (kaynaktan birebir uzun alıntı yapma), en önemli 1-2 satırın başına * koy: o satır söylendiği anda fosforlu kalemle çizilir. Kaynağı belge adında söyle (ör. "İddianame, Temmuz 2026").
+- `[ZAMAN: Başlık | 2019: kısa olay > 2022: kısa olay > Ekim 2026: kısa olay]` yıllara yayılan hikâyeler. Tarihleri paragrafta aynı biçimde söyle.
+- Rakam sayacı ve tarih-yer damgası kendiliğinden çıkar (kalıplara uy).
+Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işaretler birbirinden en az 2 paragraf uzakta olsun.
+
 ## Gerçek fotoğraflar (Furkan: "ücretsiz stok videolar iş görmüyor, olayla bağlantılı gerçek görsel olsun")
 - Stok video (Pixabay) artık kullanılmıyor. Onun yerine olayın GERÇEK yer, bina, kurum ve nesnelerinin fotoğrafları Wikimedia Commons'tan otomatik çekiliyor (serbest lisanslı, videonun açıklamasına kaynak yazılıyor).
 - Bu yüzden GÖRSELLER satırını DOLU yaz: 6-10 giriş, `Anahtar=İngilizce Commons araması` biçiminde, `;` ile ayrılmış. Anahtar, metinde geçen kelimenin ilk 6 harfiyle eşleşmeli (fotoğraf, o kelimenin geçtiği paragrafta ekrana gelir). Örnek: `Malta=Valletta Malta skyline; Dubai=Dubai Marina skyline; Çağlayan=Istanbul Caglayan courthouse; Metropolitan=Metropolitan Museum of Art facade; Uşak=Usak Archaeology Museum`.
