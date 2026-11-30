@@ -101,3 +101,9 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Bu yüzden GÖRSELLER satırını DOLU yaz: 6-10 giriş, `Anahtar=İngilizce Commons araması` biçiminde, `;` ile ayrılmış. Anahtar, metinde geçen kelimenin ilk 6 harfiyle eşleşmeli (fotoğraf, o kelimenin geçtiği paragrafta ekrana gelir). Örnek: `Malta=Valletta Malta skyline; Dubai=Dubai Marina skyline; Çağlayan=Istanbul Caglayan courthouse; Metropolitan=Metropolitan Museum of Art facade; Uşak=Usak Archaeology Museum`.
 - KİŞİLER satırı: sadece Commons'ta fotoğrafı olabilecek kamu figürleri (bakan, savcı, ünlü sanık), `Ad Soyad=Ad Soyad`. Mahkûm olmamış sıradan kişileri yazma.
 - Commons'ta bulunmayanlar için sistem olaya özel görsel üretir; ayrıca bir şey yapmana gerek yok.
+
+## Çocukların geçtiği konular
+- Suça sürüklenen çocukların adını, baş harfini, okulunu, mahallesini verme; "16 yaşındaki bir çocuk" gibi anlat. Hayatını kaybeden çocukların da adını verme.
+- Şiddeti ayrıntılı, gösterişli ya da heyecan verici anlatma; tetikçiliği "havalı" gösterme. Odak: sistemin çocukları nasıl avladığı (oyun, sosyal medya, para, tehdit), yetişkin yöneticilerin sorumluluğu, devletin mücadelesi ve bedel.
+- Yetişkin örgüt yöneticilerinin adları kamuya açık iddianamelerde geçiyorsa "iddiaya göre" diliyle kullanılabilir.
+- Görsellerde çocuk gösterme; kişiler yetişkin silüet ya da eller, mekânlar, nesneler.
