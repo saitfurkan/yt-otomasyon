@@ -180,8 +180,9 @@ def reschedule_all():
     first = datetime.datetime(day.year, day.month, day.day, MAIN_H, MAIN_M)
     if first < now + datetime.timedelta(hours=1):
         first += datetime.timedelta(days=1)
-    pub = [_dt(p) for _, t, _, p in scheduled(tok, with_public=True)
-           if "#shorts" not in t.lower() and (_, t, _, p) not in sch]
+    sch_ids = {x[0] for x in sch}
+    pub = [_dt(x[3]) for x in scheduled(tok, with_public=True)
+           if "#shorts" not in x[1].lower() and x[0] not in sch_ids]
     if pub:
         last = max(pub)
         first = max(first, datetime.datetime(last.year, last.month, last.day, MAIN_H, MAIN_M) + datetime.timedelta(days=GAP_DAYS))
