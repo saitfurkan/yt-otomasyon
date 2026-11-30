@@ -49,7 +49,8 @@ jobs:
       - name: Araclari kur
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install -U faster-whisper pillow av numpy
+          pip install -U faster-whisper pillow av numpy opencv-python-headless
+          pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install transformers || echo "derinlik modeli kurulamadı"
       - name: Uret ve yukle
         run: python otomatik.py
         env:

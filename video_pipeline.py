@@ -1846,7 +1846,19 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
     for i, (c, dur, kind) in enumerate(specs):
         p = os.path.join(workdir, f"seg_{tag}_{i}.mp4")
         cap = caption if i == 0 else None
-        if kind == "card":
+        px = None
+        if kind != "card" and (c.get("still") or c.get("photo")) and os.environ.get("PARALAKS", "1") != "0":
+            try:                                   # 2.5D paralaks: fotoğrafın içine girer gibi derinlikli kamera hareketi
+                import parallax
+                pw_, ph_ = (1920, 1080) if W > H else (1080, 1920)
+                px = parallax.make(c["path"], dur + 0.1, os.path.join(workdir, f"px_{tag}_{i}.mp4"), pw_, ph_, seed=hash((tag, i)) & 0xffff)
+            except Exception as e:
+                log(f"paralaks atlandı: {e}")
+                px = None
+        if px:
+            vf = grade_filter(W, H, dur, i, cap, geom=f"scale={W}:{H}:flags=lanczos", photo=bool(c.get("photo")))
+            src = ["-i", px]
+        elif kind == "card":
             vf = (f"scale={W}:{H}:flags=lanczos,zoompan=z='1+0.03*on/{max(2, round(dur * 30))}':d={max(2, round(dur * 30)) + 2}:"
                   f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps=30,fade=t=in:st=0:d=0.25,format=yuv420p")
             src = ["-i", c["path"]]
