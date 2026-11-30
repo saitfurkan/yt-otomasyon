@@ -422,13 +422,15 @@ def render_pyramid(title, items, appear, dur, W, H, out):
     return out
 
 
-SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN)\s*:\s*([^\]]+)\]", re.I)
+SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG)\s*:\s*([^\]]+)\]", re.I)
 
 
 def parse_tag(kind, body):
     """'Başlık | A > B > C' -> ('akis'|'piramit', başlık, [A, B, C])"""
     title, rest = (body.split("|", 1) if "|" in body else ("", body))
     ku = kind.upper()
+    if ku.startswith("BA"):                             # bağlantı panosu: kişiler ve "A - B: ilişki" satırları | ile ayrılır
+        return "bag", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:14]
     if ku.startswith("B"):                              # belge satırları | ile ayrılır, * vurgulu satır
         return "belge", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:8]
     items = [x.strip() for x in re.split(r"\s*>\s*", rest) if x.strip()]
@@ -606,6 +608,141 @@ def render_timeline(title, items, appear, dur, W, H, out):
             for j, row in enumerate(rows[:3]):
                 yy = yL + ((-140 - 38 * (len(rows[:3]) - 1 - j)) if up else (140 + 38 * j)) * k
                 d.text((xs[i], yy), row, font=fe, fill=(215, 210, 200, pa), anchor="mm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+# ------------------------------------------------------------------ bağlantı panosu (kişiler ve aralarındaki ilişkiler)
+def _silhouette(sz, k):
+    im = Image.new("RGBA", (sz, sz), (38, 40, 46, 255))
+    d = ImageDraw.Draw(im)
+    d.ellipse([sz * 0.33, sz * 0.16, sz * 0.67, sz * 0.52], fill=(16, 17, 20, 255))
+    d.ellipse([sz * 0.14, sz * 0.56, sz * 0.86, sz * 1.25], fill=(16, 17, 20, 255))
+    f = ImageFont.truetype(FB, int(sz * 0.3))
+    d.text((sz * 0.5, sz * 0.36), "?", font=f, fill=(90, 92, 100, 255), anchor="mm")
+    return im
+
+
+def _sticker(photo, sz, k, seed):
+    """Çıkartma gibi kesilmiş kişi kartı: kalın beyaz kenar, hafif eğik, gölgeli."""
+    import random
+    rnd = random.Random(seed)
+    if photo:
+        try:
+            im = Image.open(photo).convert("RGB")
+            w, h = im.size
+            s = min(w, h)
+            im = im.crop(((w - s) // 2, max(0, (h - s) // 4), (w - s) // 2 + s, max(0, (h - s) // 4) + s)).resize((sz, sz), Image.LANCZOS)
+            im = im.convert("L").convert("RGBA")                       # arşiv hissi: siyah-beyaz
+        except Exception:
+            im = _silhouette(sz, k)
+    else:
+        im = _silhouette(sz, k)
+    b = int(14 * k)
+    card = Image.new("RGBA", (sz + 2 * b, sz + 2 * b), (238, 234, 224, 255))
+    m = Image.new("L", (sz, sz), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, sz - 1, sz - 1], radius=int(sz * 0.08), fill=255)
+    card.paste(im, (b, b), m)
+    mask = Image.new("L", card.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, card.width - 1, card.height - 1], radius=int(sz * 0.12), fill=255)
+    card.putalpha(mask)
+    return card.rotate(rnd.uniform(-5, 5), expand=True, resample=Image.BICUBIC)
+
+
+def parse_board(items):
+    """['Ad: rol', 'A - B: ilişki'] -> kişiler [(ad, rol)], bağlar [(a, b, etiket)]"""
+    people, links = [], []
+    for it in items:
+        head, _, lab = it.partition(":")
+        if re.search(r"\s[-–]\s", head):
+            a, b = [x.strip() for x in re.split(r"\s[-–]\s", head, 1)]
+            links.append((a, b, lab.strip()))
+        else:
+            people.append((head.strip(), lab.strip()))
+    return people, links
+
+
+def render_board(title, items, appear, dur, W, H, out, photos=None):
+    """Bağlantı panosu: kişi kartları (fotoğrafı varsa kesilmiş fotoğraf, yoksa silüet) koyu panoya tek tek yapıştırılır,
+    aralarına kırmızı ip gerilir ve ilişki yazılır. appear: kişilerin görünme saniyeleri (sırayla)."""
+    photos = photos or {}
+    k = W / 1920
+    people, links = parse_board(items)
+    n = len(people)
+    if n < 2:
+        raise ValueError("panoda en az 2 kişi olmalı")
+    appear = (list(appear) + [appear[-1] if appear else 1.0] * n)[:n]
+    sz = int((230 if n <= 3 else 165) * k)
+    # yerleşim: 2-3 kişi tek sıra; 4-6 kişi iki sıra, alt sıra yarım adım kaydırılmış (ipler isimlerin üstünden geçmesin)
+    cols = n if n <= 3 else math.ceil(n / 2)
+    step = W * 0.70 / max(1, cols)
+    pos = []
+    for i in range(n):
+        r, c = (0, i) if n <= 3 else divmod(i, cols)
+        cnt = cols if (n <= 3 or r == 0) else n - cols
+        x = W / 2 + (c - (cnt - 1) / 2) * step + (step / 2 if r == 1 and cnt == cols else 0)
+        y = H * (0.47 if n <= 3 else (0.29 if r == 0 else 0.67))
+        pos.append((x, y))
+    sx = W / 2 - (min(p[0] for p in pos) + max(p[0] for p in pos)) / 2
+    pos = [(x + sx, y) for x, y in pos]
+    cards = [_sticker(photos.get(nm), sz, k, i) for i, (nm, _) in enumerate(people)]
+    idx = {nm.lower(): i for i, (nm, _) in enumerate(people)}
+    L = []
+    for a, b, lab in links:
+        ia, ib = idx.get(a.lower()), idx.get(b.lower())
+        if ia is not None and ib is not None:
+            L.append((ia, ib, lab))
+    fn = ImageFont.truetype(FB, int(44 * k))
+    fr = ImageFont.truetype(FS, int(24 * k))
+    fl = ImageFont.truetype(FB, int(30 * k))
+    ft = ImageFont.truetype(FB, int(60 * k))
+    # pano zemini: koyu, hafif dokulu
+    base = Image.effect_noise((W // 4, H // 4), 18).resize((W, H)).convert("RGB")
+    base = Image.blend(Image.new("RGB", (W, H), (22, 20, 19)), base, 0.12).convert("RGBA")
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        img = base.copy()
+        d = ImageDraw.Draw(img)
+        if title:
+            d.text((W / 2, H * 0.09), _up(title), font=ft, fill=CREAM + (255,), anchor="mm")
+        # ipler (her iki kişi de göründükten sonra çizilir)
+        for ia, ib, lab in L:
+            t0 = max(appear[ia], appear[ib]) + 0.3
+            p = _ease((t - t0) / 0.7)
+            if p <= 0:
+                continue
+            (x0, y0), (x1, y1) = pos[ia], pos[ib]
+            xe, ye = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p
+            d.line([x0, y0, xe, ye], fill=(196, 40, 34, 255), width=max(3, int(5 * k)))
+            if p >= 1 and lab:
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                tw = fl.getlength(_up(lab)) + 24 * k
+                d.rectangle([mx - tw / 2, my - 22 * k, mx + tw / 2, my + 22 * k], fill=(196, 40, 34, 255))
+                d.text((mx, my), _up(lab), font=fl, fill=CREAM + (255,), anchor="mm")
+        # kartlar (yapıştırma: hafif büyükten oturur)
+        for i, (nm, rol) in enumerate(people):
+            p = (t - appear[i]) / 0.3
+            if p <= 0:
+                continue
+            s = 1.12 - 0.12 * _ease(min(1.0, p))
+            cd = cards[i].resize((int(cards[i].width * s), int(cards[i].height * s)), Image.BICUBIC)
+            x, y = pos[i]
+            sh = Image.new("RGBA", cd.size, (0, 0, 0, 0))
+            sh.putalpha(cd.split()[3].filter(ImageFilter.GaussianBlur(10 * k)).point(lambda v: int(v * 0.6)))
+            img.alpha_composite(sh, (int(x - cd.width / 2 + 10 * k), int(y - cd.height / 2 + 14 * k)))
+            img.alpha_composite(cd, (int(x - cd.width / 2), int(y - cd.height / 2)))
+            d = ImageDraw.Draw(img)
+            d.ellipse([x - 9 * k, y - cd.height / 2 - 4 * k, x + 9 * k, y - cd.height / 2 + 14 * k], fill=(196, 40, 34, 255))
+            ty = y + cd.height / 2 + 30 * k
+            d.text((x, ty), _up(nm), font=fn, fill=CREAM + (255,), anchor="mm")
+            if rol:
+                d.text((x, ty + 38 * k), rol, font=fr, fill=(205, 198, 186, 255), anchor="mm")
+        if a < 1:
+            img.putalpha(img.split()[3].point(lambda v, a=a: int(v * a)))
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()

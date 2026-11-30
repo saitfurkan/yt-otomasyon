@@ -198,7 +198,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -2332,7 +2332,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
     stockq = plan_cache("stok", skey, lambda: stock_plan([[g[0] for g in gs] for gs in pgroups], topic)) if scenes else None
     used = set()
-    photo_map, photo_uses = {}, {}
+    photo_map, photo_uses, person_keys = {}, {}, set()
     CREDITS.clear()
     try:
         import commons
@@ -2342,6 +2342,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 if part.strip():
                     key, _, q = part.partition("=")
                     spec.append((key.strip(), (q or key).strip(), person))
+        person_keys = {k_ for k_, _, pp in spec if pp}
         if spec:
             photo_map = commons.fetch_map(spec, workdir, per_query=3)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
@@ -2379,9 +2380,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             if d < 0.3:
                 continue
             nonlocal first_clip
-            ph = pick_photos(photo_map, paras[k], photo_uses)
+            # kişi fotoğrafları tam ekran konmaz (Furkan); yalnız bağlantı panosunda çıkartma gibi kullanılır
+            ph = pick_photos({kk: vv for kk, vv in photo_map.items() if kk not in person_keys}, paras[k], photo_uses)
             if tag == "h":              # kanca: belirtilen kişi/yer fotoğrafları sırayla, hızlı kesme
-                for key in [x.strip() for x in (meta.get("KANCA") or "").split(";") if x.strip()]:
+                for key in [x.strip() for x in (meta.get("KANCA") or "").split(";") if x.strip() and x.strip() not in person_keys]:
                     for it in photo_map.get(key, [])[:1]:
                         ph.append({"path": it["path"], "duration": 999, "still": True, "photo": True})
                         CREDITS.setdefault(it["path"], it["credit"])
@@ -2466,6 +2468,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 elif kind == "belge":
                     grafik.render_document(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                elif kind == "bag":
+                    people, _ = grafik.parse_board(items)
+                    app = grafik.appear_times([p_ for p_, _ in people], disp_words, disp_times, t0, t1, "akis")
+                    phs = {}
+                    for nm, _ in people:                 # yalnız KİŞİLER satırındaki kamu figürlerinin fotoğrafı kullanılır
+                        for key, lst in (photo_map or {}).items():
+                            if lst and key.lower() == nm.lower():
+                                phs[nm] = lst[0]["path"] if isinstance(lst[0], dict) else lst[0]
+                    grafik.render_board(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp, photos=phs)
                 elif kind == "zaman":
                     grafik.render_timeline(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 else:

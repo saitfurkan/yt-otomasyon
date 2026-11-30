@@ -107,3 +107,11 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Şiddeti ayrıntılı, gösterişli ya da heyecan verici anlatma; tetikçiliği "havalı" gösterme. Odak: sistemin çocukları nasıl avladığı (oyun, sosyal medya, para, tehdit), yetişkin yöneticilerin sorumluluğu, devletin mücadelesi ve bedel.
 - Yetişkin örgüt yöneticilerinin adları kamuya açık iddianamelerde geçiyorsa "iddiaya göre" diliyle kullanılabilir.
 - Görsellerde çocuk gösterme; kişiler yetişkin silüet ya da eller, mekânlar, nesneler.
+
+## Kişiler ve bağlantı panosu (Furkan: "isimlerin fotoğrafını direkt koyma; çıkartma gibi arka plana yapıştır, sırala, bağlantılarını anlat")
+- Kişi fotoğrafları artık tam ekran gösterilmez. Hikâyede 3 ya da daha fazla kişi/rol varsa bir BAĞLANTI PANOSU kur:
+  `[BAĞ: Başlık | Ad: rol | Ad: rol | Ad: rol | Ad - Ad: ilişki | Ad - Ad: ilişki]`
+  Örnek: `[BAĞ: Çarkın kadrosu | Lider: yurt dışında cezaevinde | Oyundaki abi: eleman bulan | Hücre evi sorumlusu: telefonu alan | Lider - Oyundaki abi: emir | Oyundaki abi - Hücre evi sorumlusu: teslim]`
+- Kartlar, adı söylendiği anda panoya çıkartma gibi yapıştırılır; ikisi de göründükten sonra aralarına kırmızı ip çekilir ve ilişki yazılır. O paragrafta kişileri tek tek tanıt ve aralarındaki bağı anlat ("ve işte ipin ucu burada birleşiyor" gibi).
+- Fotoğrafı yalnızca KİŞİLER satırındaki kamu figürlerine konur; diğerleri silüet olarak görünür. Çocuklar her zaman rol adıyla ("16 yaşındaki çocuk") ve silüetle.
+- Her videoda en az 1 bağlantı panosu olsun (kişi sayısı yetiyorsa).
