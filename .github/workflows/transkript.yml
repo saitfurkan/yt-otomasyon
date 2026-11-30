@@ -14,7 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install faster-whisper
+      - run: |
+          pip install faster-whisper numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - env:
           DOSYA: ${{ inputs.dosya }}
         run: |
@@ -23,7 +25,11 @@ jobs:
           from faster_whisper import WhisperModel
           f = os.environ["DOSYA"]
           m = WhisperModel("small", device="cpu", compute_type="int8")
-          segs, _ = m.transcribe(f, language="tr", vad_filter=True)
+          import subprocess, numpy as np
+          raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f, "-t", "2700", "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                               capture_output=True).stdout
+          audio = np.frombuffer(raw, dtype=np.float32)
+          segs, _ = m.transcribe(audio, language="tr", vad_filter=True)
           with open(f.rsplit(".", 1)[0] + ".txt", "w") as o:
               for s in segs:
                   o.write(f"[{int(s.start//60):02d}:{int(s.start%60):02d}] {s.text.strip()}\n")
