@@ -1,7 +1,18 @@
 {
- "dongu": ["GÜNCEL", "TÜRKİYE SİSTEM", "YABANCI SİSTEM"],
- "sonraki": "YABANCI SİSTEM",
- "yabanci_ulke_sirasi": ["İtalya", "Hong Kong", "Meksika", "Asya (Japonya, Güney Kore, Tayland, Filipinler...)", "Brezilya"],
+ "dongu": [
+  "TÜRKİYE SİSTEM",
+  "TÜRKİYE SİSTEM",
+  "GÜNCEL"
+ ],
+ "sonraki": "TÜRKİYE SİSTEM",
+ "yabanci_ulke_sirasi": [
+  "İtalya",
+  "Hong Kong",
+  "Meksika",
+  "Asya (Japonya, Güney Kore, Tayland, Filipinler...)",
+  "Brezilya"
+ ],
  "son_yabanci_ulke": null,
- "not": "Her 2 günde bir liste gelir; liste tek türden 3 seçenek içerir. Döngü: GÜNCEL -> TÜRKİYE SİSTEM -> YABANCI SİSTEM. 29 Kasım: Türkiye Sistem (yasa dışı bahis ağı) elle yazıldı."
+ "not": "Furkan 30 Kasım: haftada 2 Türkiye suç sistemi + 1 güncel. Büyük bir güncel olay yoksa güncel yerine 'eski Türk suç dünyasından' derin bir hikâye. Yabancı sistem şimdilik yok. Liste 4 seçenekli. 29 Kasım: Türkiye sistem (bahis) yapıldı.",
+ "dongu_sira": 0
 }
