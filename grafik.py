@@ -422,13 +422,15 @@ def render_pyramid(title, items, appear, dur, W, H, out):
     return out
 
 
-SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG)\s*:\s*([^\]]+)\]", re.I)
+SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE)\s*:\s*([^\]]+)\]", re.I)
 
 
 def parse_tag(kind, body):
     """'Başlık | A > B > C' -> ('akis'|'piramit', başlık, [A, B, C])"""
     title, rest = (body.split("|", 1) if "|" in body else ("", body))
     ku = kind.upper()
+    if ku.startswith("İ") or ku.startswith("IF"):        # ifade kartı: [İFADE: kim | "söz"]
+        return "ifade", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:3]
     if ku.startswith("BA"):                             # bağlantı panosu: kişiler ve "A - B: ilişki" satırları | ile ayrılır
         return "bag", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:14]
     if ku.startswith("B"):                              # belge satırları | ile ayrılır, * vurgulu satır
@@ -743,6 +745,49 @@ def render_board(title, items, appear, dur, W, H, out, photos=None):
                 d.text((x, ty + 38 * k), rol, font=fr, fill=(205, 198, 186, 255), anchor="mm")
         if a < 1:
             img.putalpha(img.split()[3].point(lambda v, a=a: int(v * a)))
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+def render_quote(who, lines, appear, dur, W, H, out):
+    """İfade kartı: iddianame/ifade/tutanaktan kısa bir söz; koyu zeminde büyük tırnak, söz kelime kelime belirir,
+    altında kimin söylediği (rol olarak). Belgesellerdeki ses kaydı/ifade anlarının yerini tutar."""
+    k = W / 1920
+    text = " ".join(l.strip().strip('"“”') for l in lines)
+    fq = ImageFont.truetype(FSERIF, int(62 * k))
+    fw = ImageFont.truetype(FB, int(40 * k))
+    fbig = ImageFont.truetype(FB, int(260 * k))
+    words = text.split()
+    rows, cur = [], ""
+    for w in words:
+        if fq.getlength((cur + " " + w).strip()) > W * 0.66 and cur:
+            rows.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    rows.append(cur)
+    t0 = appear[0] if appear else 0.4
+    per = max(0.12, min(0.32, (dur - t0 - 1.5) / max(1, len(words))))
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.35) * min(1.0, (dur - t) / 0.5)
+        img = _panel(W, H, k, a)
+        d = ImageDraw.Draw(img)
+        A = int(255 * a)
+        y0 = H * 0.46 - len(rows) * 36 * k
+        d.text((W * 0.155, y0 + 150 * k), "“", font=fbig, fill=RED + (A,), anchor="ls")
+        shown = int(max(0.0, t - t0) / per) + 1
+        n = 0
+        for i, r in enumerate(rows):
+            ws = r.split()
+            vis = " ".join(ws[:max(0, shown - n)])
+            n += len(ws)
+            d.text((W * 0.17, y0 + i * 72 * k), vis, font=fq, fill=CREAM + (A,))
+        if shown >= len(words):
+            d.text((W * 0.17, y0 + len(rows) * 72 * k + 30 * k), "— " + _up(who), font=fw, fill=(214, 120, 110, A))
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()

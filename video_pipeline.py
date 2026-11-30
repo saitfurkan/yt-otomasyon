@@ -198,7 +198,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -2468,6 +2468,13 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 elif kind == "belge":
                     grafik.render_document(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                elif kind == "ifade":
+                    # söz paragrafta geçtiği anda başlar; kart en fazla 12 sn
+                    words_q = " ".join(items).strip('"“” ').split()
+                    a0 = grafik.appear_times([" ".join(words_q[:2])], disp_words, disp_times, t0, t1, "akis")[0]
+                    t1 = min(t1, a0 + max(6.0, len(words_q) * 0.45 + 2.5))
+                    grafik.render_quote(title, items, [a0 - a0 + 0.3], t1 - a0 + 0.3, 1920, 1080, gp)
+                    t0 = a0 - 0.3
                 elif kind == "bag":
                     people, _ = grafik.parse_board(items)
                     app = grafik.appear_times([p_ for p_, _ in people], disp_words, disp_times, t0, t1, "akis")

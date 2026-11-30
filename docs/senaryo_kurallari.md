@@ -115,3 +115,14 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Kartlar, adı söylendiği anda panoya çıkartma gibi yapıştırılır; ikisi de göründükten sonra aralarına kırmızı ip çekilir ve ilişki yazılır. O paragrafta kişileri tek tek tanıt ve aralarındaki bağı anlat ("ve işte ipin ucu burada birleşiyor" gibi).
 - Fotoğrafı yalnızca KİŞİLER satırındaki kamu figürlerine konur; diğerleri silüet olarak görünür. Çocuklar her zaman rol adıyla ("16 yaşındaki çocuk") ve silüetle.
 - Her videoda en az 1 bağlantı panosu olsun (kişi sayısı yetiyorsa).
+
+
+## ANLATIM: 140journos "Kedicik" belgeselinden öğrendiklerimiz (Furkan 30 Kasım: "konudan kopuyorsun, izleyiciyi içeri çek, muhabbet et")
+1. TEK BİR İNSAN İPİ: Videonun başından sonuna kadar tek bir kişinin/olayın hikâyesini izle (ör. oyunda "abi" ile tanışan bir çocuk). Bilgi, rakam, yasa, yurt dışı... hepsi bu ipe bağlanarak anlatılır. Her 2-3 paragrafta bir o kişiye geri dön ("Peki bizim çocuk bu sırada ne yapıyor?"). İpe bağlanmayan bilgi videoya girmez. En fazla 1 kısa yan yol.
+2. İZLEYİCİYİ OLAYIN İÇİNE KOY: Kritik anları ikinci tekil şahısla, şimdiki zamanla, adım adım kur: "Arabaya biniyorsun. Kendini çok iyi hissediyorsun. Oysa gerçek şu: bu, gün içinde 6 kez oynanan bir oyunun sadece bir parçası." Sonra "yani şöyle düşün" diye açıkla.
+3. TAŞINAN BENZETME: Videoya bir ana benzetme seç ve baştan sona taşı (Kedicik'te "olta": önce yem, sonra olta boğaza iner, sonra çıkamazsın). Her yeni aşamada benzetmeyi bir adım ilerlet.
+4. TEMA CÜMLESİ: Kancadan hemen sonra büyük bir fikir koy ve sonda ona dön (Kedicik: "İnsanın süper gücü bir hikâye yazıp ona inanmasıdır. Bu da öyle bir hikâye.").
+5. SOR-CEVAPLA RİTMİ: "Ne bu kültür?" gibi kısa bir soru, ardından kısa cevap. Uzun açıklama yerine soru-cevap zinciri.
+6. İRONİK YAN YANA KOYMA: Failin kendi sözünü ver, hemen ardından gerçeği söyle. Sözler için [İFADE: kim | "söz"] işaretini kullan (ekranda tırnaklı ifade kartı olur; söz paragrafta da aynen geçsin). Kişi adı yerine rol yaz ("etkin pişmanlıktan yararlanan sanık").
+7. YAPIYI KİŞİLERLE ANLAT: Örgütü gruplarıyla ve rolleriyle tanıt (imamlar, bacılar, kardeşler gibi), [BAĞ: ...] panosuyla göster.
+8. YAVAŞ VE SOMUT SAHNE: "Marka bir araba kapıya getiriliyor. Biniyor. İstanbul trafiği..." gibi kısa, somut, şimdiki zamanda sahneler; sıfat yığını yok.
