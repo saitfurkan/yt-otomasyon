@@ -66,7 +66,29 @@ def search(query, limit=20, min_w=1600, person=False):
     return out
 
 
-def to_canvas(src, dst, W=3840, H=2160):
+def archive_grade(img, tone="mavi", seed=0):
+    """Belgesel arşiv işlemi (140journos tarzı): renk büyük ölçüde alınır, iki tonlu (duotone) boyanır,
+    kontrast artar, film greni ve kenar karartması eklenir. Sıradan bir fotoğrafı 'tasarlanmış' arşiv karesine çevirir."""
+    from PIL import Image, ImageFilter, ImageOps, ImageChops, ImageDraw
+    import random
+    W, H = img.size
+    g = ImageOps.autocontrast(img.convert("L"), cutoff=1)
+    pal = {"mavi": ((8, 14, 30), (120, 160, 205), (236, 232, 222)),
+           "kirmizi": ((14, 6, 8), (170, 40, 36), (240, 226, 214)),
+           "sepya": ((18, 14, 10), (130, 104, 78), (238, 228, 208))}[tone]
+    duo = ImageOps.colorize(g, black=pal[0], mid=pal[1], white=pal[2])
+    out = Image.blend(duo, img, 0.18)
+    rnd = random.Random(seed)
+    noise = Image.effect_noise((W // 2, H // 2), 28).resize((W, H)).convert("RGB")
+    out = ImageChops.overlay(out, Image.blend(Image.new("RGB", (W, H), (128, 128, 128)), noise, 0.35))
+    v = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(v).ellipse([-W * 0.2, -H * 0.3, W * 1.2, H * 1.3], fill=255)
+    v = v.filter(ImageFilter.GaussianBlur(W // 12))
+    out = Image.composite(out, Image.new("RGB", (W, H), (0, 0, 0)), v)
+    return out
+
+
+def to_canvas(src, dst, W=3840, H=2160, tone=None):
     """Her fotoğrafı ekranı tam dolduran 16:9 kareye çevirir: 16:9'a yakınsa doldur-kırp, değilse bulanık arka plan + ortada tam kadraj."""
     from PIL import Image, ImageFilter
     im = Image.open(src).convert("RGB")
@@ -85,6 +107,8 @@ def to_canvas(src, dst, W=3840, H=2160):
         fg = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
         out = bg.copy()
         out.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+    if tone:
+        out = archive_grade(out, tone)
     out.save(dst, quality=93)
     return dst
 
@@ -104,7 +128,7 @@ def fetch_map(spec, workdir, per_query=2):
             base = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_{len(got)}")
             try:
                 open(base + "_raw.jpg", "wb").write(data)
-                to_canvas(base + "_raw.jpg", base + ".jpg")
+                to_canvas(base + "_raw.jpg", base + ".jpg", tone=("kirmizi" if person else ("mavi", "sepya")[len(res) % 2]))
             except Exception:
                 continue
             got.append({"path": base + ".jpg", "credit": f"Görsel: {it['author'][:45]}, {it['license']}, {it['page']}"})
