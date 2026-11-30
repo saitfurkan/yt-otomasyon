@@ -111,7 +111,7 @@ def _api(tok, url, method="GET", body=None):
         return json.load(r) if r.length != 0 else {}
 
 
-def scheduled(tok=None):
+def scheduled(tok=None, with_public=False):
     """Kanaldaki zamanlanmış (gizli + publishAt) videolar: [(id, başlık, açıklama, publishAt)]."""
     tok = tok or access_token()
     pl = _api(tok, "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true")["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
@@ -123,6 +123,8 @@ def scheduled(tok=None):
             st = v["status"]
             if st.get("privacyStatus") == "private" and st.get("publishAt"):
                 out.append((v["id"], v["snippet"]["title"], v["snippet"].get("description", ""), st["publishAt"]))
+            elif with_public and st.get("privacyStatus") == "public":
+                out.append((v["id"], v["snippet"]["title"], v["snippet"].get("description", ""), v["snippet"]["publishedAt"]))
     return out
 
 
@@ -145,7 +147,8 @@ def slots(n_shorts, tok=None):
     if first < now + datetime.timedelta(hours=1):
         first += datetime.timedelta(days=1)
     try:
-        mains = [_dt(p) for _, t, _, p in scheduled(tok) if "#shorts" not in t.lower()]
+        # zamanlanmış VE yakında yayınlanmış ana videolar: 2 günlük aralık yayınlanmış videoya göre de korunur
+        mains = [_dt(p) for _, t, _, p in scheduled(tok, with_public=True) if "#shorts" not in t.lower()]
         if mains:
             last = max(mains)
             cand = datetime.datetime(last.year, last.month, last.day, MAIN_H, MAIN_M) + datetime.timedelta(days=GAP_DAYS)
