@@ -32,50 +32,67 @@ def main():
     ik = fit(g, (256, 256))
     ik.save(os.path.join(D, "ikon.png"))
 
-    # profil: 800x800, daire içine sığar (YouTube yuvarlak kırpar)
-    p = bg(800, 800, rx=0.5, ry=0.5)
-    gl = fit(g, (700, 700))
-    p.alpha_composite(gl, ((800 - gl.width) // 2, (800 - gl.height) // 2))
+    def ghost(img, alpha, dark=0.55):
+        arr = np.asarray(img).astype(np.float32)
+        arr[..., :3] *= dark
+        arr[..., 3] *= alpha
+        return Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+
+    def spaced(d, xy, text, font, fill, tr, anchor_center=True):
+        w = sum(d.textlength(c, font=font) + tr for c in text) - tr
+        x, y = xy
+        if anchor_center:
+            x -= w / 2
+        for c in text:
+            d.text((x, y), c, font=font, fill=fill, anchor="lm")
+            x += d.textlength(c, font=font) + tr
+        return w
+
+    # profil: 800x800; ad önde (SİSTEMİN beyaz, ÇARKI kırmızı, alt alta), arkada büyük, soluk çarklar
+    P = 800
+    p = bg(P, P, rx=0.55, ry=0.55, strength=0.6)
+    gb = ghost(fit(g, (1100, 1100)), 0.55)
+    p.alpha_composite(gb, ((P - gb.width) // 2, (P - gb.height) // 2))
+    lay = Image.new("RGBA", (P, P), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    f1 = ImageFont.truetype(FB, 140)
+    f2 = ImageFont.truetype(FB, 215)
+    spaced(d, (P / 2, 310), "SİSTEMİN", f1, WHITE + (255,), 8)
+    spaced(d, (P / 2, 478), "ÇARKI", f2, RED + (255,), 10)
+    d.rectangle([P / 2 - 60, 592, P / 2 + 60, 597], fill=WHITE + (200,))
+    sh = Image.new("RGBA", (P, P), (0, 0, 0, 0))
+    sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.9)))
+    p.alpha_composite(sh)
+    p.alpha_composite(lay)
     p.convert("RGB").save(os.path.join(D, "profil.png"))
 
-    # filigran: 150x150 saydam
+    # filigran: 150x150 saydam (küçük çarklar)
     f = Image.new("RGBA", (150, 150), (0, 0, 0, 0))
     fl = fit(g, (140, 140))
     f.alpha_composite(fl, ((150 - fl.width) // 2, (150 - fl.height) // 2))
     f.save(os.path.join(D, "filigran.png"))
 
-    # kanal kapağı: 2560x1440; yazı ve küçük çark güvenli alanda (1546x423, ortada)
+    # kanal kapağı: 2560x1440; ad büyük ve ortada (güvenli alan 1546x423), arkada soluk çarklar, altta ince bilgi satırı
     W, H = 2560, 1440
-    b = bg(W, H, cx=0.5, cy=0.5, rx=0.35, ry=0.5, strength=0.8)
-    # kenarlarda büyük, karanlık çarklar (TV'de görünür, telefonda kırpılır)
-    side = fit(g, (1400, 1400))
-    dim = side.copy()
-    arr = np.asarray(dim).astype(np.float32)
-    arr[..., :3] *= 0.32
-    dim = Image.fromarray(arr.astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
-    b.alpha_composite(dim, (-560, 380))
-    b.alpha_composite(dim.transpose(Image.FLIP_LEFT_RIGHT), (W - dim.width + 560, -380))
-    # orta: ikon + SİSTEMİN ÇARKI
-    font = ImageFont.truetype(FB, 230)
-    d = ImageDraw.Draw(b)
-    t1, t2 = "SİSTEMİN ", "ÇARKI"
-    tr = 10
+    b = bg(W, H, cx=0.5, cy=0.5, rx=0.4, ry=0.45, strength=0.6)
+    gb = ghost(fit(g, (1500, 1500)), 0.45, dark=0.5)
+    b.alpha_composite(gb, ((W - gb.width) // 2 + 380, (H - gb.height) // 2 - 40))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    font = ImageFont.truetype(FB, 250)
+    t1, t2, tr = "SİSTEMİN ", "ÇARKI", 12
     tw = sum(d.textlength(c, font=font) + tr for c in t1 + t2) - tr
-    icon = fit(g, (300, 300))
-    total = icon.width + 50 + tw
-    x = (W - total) // 2
-    cy = H // 2
-    b.alpha_composite(icon, (int(x), cy - icon.height // 2))
-    x += icon.width + 50
-    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    td = ImageDraw.Draw(txt)
+    x = (W - tw) / 2
     for i, c in enumerate(t1 + t2):
-        td.text((x, cy), c, font=font, fill=(WHITE if i < len(t1) else RED) + (255,), anchor="lm")
-        x += td.textlength(c, font=font) + tr
+        d.text((x, H / 2 - 30), c, font=font, fill=(WHITE if i < len(t1) else RED) + (255,), anchor="lm")
+        x += d.textlength(c, font=font) + tr
+    fs = ImageFont.truetype(FB, 54)
+    spaced(d, (W / 2, H / 2 + 168), "HER 2 GÜNDE BİR  ·  12:00", fs, (200, 192, 182, 255), 9)
+    d.rectangle([W / 2 - 120, H / 2 + 112, W / 2 + 120, H / 2 + 116], fill=RED + (230,))
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh.putalpha(txt.getchannel("A").filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.8)))
+    sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * 0.85)))
     b.alpha_composite(sh)
-    b.alpha_composite(txt)
+    b.alpha_composite(lay)
     b.convert("RGB").save(os.path.join(D, "banner.png"))
     print("ok")
 
