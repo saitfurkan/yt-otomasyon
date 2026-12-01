@@ -181,7 +181,7 @@ def parse_diagrams(path):
 def parse_script(path, digits=False):
     txt = open(path, encoding="utf-8").read()
     # kanal adı değişti (1 Aralık 2026): eski kapanış imzası her zaman yenisiyle okunur
-    txt = txt.replace("Artık son tanık sizsiniz.", "Çark dönmeye devam ediyor.").replace("(Son Tanık)", "(Sistemin Çarkı)")
+    txt = txt.replace("Artık son tanık sizsiniz.", "Çark dönmeye devam ediyor.").replace("(Son Tanık)", "(MOB&COG)")
     meta = {}
     for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "ARAMA", "KANCA", "MESAJ"):
         m = re.search(rf"^{key}:\s*(.+)$", txt, re.M)
@@ -2071,7 +2071,7 @@ def _keyhole_icon(size, color):
 
 def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
-    (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'SİSTEMİN ÇARKI' imzası. Siyah kutu yok:
+    (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
     okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
     W, H = 1280, 720
@@ -2130,7 +2130,7 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
     shadow.putalpha(txt.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.9)))
     im = Image.alpha_composite(im, shadow)
     im = Image.alpha_composite(im, txt)
-    # imza: 3 boyutlu çark ikonu + SİSTEMİN (beyaz) ÇARKI (kırmızı), intro ve logo ile aynı
+    # imza: 3 boyutlu çark ikonu + MOB&COG, intro ve logo ile aynı
     d = ImageDraw.Draw(im)
     fs = ImageFont.truetype(FB, 60)
     ik = os.path.join(HERE, "brand", "cark", "ikon.png")
@@ -2140,8 +2140,9 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
         icon.thumbnail((84, 84), Image.LANCZOS)
         im.alpha_composite(icon, (x0 - 6, 72 - icon.height // 2))
         x0 += icon.width + 4
-    d.text((x0, 44), "SİSTEMİN", font=fs, fill=WHITE)
-    d.text((x0 + d.textlength("SİSTEMİN ", font=fs) + 2, 44), "ÇARKI", font=fs, fill=RED)
+    for part, col in (("MOB", WHITE), ("&", (170, 160, 150)), ("COG", RED)):
+        d.text((x0, 44), part, font=fs, fill=col)
+        x0 += d.textlength(part, font=fs) + 3
     im.convert("RGB").save(out_jpg, quality=94)
     return out_jpg
 

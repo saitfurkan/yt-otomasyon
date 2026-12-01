@@ -1,4 +1,4 @@
-"""Sistemin Çarkı: 3 boyutlu, birbirine geçmiş 3 dişli (ortada dönen kırmızı çark). Blender ile çizilir.
+"""MOB&COG: 3 boyutlu, birbirine geçmiş 3 dişli (ortada dönen kırmızı çark). Blender ile çizilir.
 Kullanım: blender -b -P cark3d.py -- <cikti_klasoru> [kare_sayisi]
 Çıktılar: anim/####.png (1920x1080, saydam arka plan, intro için), logo.png (2048x2048 saydam), duz.png (kenar görünüm)."""
 import math

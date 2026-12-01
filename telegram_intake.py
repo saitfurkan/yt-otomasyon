@@ -136,14 +136,14 @@ def publish(chat, spath, info, shorts_only=False):
     open(os.path.join(HERE, "assets", "bitenler.txt"), "a").write(os.path.basename(spath)[:-3] + "\n")
     meta = info["meta"]
     title = meta["BAŞLIK"]
-    desc = meta.get("AÇIKLAMA") or (title + "\n\nSistemin Çarkı: Olanı değil, nasıl olduğunu anlatıyoruz.")
+    desc = meta.get("AÇIKLAMA") or (title + "\n\nMOB&COG: Olanı değil, nasıl olduğunu anlatıyoruz.")
     if info.get("credits"):
         desc += "\n\nGörsel ve müzik kaynakları (Wikimedia Commons):"
         for cl in info["credits"]:             # açıklama 5000 bayt sınırını aşmasın
             if len((desc + "\n" + cl).encode("utf-8")) > 4200:
                 break
             desc += "\n" + cl
-    tags = [t.strip() for t in meta.get("ETİKETLER", "sistemin çarkı,gerçek hikaye,belgesel").split(",") if t.strip()]
+    tags = [t.strip() for t in meta.get("ETİKETLER", "mob&cog,gerçek hikaye,belgesel").split(",") if t.strip()]
     if all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
         import youtube_upload as yu
         lines = []

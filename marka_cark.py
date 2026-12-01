@@ -1,4 +1,4 @@
-"""Sistemin Çarkı marka dosyaları: brand/cark/logo.png'den (Blender, saydam) profil resmi, filigran, ikon ve kanal kapağı."""
+"""MOB&COG marka dosyaları: brand/cark/logo.png'den (Blender, saydam) profil resmi, filigran, ikon ve kanal kapağı."""
 import os
 
 import numpy as np
@@ -55,11 +55,18 @@ def main():
     p.alpha_composite(gb, ((P - gb.width) // 2, (P - gb.height) // 2))
     lay = Image.new("RGBA", (P, P), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    f1 = ImageFont.truetype(FB, 140)
-    f2 = ImageFont.truetype(FB, 215)
-    spaced(d, (P / 2, 310), "SİSTEMİN", f1, WHITE + (255,), 8)
-    spaced(d, (P / 2, 478), "ÇARKI", f2, RED + (255,), 10)
-    d.rectangle([P / 2 - 60, 592, P / 2 + 60, 597], fill=WHITE + (200,))
+    def word(d, cx, cy, font, tr, parts):
+        w = sum(d.textlength(c, font=font) + tr for txt, _ in parts for c in txt) - tr
+        x = cx - w / 2
+        for txt, col in parts:
+            for c in txt:
+                d.text((x, cy), c, font=font, fill=col, anchor="lm")
+                x += d.textlength(c, font=font) + tr
+        return w
+
+    MARK = [("MOB", WHITE + (255,)), ("&", (170, 160, 150, 255)), ("COG", RED + (255,))]
+    word(d, P / 2, P / 2 - 10, ImageFont.truetype(FB, 180), 5, MARK)
+    d.rectangle([P / 2 - 50, P / 2 + 90, P / 2 + 50, P / 2 + 95], fill=WHITE + (200,))
     sh = Image.new("RGBA", (P, P), (0, 0, 0, 0))
     sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.9)))
     p.alpha_composite(sh)
@@ -73,8 +80,7 @@ def main():
     ic = fit(g, (52 * S4, 34 * S4))
     f.alpha_composite(ic, ((150 * S4 - ic.width) // 2, 24 * S4))
     d = ImageDraw.Draw(f)
-    spaced(d, (75 * S4, 74 * S4), "SİSTEMİN", ImageFont.truetype(FB, 24 * S4), WHITE + (255,), 2 * S4)
-    spaced(d, (75 * S4, 100 * S4), "ÇARKI", ImageFont.truetype(FB, 32 * S4), RED + (255,), 2 * S4)
+    word(d, 75 * S4, 86 * S4, ImageFont.truetype(FB, 40 * S4), 2 * S4, MARK)
     f = f.resize((150, 150), Image.LANCZOS)
     f.putalpha(f.getchannel("A").point(lambda v: int(v * 0.85)))
     f.save(os.path.join(D, "filigran.png"))
@@ -87,12 +93,7 @@ def main():
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     font = ImageFont.truetype(FB, 250)
-    t1, t2, tr = "SİSTEMİN ", "ÇARKI", 12
-    tw = sum(d.textlength(c, font=font) + tr for c in t1 + t2) - tr
-    x = (W - tw) / 2
-    for i, c in enumerate(t1 + t2):
-        d.text((x, H / 2 - 30), c, font=font, fill=(WHITE if i < len(t1) else RED) + (255,), anchor="lm")
-        x += d.textlength(c, font=font) + tr
+    word(d, W / 2, H / 2 - 30, ImageFont.truetype(FB, 300), 14, MARK)
     fs = ImageFont.truetype(FB, 54)
     spaced(d, (W / 2, H / 2 + 168), "HER 2 GÜNDE BİR  ·  12:00", fs, (200, 192, 182, 255), 9)
     d.rectangle([W / 2 - 120, H / 2 + 112, W / 2 + 120, H / 2 + 116], fill=RED + (230,))

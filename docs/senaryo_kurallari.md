@@ -1,4 +1,4 @@
-# Sistemin Çarkı senaryo kuralları
+# MOB&COG senaryo kuralları
 
 Örnek alınacak senaryo: `hazir/08-segate-sinirsiz-operasyon.md` (biçim, ton, uzunluk, kaynak ve kontrol bölümleri).
 
@@ -41,7 +41,7 @@
 
 ## Biçim (video sistemi bunu okur)
 ```
-# Senaryo: <kısa başlık> (Sistemin Çarkı)
+# Senaryo: <kısa başlık> (MOB&COG)
 
 BAŞLIK: <YouTube başlığı, 70 karakteri geçmesin>
 KAPAK: <kapak yazısı, 2-4 kelime, BÜYÜK HARF>
@@ -49,7 +49,7 @@ AÇIKLAMA: <3-5 cümle YouTube açıklaması; sonunda "Videodaki bilgiler ... da
 GÖRSELLER: <Anahtar=İngilizce arama; ...> (gerçek yer/kurum görselleri için)
 KANCA: <hikâyenin anahtar kelimesi>
 ARAMA: <6-8 İngilizce stok video araması; ; ile ayrılmış, insan yüzü gerektirmeyen mekân/nesne>
-ETİKETLER: <virgülle 8-10 etiket, sonuncusu sistemin çarkı>
+ETİKETLER: <virgülle 8-10 etiket, sonuncusu mob&cog>
 
 Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve kontrol listesi sonda.
 

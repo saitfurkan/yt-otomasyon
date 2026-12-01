@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adım 2 - Senaryo yazıcı (Sistemin Çarkı).
+"""Adım 2 - Senaryo yazıcı (MOB&COG).
 
 Akış:
   1) topics.json içindeki "sistemin seçtiği konu"nun haber metinlerini indirir.
@@ -61,7 +61,7 @@ POLITICAL = ["imamoğlu", "erdoğan", "özgür özel", "bahçeli", "kılıçdaro
              "mansur yavaş", "demirtaş", "chp", "akp", "mhp", "dem parti",
              "cumhurbaşkan", "muhalefet", "iktidar", "milletvekili", "seçim"]
 
-SYSTEM = """Sen "Sistemin Çarkı" adlı Türkçe YouTube suç ve ceza kanalının yazarısın. Metni kanalın sahibi Furkan kendi sesiyle okuyacak. Metin Furkan'ın ağzından, birinci tekil kişiyle ("ben") çıkmış gibi yazılır.
+SYSTEM = """Sen "MOB&COG" adlı Türkçe YouTube suç ve ceza kanalının yazarısın. Metni kanalın sahibi Furkan kendi sesiyle okuyacak. Metin Furkan'ın ağzından, birinci tekil kişiyle ("ben") çıkmış gibi yazılır.
 
 FURKAN'IN ANLATIM TARZI
 - Metin, konuya özel ve her videoda yeni kurulmuş kısa, sert, hükmeden bir sözle açılır. Söz birinci tekil kişiyle, kendi cümlesi gibi çıkar ("derim", "bilirim" ya da doğrudan hüküm). Örnek kalıp: "Taşa kazınan silgiyle silinmez." Bu örneği ya da bilinen atasözlerini KOPYALAMA, konuya uygun yeni bir söz kur. "Derler", "denir" gibi başkasından aktaran kalıplar yok.
