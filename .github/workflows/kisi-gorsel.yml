@@ -4,6 +4,8 @@ on:
     inputs:
       adlar:
         default: "Barış Boyun,Beratcan Gökdemir,İsmail Atız,Matteo Messina Denaro,Joaquín Guzmán,Marcos Willians Herbas Camacho"
+      sahne:
+        default: "Gioia Tauro port,Bahçelievler İstanbul,Silivri prison,cocaine seizure,Bakırköy courthouse"
 jobs:
   a:
     runs-on: ubuntu-latest
@@ -12,6 +14,7 @@ jobs:
       - run: pip install pillow
       - env:
           ADLAR: ${{ inputs.adlar }}
+          SAHNE: ${{ inputs.sahne }}
         run: |
           python3 - <<'PY'
           import os, json, kisiler
@@ -19,4 +22,8 @@ jobs:
               p = kisiler.auto(ad.strip())
               m = os.path.join(kisiler.OTO, kisiler.slug(ad.strip()) + ".json")
               print("KISI", ad.strip(), "->", p, "|", json.load(open(m)) if os.path.exists(m) else "")
+          import commons
+          for q in os.environ.get("SAHNE", "").split(","):
+              a = commons.search(q.strip()); b = commons.openverse(q.strip())
+              print("SAHNE", q.strip(), "commons", len(a), "openverse", len(b), "|", (b[0]["license"] + " " + b[0]["page"]) if b else "")
           PY

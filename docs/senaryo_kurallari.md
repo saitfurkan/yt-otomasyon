@@ -134,3 +134,11 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Çocuklar (18 yaş altı) asla adıyla ya da yüzüyle verilmez; yaş ve rol yeterli.
 - Kişi görselleri: yalnızca özgür lisanslı (Wikimedia Commons vb.) gerçek fotoğraf. Haber ajansı ve polis fotoğrafları telifli olduğu için kullanılmaz; yoksa isim kartı (siluet + ad + rol) kullanılır.
 - Kapanış imzası: "Çark dönmeye devam ediyor."
+
+## Görseller bolca (Furkan, 1 Aralık 2026: "görsel lazım bize bolca")
+- GÖRSELLER satırına 15-20 gerçek yer/kurum/nesne/olay yaz (önceden 8-12): şehirler, mahalleler, cezaevleri, adliyeler,
+  limanlar, sınır kapıları, uyuşturucu/silah ele geçirme operasyonları, polis araçları, mahkeme salonları, para, telefon,
+  kurum binaları. Yabancı konularda İngilizce ve yerel dilde ara (ör. "Gioia Tauro port", "Polícia Federal operação").
+- Sistem önce Wikimedia Commons'a, yetmezse Openverse'e bakar; yalnız ticari kullanıma ve değiştirmeye izinli lisanslar,
+  atıf açıklamaya otomatik yazılır. Haber sitesi görseli kullanılmaz.
+- KİŞİLER satırına videoda adı geçen tüm yetişkin kilit kişileri yaz; sistem özgür lisanslı fotoğraflarını otomatik arar.

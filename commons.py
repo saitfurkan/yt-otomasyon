@@ -150,13 +150,36 @@ def to_canvas(src, dst, W=3840, H=2160, tone=None):
     return dst
 
 
+def openverse(query, limit=10):
+    """Openverse (Flickr, kurum arşivleri vb.): yalnız ticari kullanıma VE değiştirmeye izin veren CC lisansları,
+    geniş (yatay) ve büyük görseller. Haber sitesi değil; lisans ve atıf API'den gelir."""
+    q = urllib.parse.urlencode({"q": query, "license_type": "commercial,modification", "aspect_ratio": "wide",
+                                "size": "large", "page_size": str(limit), "mature": "false"})
+    raw = _get("https://api.openverse.org/v1/images/?" + q)
+    if not raw:
+        return []
+    out = []
+    for it in json.loads(raw).get("results", []):
+        if not it.get("url") or (it.get("width") or 0) < 1200:
+            continue
+        lic = f"CC {str(it.get('license', '')).upper()} {it.get('license_version') or ''}".strip()
+        if it.get("license") in ("cc0", "pdm"):
+            lic = "Kamu malı" if it.get("license") == "pdm" else "CC0"
+        out.append({"title": it.get("title") or query, "url": it["url"], "page": it.get("foreign_landing_url") or "",
+                    "author": it.get("creator") or "Bilinmiyor", "license": lic, "w": it.get("width") or 0, "index": 50})
+    return out
+
+
 def fetch_map(spec, workdir, per_query=2):
     """spec: [(anahtar, sorgu, kişi_mi)]. Dönüş: {anahtar: [ {path, credit} ]} (16:9 tuvallere çevrilmiş)."""
     res = {}
     os.makedirs(workdir, exist_ok=True)
     for key, q, person in spec:
         got = []
-        for it in search(q, person=person):
+        cands = search(q, person=person)
+        if not person and len(cands) < per_query + 2:
+            cands += openverse(q)                       # Commons yetmezse Openverse (özgür lisanslı)
+        for it in cands:
             if len(got) >= per_query:
                 break
             data = _get(it["url"])

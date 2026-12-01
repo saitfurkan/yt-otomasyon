@@ -1602,7 +1602,7 @@ def auto_cards(paras, workdir, W, H):
             log(f"   [otomatik kart yapılamadı] {str(e)[:100]}")
     return out
 
-def pick_photos(photo_map, text, uses, limit=2):
+def pick_photos(photo_map, text, uses, limit=3):
     """Paragrafta anahtar kelimesi geçen yer/nesne/kişi fotoğraflarını seç (her fotoğraf en fazla 2 kez)."""
     low = text.lower()
     got = []
@@ -2458,7 +2458,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     spec.append((key.strip(), (q or key).strip(), person))
         person_keys = {k_ for k_, _, pp in spec if pp}
         if spec:
-            photo_map = commons.fetch_map(spec, workdir, per_query=3)
+            photo_map = commons.fetch_map(spec, workdir, per_query=4)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
     except Exception as e:
         log(f"   [Commons atlandı] {str(e)[:150]}")
