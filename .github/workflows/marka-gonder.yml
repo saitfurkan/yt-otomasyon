@@ -1,0 +1,26 @@
+name: Marka gonder
+on:
+  workflow_dispatch:
+    inputs:
+      dosyalar:
+        default: "brand/cark/profil.png:Profil resmi,brand/cark/banner.png:Kanal kapağı,brand/cark/filigran_A.png:Filigran A - sade yazı,brand/cark/filigran_B.png:Filigran B - yuvarlak rozet"
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DOSYALAR: ${{ inputs.dosyalar }}
+        run: |
+          cid=$(cat .chat/id)
+          IFS=',' read -ra L <<< "$DOSYALAR"
+          for it in "${L[@]}"; do
+            f="${it%%:*}"; c="${it#*:}"
+            curl -s -m 120 -F chat_id=$cid -F "document=@$f" --form-string "caption=MOB&COG · $c" https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument | head -c 80; echo
+          done
+          curl -s -m 60 -F chat_id=$cid --form-string "text=MOB&COG yeni görseller yukarıda. Filigran için A ya da B, beğenmediğin bir şey varsa hangisi olduğunu Claude'a yaz." https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage > /dev/null
