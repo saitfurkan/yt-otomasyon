@@ -146,7 +146,7 @@ def aged(name, base, rust, paint=None, seed=0.0):
     metallic = mix(rustm, (1, 1, 1), (0.15, 0.15, 0.15))
     if paint:
         chip = noise(5.5, 10, 0.65)
-        chipm = ramp(chip.outputs["Fac"], 0.64, 0.66)
+        chipm = ramp(chip.outputs["Fac"], 0.68, 0.70)
         mask = _n(nt, "ShaderNodeMath")
         mask.operation = "MAXIMUM"
         L.new(chipm, mask.inputs[0])
@@ -171,9 +171,9 @@ def aged(name, base, rust, paint=None, seed=0.0):
     return m
 
 
-STEEL = aged("demir", (0.085, 0.078, 0.07), (0.16, 0.075, 0.035), seed=0.0)
-STEEL2 = aged("demir2", (0.085, 0.078, 0.07), (0.16, 0.075, 0.035), seed=3.1)
-RED = aged("kirmizi", (0.085, 0.078, 0.07), (0.14, 0.06, 0.03), paint=(0.26, 0.025, 0.02), seed=1.3)
+STEEL = aged("demir", (0.045, 0.042, 0.04), (0.16, 0.075, 0.035), seed=0.0)
+STEEL2 = aged("demir2", (0.04, 0.04, 0.042), (0.16, 0.075, 0.035), seed=3.1)
+RED = aged("kirmizi", (0.05, 0.046, 0.042), (0.10, 0.04, 0.02), paint=(0.34, 0.018, 0.016), seed=1.3)
 
 NR, NS = 12, 16
 red, red_hub, rr = gear_mesh("kirmizi", NR, 0.36, 4)
@@ -220,7 +220,7 @@ def area(name, loc, energy, color, size):
     return lo
 
 
-area("ana", (-6, 7, 9), 3000, (1.0, 0.88, 0.72), 3)
+area("ana", (-6, 7, 9), 2000, (1.0, 0.88, 0.72), 3)
 area("kirmizi_kenar", (5, -3, -6), 900, (1.0, 0.35, 0.2), 5)
 area("soguk_kenar", (8, 5, 2), 600, (0.75, 0.82, 1.0), 2)
 area("dolgu", (0, -8, 6), 180, (1, 0.95, 0.9), 8)
