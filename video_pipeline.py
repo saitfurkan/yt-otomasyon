@@ -1556,109 +1556,109 @@ def main_sentence(par):
 
 
 def make_message_card(sender, texts, dest, W=3840, H=2160):
-    """Telefon ekranında mesaj kutusu görünümü (canlandırma). İddianamede geçtiği öne sürülen mesajı gösterir."""
+    """Telefon ekranında mesaj (canlandırma): karanlık, sinematik zemin; ince çerçeveli modern telefon hafif açılı durur,
+    arkasında kırmızı ışık; koyu sohbet arayüzü (avatar, ad, saat, okundu işaretleri). Altta küçük, sade not."""
+    import numpy as np
+    import cv2
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     s = W / 1920.0
-    img = Image.new("RGB", (W, H), (9, 12, 17))
-    d = ImageDraw.Draw(img)
-    for y in range(H):                                   # arka plan: koyu dikey geçiş
-        t = y / H
-        d.line([(0, y), (W, y)], fill=(int(9 + 10 * t), int(12 + 14 * t), int(17 + 22 * t)))
-    reg = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    F = lambda p, n: ImageFont.truetype(p, int(n * s))
-    pw, ph = 480 * s, 820 * s                           # telefon gövdesi
-    px, py = (W - pw) / 2, 34 * s
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([px + 10 * s, py + 24 * s, px + pw + 10 * s, py + ph + 24 * s], int(70 * s), fill=(0, 0, 0, 150))
-    img.paste(sh.filter(ImageFilter.GaussianBlur(int(30 * s))), (0, 0), sh.filter(ImageFilter.GaussianBlur(int(30 * s))))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([px, py, px + pw, py + ph], int(70 * s), fill=(28, 30, 36))
-    m = 14 * s
-    sx0, sy0, sx1, sy1 = px + m, py + m, px + pw - m, py + ph - m
-    d.rounded_rectangle([sx0, sy0, sx1, sy1], int(58 * s), fill=(14, 17, 22))
-    d.rounded_rectangle([px + pw / 2 - 60 * s, sy0 + 12 * s, px + pw / 2 + 60 * s, sy0 + 40 * s], int(14 * s), fill=(0, 0, 0))
-    d.rectangle([sx0, sy0 + 50 * s, sx1, sy0 + 150 * s], fill=(24, 28, 36))              # üst çubuk
-    d.ellipse([sx0 + 24 * s, sy0 + 68 * s, sx0 + 92 * s, sy0 + 136 * s], fill=(70, 86, 110))
-    d.text((sx0 + 58 * s, sy0 + 102 * s), sender[:1].upper(), font=F(bold, 34), fill=(235, 240, 248), anchor="mm")
-    d.text((sx0 + 112 * s, sy0 + 84 * s), sender, font=F(bold, 28), fill=(240, 244, 250), anchor="lm")
-    d.text((sx0 + 112 * s, sy0 + 120 * s), "mesajlar", font=F(reg, 21), fill=(130, 142, 160), anchor="lm")
-    y = sy0 + 200 * s
-    maxw = (sx1 - sx0) - 150 * s
-    fnt = F(reg, 30)
-    for tx in texts:
+    FD = _FD
+    def F(n, wgt=500):
+        f_ = ImageFont.truetype(os.path.join(FD, "Montserrat.ttf"), int(n * s))
+        try:
+            f_.set_variation_by_axes([wgt])
+        except Exception:
+            pass
+        return f_
+    rng = np.random.default_rng(5)
+    # zemin
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.clip(1 - np.sqrt(((xx - W * 0.5) / (W * 0.33)) ** 2 + ((yy - H * 0.5) / (H * 0.55)) ** 2), 0, 1) ** 2
+    bg = np.stack([7 + 60 * g, 7 + 9 * g, 9 + 10 * g], -1) + rng.normal(0, 2.0, (H, W, 1))
+    base = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    # telefon (düz çizilir, sonra perspektif)
+    pw, ph = int(560 * s), int(1140 * s)
+    ph_img = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ph_img)
+    R = int(78 * s)
+    d.rounded_rectangle([0, 0, pw - 1, ph - 1], R, fill=(22, 23, 26, 255))
+    d.rounded_rectangle([2 * s, 2 * s, pw - 3 * s, ph - 3 * s], R, outline=(70, 72, 78, 255), width=max(1, int(2 * s)))
+    m = int(14 * s)
+    sx0, sy0, sx1, sy1 = m, m, pw - m, ph - m
+    d.rounded_rectangle([sx0, sy0, sx1, sy1], R - m, fill=(11, 20, 26, 255))
+    d.rounded_rectangle([pw / 2 - 62 * s, sy0 + 18 * s, pw / 2 + 62 * s, sy0 + 52 * s], int(17 * s), fill=(0, 0, 0, 255))
+    d.text((sx0 + 44 * s, sy0 + 35 * s), "23:41", font=F(19), fill=(235, 238, 242, 255), anchor="lm")
+    # üst çubuk
+    d.rectangle([sx0, sy0 + 76 * s, sx1, sy0 + 176 * s], fill=(22, 32, 39, 255))
+    d.text((sx0 + 28 * s, sy0 + 126 * s), "‹", font=F(46), fill=(220, 226, 232, 255), anchor="lm")
+    d.ellipse([sx0 + 62 * s, sy0 + 98 * s, sx0 + 118 * s, sy0 + 154 * s], fill=(96, 110, 128, 255))
+    d.text((sx0 + 90 * s, sy0 + 126 * s), (sender[:1] or "?").upper(), font=F(26), fill=(240, 244, 248, 255), anchor="mm")
+    d.text((sx0 + 136 * s, sy0 + 112 * s), sender[:18], font=F(26, 700), fill=(240, 244, 248, 255), anchor="lm")
+    d.text((sx0 + 136 * s, sy0 + 142 * s), "çevrimiçi", font=F(18), fill=(120, 200, 150, 255), anchor="lm")
+    # mesaj balonları (gelen)
+    y = sy0 + 220 * s
+    fnt = F(31, 500)
+    maxw = (sx1 - sx0) - 120 * s
+    for n_, tx in enumerate(texts):
         words, lines, cur = tx.split(), [], ""
-        for w in words:
-            t = (cur + " " + w).strip()
-            if d.textlength(t, font=fnt) <= maxw:
-                cur = t
+        for w_ in words:
+            t_ = (cur + " " + w_).strip()
+            if d.textlength(t_, font=fnt) <= maxw:
+                cur = t_
             else:
-                lines.append(cur); cur = w
+                lines.append(cur)
+                cur = w_
         lines.append(cur)
         lh = 44 * s
-        bw = max(d.textlength(l, font=fnt) for l in lines) + 44 * s
-        bh = lh * len(lines) + 34 * s
-        d.rounded_rectangle([sx0 + 28 * s, y, sx0 + 28 * s + bw, y + bh], int(26 * s), fill=(45, 52, 66))
+        bw = max(d.textlength(l, font=fnt) for l in lines) + 96 * s
+        bh = lh * len(lines) + 46 * s
+        x0 = sx0 + 26 * s
+        d.rounded_rectangle([x0, y, x0 + bw, y + bh], int(22 * s), fill=(32, 44, 51, 255))
+        d.polygon([(x0, y + 6 * s), (x0 - 12 * s, y), (x0 + 14 * s, y)], fill=(32, 44, 51, 255))
         for i, l in enumerate(lines):
-            d.text((sx0 + 50 * s, y + 17 * s + i * lh + lh / 2), l, font=fnt, fill=(240, 244, 250), anchor="lm")
-        y += bh + 22 * s
-    d.rounded_rectangle([sx0 + 24 * s, sy1 - 110 * s, sx1 - 24 * s, sy1 - 40 * s], int(35 * s), fill=(30, 35, 45))
-    d.text((sx0 + 56 * s, sy1 - 75 * s), "Mesaj yaz", font=F(reg, 24), fill=(100, 112, 130), anchor="lm")
-    lab = "İDDİANAMEDE GEÇTİĞİ ÖNE SÜRÜLEN MESAJ  ·  GÖRSEL CANLANDIRMADIR"
-    lf = F(bold, 24)
-    tw = d.textlength(lab, font=lf)
-    ly = py + ph + 56 * s
-    d.rounded_rectangle([(W - tw) / 2 - 30 * s, ly - 24 * s, (W + tw) / 2 + 30 * s, ly + 26 * s], int(12 * s), fill=(200, 160, 60))
-    d.text((W / 2, ly), lab, font=lf, fill=(20, 16, 6), anchor="mm")
-    img.save(dest, quality=93)
+            d.text((x0 + 22 * s, y + 18 * s + i * lh + lh / 2), l, font=fnt, fill=(233, 237, 240, 255), anchor="lm")
+        d.text((x0 + bw - 16 * s, y + bh - 14 * s), f"23:{38 + n_:02d}", font=F(15), fill=(140, 152, 160, 255), anchor="rm")
+        y += bh + 18 * s
+    d.rounded_rectangle([sx0 + 20 * s, sy1 - 100 * s, sx1 - 90 * s, sy1 - 36 * s], int(32 * s), fill=(32, 44, 51, 255))
+    d.text((sx0 + 50 * s, sy1 - 68 * s), "Mesaj", font=F(21), fill=(130, 142, 150, 255), anchor="lm")
+    d.ellipse([sx1 - 78 * s, sy1 - 100 * s, sx1 - 18 * s, sy1 - 40 * s], fill=(0, 168, 132, 255))
+    # perspektif: hafif sağa dönük, öne eğik
+    src = np.float32([[0, 0], [pw, 0], [pw, ph], [0, ph]])
+    cx, cy = W * 0.5, H * 0.5
+    sc = (H * 0.94) / ph
+    hw, hh = pw * sc / 2, ph * sc / 2
+    dst = np.float32([[cx - hw * 0.96, cy - hh * 0.97], [cx + hw * 1.0, cy - hh * 1.02],
+                      [cx + hw * 1.02, cy + hh * 1.0], [cx - hw * 0.98, cy + hh * 0.95]])
+    M = cv2.getPerspectiveTransform(src, dst)
+    warped = Image.fromarray(cv2.warpPerspective(np.asarray(ph_img), M, (W, H), flags=cv2.INTER_AREA), "RGBA")
+    a_ = warped.getchannel("A")
+    glow = Image.new("RGBA", (W, H), (210, 40, 36, 0))
+    glow.putalpha(a_.filter(ImageFilter.GaussianBlur(90 * s)).point(lambda v: int(v * 0.55)))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh.putalpha(a_.filter(ImageFilter.GaussianBlur(40 * s)).point(lambda v: int(v * 0.9)))
+    base.alpha_composite(glow)
+    base.alpha_composite(sh, (int(24 * s), int(36 * s)))
+    base.alpha_composite(warped)
+    dd = ImageDraw.Draw(base)
+    lab = "CANLANDIRMA  ·  İDDİANAMEDE GEÇEN MESAJ"
+    lf = F(17, 600)
+    x = W / 2 - (sum(dd.textlength(c, font=lf) + 5 * s for c in lab)) / 2
+    for c in lab:
+        dd.text((x, H - 50 * s), c, font=lf, fill=(170, 164, 156, 255), anchor="lm")
+        x += dd.textlength(c, font=lf) + 5 * s
+    base.convert("RGB").save(dest, quality=94)
     return dest
 
 
 def make_document_card(title, quote, dest, W=3840, H=2160):
-    """Resmî belge sayfası görünümü: iddianame, rapor, karar ya da ifadeden alıntı (canlandırma)."""
-    from PIL import Image, ImageDraw, ImageFont
-    s = W / 1920.0
-    img = Image.new("RGB", (W, H), (13, 15, 20))
-    d = ImageDraw.Draw(img)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (W, y)], fill=(int(13 + 8 * t), int(15 + 10 * t), int(20 + 16 * t)))
-    reg = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-    bold = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-    sans = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    F = lambda p, n: ImageFont.truetype(p, int(n * s))
-    pw, ph = 700 * s, 900 * s
-    px, py = (W - pw) / 2, 34 * s
-    d.rectangle([px + 12 * s, py + 16 * s, px + pw + 12 * s, py + ph + 16 * s], fill=(4, 5, 8))        # gölge
-    d.rectangle([px, py, px + pw, py + ph], fill=(236, 231, 220))                                      # kâğıt
-    d.rectangle([px, py, px + pw, py + 14 * s], fill=(120, 30, 30))
-    d.text((px + 60 * s, py + 80 * s), title.upper(), font=F(bold, 26), fill=(40, 36, 30), anchor="lm")
-    d.line([(px + 60 * s, py + 112 * s), (px + pw - 60 * s, py + 112 * s)], fill=(90, 84, 74), width=int(2 * s))
-    fnt = F(reg, 31)
-    maxw = pw - 120 * s
-    words, lines, cur = quote.split(), [], ""
-    for w in words:
-        t = (cur + " " + w).strip()
-        if d.textlength(t, font=fnt) <= maxw:
-            cur = t
-        else:
-            lines.append(cur); cur = w
-    lines.append(cur)
-    y = py + 170 * s
-    for l in lines[:14]:
-        d.text((px + 60 * s, y), l, font=fnt, fill=(30, 28, 24), anchor="lm")
-        y += 52 * s
-    # vurgu: alıntının tamamını saran sarı fosforlu çizgi hissi
-    d.rectangle([px + 40 * s, py + 150 * s, px + 48 * s, y - 10 * s], fill=(200, 160, 60))
-    for k in range(3):                                                                                  # sahte "sayfa çizgisi" yerine sade alt çizgi
-        pass
-    lab = "BELGEDEN ALINTI  ·  GÖRSEL CANLANDIRMADIR"
-    lf = F(sans, 24)
-    tw = d.textlength(lab, font=lf)
-    ly = py + ph + 62 * s
-    d.rounded_rectangle([(W - tw) / 2 - 30 * s, ly - 24 * s, (W + tw) / 2 + 30 * s, ly + 26 * s], int(12 * s), fill=(200, 160, 60))
-    d.text((W / 2, ly), lab, font=lf, fill=(20, 16, 6), anchor="mm")
-    img.save(dest, quality=93)
+    """Belgeden alıntı (canlandırma): masada lamba altında duran gerçekçi sayfa, alıntı fosforlu kalemle çizilmiş;
+    belge kartıyla (grafik.render_document) aynı görünüm, tek kare."""
+    import grafik
+    tmp = dest + ".mov"
+    grafik.render_document(title, ["*" + quote], [0.0], 2.0, 1920, 1080, tmp)
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "1.35", "-i", tmp, "-frames:v", "1",
+         "-vf", f"scale={W}:{H}:flags=lanczos", dest])
+    os.remove(tmp)
     return dest
 
 
@@ -1680,10 +1680,11 @@ def auto_cards(paras, workdir, W, H):
             continue
         dest = os.path.join(workdir, f"auto_{k}.jpg")
         try:
-            if "mesaj" in low:
-                make_message_card("Mesaj", [q], dest, W, H)
-            elif re.search(r"iddianame|rapor|karar|ifade|tutanak|yazıyor", low):
-                make_document_card("Belge", q, dest, W, H)
+            nm = re.search(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,})\b[\"”]?\s+diye", p)
+            if "mesaj" in low or "yazıyor" in low:
+                make_message_card(nm.group(1) if nm else "Bilinmeyen numara", [q], dest, W, H)
+            elif re.search(r"iddianame|rapor|karar|tutanak", low):
+                make_document_card("İddianameden" if "iddianame" in low else "Belgeden", q, dest, W, H)
             else:
                 continue
             out.append((k, dest))
@@ -1692,24 +1693,36 @@ def auto_cards(paras, workdir, W, H):
     return out
 
 def pick_photos(photo_map, text, uses, limit=3):
-    """Paragrafta anahtar kelimesi geçen yer/nesne/kişi fotoğraflarını seç (her fotoğraf en fazla 2 kez)."""
+    """Paragrafa gerçek görüntü seç: önce anahtar kelimesi paragrafta geçen yer/nesne fotoğrafı ya da videosu, sonra
+    konunun genel havuzundan henüz kullanılmamış olanlar. Hiçbir gerçek görüntü videoda iki kez kullanılmaz."""
     low = text.lower()
     got = []
+
+    def take(it, stem):
+        uses[it["path"]] = uses.get(it["path"], 0) + 1
+        if it.get("video"):
+            got.append({"path": it["path"], "duration": it["duration"], "key": stem, "video": True})
+        else:
+            got.append({"path": it["path"], "duration": 999, "still": True, "photo": True, "key": stem})
+        CREDITS.setdefault(it["path"], it["credit"])
+
     for key, items in photo_map.items():
         stem = key.lower().strip()[:6]
         if not stem or stem not in low:
             continue
         for it in items:
-            if uses.get(it["path"], 0) < (1 if it.get("video") else 2):
-                uses[it["path"]] = uses.get(it["path"], 0) + 1
-                if it.get("video"):
-                    got.append({"path": it["path"], "duration": it["duration"], "key": stem, "video": True})
-                else:
-                    got.append({"path": it["path"], "duration": 999, "still": True, "photo": True, "key": stem})
-                CREDITS.setdefault(it["path"], it["credit"])
+            if not uses.get(it["path"]):
+                take(it, stem)
                 break
         if len(got) >= limit:
+            return got
+    # genel havuz: konuyla ilgili ama bu paragrafta adı geçmeyen gerçek görüntüler (video öncelikli)
+    pool = [it for items in photo_map.values() for it in items if not uses.get(it["path"])]
+    pool.sort(key=lambda it: 0 if it.get("video") else 1)
+    for it in pool:
+        if len(got) >= min(limit, 2):
             break
+        take(it, "")
     return got
 
 
@@ -1932,7 +1945,8 @@ def timed_clips(clips, groups, d):
         base = ai[i] if i < len(ai) else None
         items = ([base] if base else []) + slots[i]
         if not items:
-            items = [last] if last else (ai[-1:] or extras[:1])
+            spare = [c for c in extras if not any(c is s for row in slots for s in row)]
+            items = spare[:1] or ([last] if last else (ai[-1:] or extras[:1]))
         if not items:
             continue
         span = max(0.1, b - a)
@@ -2564,7 +2578,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             photo_map = commons.fetch_map(spec, workdir, per_query=4)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
             if os.environ.get("ARSIV_VIDEO", "1") == "1":       # hareketli gerçek görüntü: kurum ve arşiv videoları
-                vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=2)
+                vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=3)
                 for kk, vv in vmap_.items():
                     photo_map[kk] = vv + photo_map.get(kk, [])   # önce video, sonra fotoğraf
                 log("Arşiv/kurum videoları: " + (", ".join(f"{k}:{len(v)}" for k, v in vmap_.items()) or "yok"))

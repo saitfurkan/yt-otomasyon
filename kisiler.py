@@ -112,10 +112,11 @@ def mentions(words, times, t_from, t_to):
             parts = [p for p in key.split("-") if p]
             n = len(parts)
             for i in range(len(toks) - n + 1):
-                if times[i] < t_from or times[i] > t_to:
+                ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
+                if ti < t_from or ti > t_to:
                     continue
                 if all(toks[i + j].startswith(parts[j]) for j in range(n)):
-                    best = times[i] if best is None else min(best, times[i])
+                    best = ti if best is None else min(best, ti)
                     break
         if best is not None:
             out.append((best, path, meta.get("ad") or os.path.basename(path)))
