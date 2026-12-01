@@ -1316,6 +1316,28 @@ def reuse_pool(scenes, hint, new_max=6):
     if not pool:
         log("Havuz: eşleşen eski görsel yok, normal üretim")
         return scenes
+    # birbirine çok benzeyen eski görseller (aynı tariften iki kez üretilmiş) havuzdan çıkar: videoda tekrar hissi olmasın
+    try:
+        from PIL import Image
+        import io
+
+        def ahash(x):
+            raw = open(os.path.join(GCACHE, _gkey(x, "landscape", STYLE) + ".img"), "rb").read()
+            im = Image.open(io.BytesIO(raw)).convert("L").resize((16, 9), Image.BILINEAR)
+            px = list(im.getdata())
+            m = sum(px) / len(px)
+            return [1 if p > m else 0 for p in px]
+        kept, hashes = [], []
+        for x in pool:
+            h = ahash(x)
+            if all(sum(a != b for a, b in zip(h, q)) > 18 for q in hashes):
+                kept.append(x)
+                hashes.append(h)
+        if len(kept) < len(pool):
+            log(f"Havuz: {len(pool) - len(kept)} benzer görsel ayıklandı")
+        pool = kept
+    except Exception as e:
+        log(f"Havuz benzerlik kontrolü atlandı: {str(e)[:80]}")
 
     def words(x):
         return set(re.findall(r"[a-z]{4,}", x.lower())) - {"with", "from", "that", "this", "into", "light", "dark", "shot", "scene"}
@@ -1555,6 +1577,8 @@ def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photo
     n_ai = min(10, len(scenes)) if scenes else 0          # sahne planındaki her cümle grubu için bir görsel
     if photos:                                             # Furkan: gerçek görsel/video öncelikli, yapay zeka azalır
         n_ai = max(1 if len(photos) < 2 else 0, n_ai - len(photos))
+        if len(photos) >= 2:
+            n_ai = min(n_ai, 2)
         if EN:                                             # Noxa: gerçek görüntü varsa çizim yalnız eksik kalan süreye
             n_ai = max(0, min(n_ai, total_n - len(photos)))
     ai = ai_clips(scenes, orientation, workdir, tag, n_ai, stockq, used)
@@ -2829,8 +2853,13 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 for nm in [x.strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
                     _ks.auto(nm)
                 for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:14]):
-                    if any(a - 1 <= tm <= b + 1 for a, b in spans):
-                        continue
+                    blk = [b for a, b in spans if a - 1 <= tm <= b + 1]
+                    if blk:                        # o an bir şema ekrandaysa, şema biter bitmez göster
+                        tm2 = max(blk) + 0.4
+                        if tm2 > tm + 30 or tm2 > vid_len - 6 or any(a - 1 <= tm2 <= b + 1 for a, b in spans):
+                            log(f"Kişi atlandı (ekran dolu): {nm} @{tm:.0f}s")
+                            continue
+                        tm = tm2
                     cp = _ks.cutout(ph, os.path.join(GCACHE, "kesik"))
                     gp = os.path.join(workdir, "grafik", f"kisi{kn}.mov")
                     os.makedirs(os.path.dirname(gp), exist_ok=True)
