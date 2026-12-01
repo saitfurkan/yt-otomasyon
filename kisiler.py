@@ -13,22 +13,29 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+OTO = os.path.join(HERE, ".gorsel", "kisi_oto")   # otomatik bulunan özgür lisanslı fotoğraflar (önbellek)
+
+
 def _all():
     out = []
-    if not os.path.isdir(DIR):
-        return out
-    for f in sorted(os.listdir(DIR)):
+    files = []
+    for dd in (DIR, OTO):
+        if os.path.isdir(dd):
+            files += [(dd, f) for f in sorted(os.listdir(dd))]
+    for dd, f in files:
         if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
             stem = os.path.splitext(f)[0]
             meta = {}
-            mp = os.path.join(DIR, stem + ".json")
+            mp = os.path.join(dd, stem + ".json")
             if os.path.exists(mp):
                 try:
                     meta = json.load(open(mp, encoding="utf-8"))
                 except Exception:
                     pass
             keys = {stem} | {slug(a) for a in meta.get("lakap", [])}
-            out.append((os.path.join(DIR, f), keys, meta))
+            if meta.get("yok"):
+                continue
+            out.append((os.path.join(dd, f), keys, meta))
     return out
 
 
@@ -111,3 +118,116 @@ def mentions(words, times, t_from, t_to):
         if best is not None:
             out.append((best, path, meta.get("ad") or os.path.basename(path)))
     return sorted(out)
+
+
+# ------------------------------------------------------------ özgür lisanslı kişi fotoğrafı arama (haber sitesi YOK)
+# Sıra: Wikidata resmi (P18, Commons) -> Commons dosya adı tam ad -> FBI aranan listesi (ABD federal eseri, kamu malı)
+# -> Openverse (yalnız ticari kullanıma ve değiştirmeye izinli CC lisansları; başlıkta tam ad şartı).
+UA = "MobCogBot/1.0 (https://github.com/saitfurkan/yt-otomasyon) python-urllib"
+
+
+def _json(url):
+    import urllib.request
+    try:
+        return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40))
+    except Exception:
+        return {}
+
+
+def _norm(s):
+    return " ".join(slug(s).split("-"))
+
+
+def _wikidata(name):
+    import urllib.parse
+    r = _json("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
+        {"action": "wbsearchentities", "search": name, "language": "tr", "format": "json", "type": "item", "limit": 3}))
+    for it in r.get("search", []):
+        if _norm(it.get("label", "")) != _norm(name):
+            continue
+        e = _json(f"https://www.wikidata.org/wiki/Special:EntityData/{it['id']}.json").get("entities", {}).get(it["id"], {})
+        cl = e.get("claims", {})
+        if "Q5" not in [c["mainsnak"].get("datavalue", {}).get("value", {}).get("id") for c in cl.get("P31", [])]:
+            continue                                         # insan değilse alma
+        p18 = cl.get("P18")
+        if not p18:
+            continue
+        fn = p18[0]["mainsnak"]["datavalue"]["value"]
+        q = _json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "query", "format": "json", "titles": "File:" + fn, "prop": "imageinfo",
+             "iiprop": "url|extmetadata", "iiurlwidth": "1600"}))
+        for p in (q.get("query", {}).get("pages") or {}).values():
+            ii = (p.get("imageinfo") or [{}])[0]
+            md = ii.get("extmetadata") or {}
+            import commons
+            lic = commons._clean((md.get("LicenseShortName") or {}).get("value", ""))
+            if not any(x in lic.lower() for x in commons.OK_LIC):
+                continue
+            au = commons._clean((md.get("Artist") or {}).get("value", "")) or "Bilinmiyor"
+            return ii.get("thumburl") or ii.get("url"), f"Wikimedia Commons — {au}, {lic}, {ii.get('descriptionurl', '')}"
+    return None
+
+
+def _commons(name):
+    import commons
+    for it in commons.search(name, limit=10, min_w=400, person=True)[:1]:
+        return it["url"], f"Wikimedia Commons — {it['author'][:60]}, {it['license']}, {it['page']}"
+    return None
+
+
+def _fbi(name):
+    import urllib.parse
+    r = _json("https://api.fbi.gov/wanted/v1/list?" + urllib.parse.urlencode({"title": name, "pageSize": 5}))
+    for it in r.get("items", []):
+        if _norm(name) in _norm(it.get("title", "")) and it.get("images"):
+            return it["images"][0].get("original") or it["images"][0].get("large"), \
+                f"FBI (ABD federal kamu malı eser), {it.get('url', '')}"
+    return None
+
+
+def _openverse(name):
+    import urllib.parse
+    r = _json("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
+        {"q": f'"{name}"', "license_type": "commercial,modification", "page_size": 10}))
+    for it in r.get("results", []):
+        if _norm(name) in _norm(it.get("title", "")) and it.get("url"):
+            return it["url"], f"{it.get('source', 'Openverse')} — {it.get('creator') or 'Bilinmiyor'}, " \
+                              f"CC {str(it.get('license', '')).upper()} {it.get('license_version', '')}, {it.get('foreign_landing_url', '')}"
+    return None
+
+
+def auto(name):
+    """Kişinin özgür lisanslı fotoğrafını bul ve önbelleğe kaydet. Bulunamazsa 'yok' işareti bırakılır (tekrar aranmaz)."""
+    import urllib.request
+    clean = re.sub(r"\(.*?\)", "", name).strip()
+    sl = slug(clean)
+    if not sl or len(sl.split("-")) < 2 or find(name):
+        return find(name)
+    os.makedirs(OTO, exist_ok=True)
+    mp = os.path.join(OTO, sl + ".json")
+    if os.path.exists(mp):
+        return None
+    lak = [x.strip() for x in re.findall(r"\((.*?)\)", name) if x.strip()]
+    for fn in (_wikidata, _commons, _fbi, _openverse):
+        try:
+            got = fn(clean)
+        except Exception as e:
+            print("kişi foto arama:", fn.__name__, e)
+            got = None
+        if got and got[0]:
+            dst = os.path.join(OTO, sl + ".jpg")
+            try:
+                req = urllib.request.Request(got[0], headers={"User-Agent": UA})
+                open(dst, "wb").write(urllib.request.urlopen(req, timeout=60).read())
+                from PIL import Image
+                Image.open(dst).convert("RGB").save(dst, quality=92)
+            except Exception as e:
+                print("indirilemedi:", e)
+                continue
+            json.dump({"ad": clean, "lakap": lak, "kaynak": got[1], "oto": fn.__name__}, open(mp, "w", encoding="utf-8"),
+                      ensure_ascii=False, indent=1)
+            print(f"Kişi fotoğrafı bulundu: {clean} ({fn.__name__})")
+            return dst
+    json.dump({"ad": clean, "yok": True}, open(mp, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"Kişi fotoğrafı yok (özgür lisanslı): {clean}")
+    return None

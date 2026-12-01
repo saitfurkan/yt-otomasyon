@@ -3,20 +3,20 @@ on:
   workflow_dispatch:
     inputs:
       adlar:
-        default: "Barış Boyun,Beratcan Gökdemir,İsmail Atız"
+        default: "Barış Boyun,Beratcan Gökdemir,İsmail Atız,Matteo Messina Denaro,Joaquín Guzmán,Marcos Willians Herbas Camacho"
 jobs:
   a:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install pillow
       - env:
           ADLAR: ${{ inputs.adlar }}
         run: |
           python3 - <<'PY'
-          import os, commons
+          import os, json, kisiler
           for ad in os.environ["ADLAR"].split(","):
-              r = commons.search(ad.strip(), limit=10, min_w=200, person=True)
-              print("KISI", ad.strip(), len(r))
-              for it in r[:6]:
-                  print("   ", it.get("title"), "|", it.get("license"), "|", it.get("page"))
+              p = kisiler.auto(ad.strip())
+              m = os.path.join(kisiler.OTO, kisiler.slug(ad.strip()) + ".json")
+              print("KISI", ad.strip(), "->", p, "|", json.load(open(m)) if os.path.exists(m) else "")
           PY

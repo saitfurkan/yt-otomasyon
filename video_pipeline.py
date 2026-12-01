@@ -2584,7 +2584,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 sema_clips.append((gp, vmap(t0)))
                 spans.append((t0, t1))
                 log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")
-            # kişi tanıtımları: Furkan'ın eklediği fotoğraflar, kişinin adı ilk geçtiği anda 4 sn (en fazla 6 kişi)
+            # kişi tanıtımları: özgür lisanslı (ya da Furkan'ın eklediği) fotoğraflar, kişinin adı ilk geçtiği anda 4 sn
             try:
                 import kisiler as _ks
                 roles = {}
@@ -2592,6 +2592,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     if kd == "bag":
                         for nm, rl in grafik.parse_board(its)[0]:
                             roles[_ks.slug(nm)] = rl
+                            _ks.auto(nm)
+                for nm in [x.strip() for x in (meta.get("KİŞİLER") or "").split(",") if x.strip()]:
+                    _ks.auto(nm)
                 for kn, (tm, ph, nm) in enumerate(_ks.mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:6]):
                     if any(a - 1 <= tm <= b + 1 for a, b in spans):
                         continue
