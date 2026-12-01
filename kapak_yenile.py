@@ -66,11 +66,14 @@ def main():
         f, meta, paras = sc
         tq = vp.plan_cache("kapak", vp._gkey("\n".join(paras)), lambda: None)
         tc = os.path.join(vp.GCACHE, vp._gkey(tq, vp.THUMB_STYLE) + ".img") if tq else None
-        if not tc or not os.path.exists(tc):
+        bg = os.path.join(OUT, "bg.jpg")
+        if tc and os.path.exists(tc):
+            shutil.copy(tc, bg)
+        elif os.environ.get("KISILER"):
+            bg = None                                    # kayıtlı görsel yok: koyu zemin + kişi kartları
+        else:
             rapor.append(f"{v['id']} | {st} | {t[:60]} | kayıtlı kapak görseli yok")
             continue
-        bg = os.path.join(OUT, "bg.jpg")
-        shutil.copy(tc, bg)
         yeni = os.path.join(OUT, f"{v['id']}_yeni.jpg")
         import grafik
         for _, kd, _, its in vp.parse_diagrams(f):         # adı geçen kişilerin özgür lisanslı fotoğrafları
@@ -83,7 +86,8 @@ def main():
         kk = [kisiler.auto(x) or kisiler.find(x) for x in ekle]
         kk = [p for p in kk if p] or [p for p, _ in kisiler.people_in("\n".join(paras), 3)]
         vp.make_thumbnail(bg, meta.get("KAPAK") or meta["BAŞLIK"].split(":")[0], yeni, people=kk)
-        os.remove(bg)
+        if bg:
+            os.remove(bg)
         durum = "hazır"
         if mod == "uygula":
             rq = urllib.request.Request(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={v['id']}",
