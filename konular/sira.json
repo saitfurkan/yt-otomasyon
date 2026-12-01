@@ -2,17 +2,19 @@
  "dongu": [
   "TÜRKİYE SİSTEM",
   "TÜRKİYE SİSTEM",
-  "GÜNCEL"
+  "YABANCI SİSTEM"
  ],
  "sonraki": "TÜRKİYE SİSTEM",
  "yabanci_ulke_sirasi": [
   "İtalya",
-  "Hong Kong",
+  "Brezilya",
   "Meksika",
-  "Asya (Japonya, Güney Kore, Tayland, Filipinler...)",
-  "Brezilya"
+  "Kolombiya",
+  "Japonya",
+  "Hong Kong",
+  "Arnavutluk"
  ],
  "son_yabanci_ulke": null,
- "not": "Furkan 30 Kasım: haftada 2 Türkiye suç sistemi + 1 güncel. Büyük bir güncel olay yoksa güncel yerine 'eski Türk suç dünyasından' derin bir hikâye. Yabancı sistem şimdilik yok. Liste 4 seçenekli. 29 Kasım: Türkiye sistem (bahis) yapıldı.",
+ "not": "Furkan 1 Aralık: GÜNCEL HABER YOK. Haftada 2 TÜRKİYE SİSTEM + 1 YABANCI SİSTEM (suçun yoğun olduğu ülkeler: İtalya, Brezilya, Meksika vb., yabanci_ulke_sirasi ile sırayla). YABANCI SİSTEM: o ülkedeki bir suç sisteminin (mafya, kartel, çete ekonomisi) perde arkası; gerçek kişiler adıyla, gerçek davalar ve rakamlarla, olabildiğince gerçekçi. Liste 4 seçenekli, 4'ü de aynı türden.",
  "dongu_sira": 1
 }
