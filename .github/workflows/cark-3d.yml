@@ -6,17 +6,25 @@ on:
         default: "48"
       ornek:
         default: "40"
+permissions:
+  contents: write
 jobs:
   r:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -y && sudo apt-get install -y blender && blender --version | head -1
+      - run: sudo apt-get update -y && sudo apt-get install -y blender ffmpeg && blender --version | head -1
       - env:
           ORNEK: ${{ inputs.ornek }}
         run: blender -b -P cark3d.py -- cark_out ${{ inputs.kare }} 2>&1 | grep -v "^Fra:" | tail -60
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cark
-          path: cark_out
+      - name: Onizlemeyi depoya kaydet
+        run: |
+          mkdir -p brand/cark
+          ffmpeg -y -loglevel error -i cark_out/logo.png -vf "scale=1024:-1" brand/cark/logo_onizleme.png
+          ffmpeg -y -loglevel error -i cark_out/anim/0000.png -vf "scale=1280:-1" brand/cark/kare_ilk.png
+          last=$(ls cark_out/anim | tail -1); ffmpeg -y -loglevel error -i cark_out/anim/$last -vf "scale=1280:-1" brand/cark/kare_son.png
+          cp cark_out/logo.png brand/cark/logo.png
+          if [ $(ls cark_out/anim | wc -l) -gt 10 ]; then tar -C cark_out -czf brand/cark/anim.tgz anim; fi
+          git config user.name otomasyon; git config user.email otomasyon@users.noreply.github.com
+          git add brand/cark && git commit -m "Cark 3D cikti [skip ci]" && git pull --rebase && git push
