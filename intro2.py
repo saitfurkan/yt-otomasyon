@@ -380,6 +380,9 @@ def render_wall(wav, out):
     bbox = stamp_l.getbbox()
     piece = stamp_l.crop(bbox)
     pcx, pcy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    gears = cark_frames()
+    if gears:                     # yeni marka: duvarda damga yok, darbe anında 3 boyutlu çarklar
+        src_t = src
     random.seed(3)
     np.random.seed(3)
     raw = os.path.join(WORK, "D_raw.mp4")
@@ -403,9 +406,28 @@ def render_wall(wav, out):
         ch = cw * 9 / 16
         box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
         # damga: T_STAMP'ten 0,14 sn önce büyük ve soluk iner, T_STAMP'te panoya "güm" diye basılır
+        if gears and t >= T_STAMP:
+            k = t - T_STAMP
+            g = gears[min(len(gears) - 1, int(k * FPS))]
+            sc_ = 1.0 + 0.05 * math.exp(-k * 9)                 # darbe: hafif büyükten yerine oturur
+            gw, gh = int(W * sc_), int(H * sc_)
+            gi = g.resize((gw, gh), Image.BICUBIC) if sc_ != 1 else g
+            fr = CARK_BG.copy()
+            fr.alpha_composite(gi, ((W - gw) // 2, (H - gh) // 2))
+            amp = 10 * math.exp(-k * 11)
+            arr = np.asarray(fr.convert("RGB")).astype(np.float32)
+            if amp > 0.5:
+                arr = np.roll(arr, (int(amp * math.cos(k * 77)), int(amp * math.sin(k * 90))), axis=(0, 1))
+            if k < 0.06:
+                arr = arr + (255 - arr) * 0.5 * (1 - k / 0.06) ** 2
+            arr = grain(arr, 5)
+            if t > D - 0.35:
+                arr *= (D - t) / 0.35
+            pipe.stdin.write(np.clip(arr, 0, 255).astype(np.uint8).tobytes())
+            continue
         if t >= T_STAMP:
             base = src_t
-        elif t >= T_STAMP - 0.14:
+        elif t >= T_STAMP - 0.14 and not gears:
             q = (t - (T_STAMP - 0.14)) / 0.14
             sc_ = 1.45 - 0.45 * q * q
             pc = piece.resize((int(piece.width * sc_), int(piece.height * sc_)), Image.BILINEAR)
@@ -449,6 +471,29 @@ def render_wall(wav, out):
     return finish_fast(raw, out) if HIZLI else finish(raw, wav, out, "D")
 
 
+CARK_BG = None
+
+
+def cark_frames():
+    """brand/cark/anim.tgz içindeki saydam 3 boyutlu çark kareleri (cark3d.py, Blender). Yoksa eski damga kullanılır."""
+    global CARK_BG
+    tgz = os.path.join(HERE, "brand", "cark", "anim.tgz")
+    if os.environ.get("CARK", "1") != "1" or not os.path.exists(tgz):
+        return []
+    d = os.path.join(WORK, "cark_anim")
+    subprocess.run(["mkdir", "-p", d], check=True)
+    subprocess.run(["tar", "-xzf", tgz, "-C", d], check=True)
+    fs = sorted(os.listdir(os.path.join(d, "anim")))
+    out = [Image.open(os.path.join(d, "anim", f)).convert("RGBA").resize((W, H), Image.LANCZOS) for f in fs]
+    # arka plan: neredeyse siyah, kırmızı çarkın arkasında çok hafif kızıl ışık
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W / 2) / (W * 0.42)) ** 2 + ((yy - H / 2) / (H * 0.55)) ** 2)
+    glow = np.clip(1 - r, 0, 1) ** 2
+    bg = np.stack([8 + 38 * glow, 7 + 6 * glow, 8 + 6 * glow], -1)
+    CARK_BG = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8)).convert("RGBA")
+    return out
+
+
 def banner_title(out):
     """Kanal kapağı: K1 duvarı + ortadaki siyah panoda yalnızca modern 'SON TANIK' (son kare görünümü)."""
     global W, H
@@ -476,7 +521,7 @@ def main():
         out = render_wall(None, os.path.join(OUT, "intro2_H.mp4"))
         prev = os.path.join(WORK, "onizleme2_H.mp4")
         ti.make_preview(out, prev)
-        ti.send_video(cid, prev, "Yeni kısa intro (3 sn): konuşma yok. Duvarda hızlı flaşlar, SON TANIK damga gibi basılıyor, sessizce kararıyor. Beğenirsen Claude'a 'introyu onayla' yaz.")
+        ti.send_video(cid, prev, "Yeni intro (3 sn): giriş aynı, sonda SON TANIK yerine 3 boyutlu çarklar; ortadaki kırmızı çark dönüyor. Beğenirsen Claude'a 'introyu onayla' yaz.")
         return
     if "D" in sec and os.path.exists(WALL):
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))

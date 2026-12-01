@@ -2069,7 +2069,7 @@ def _keyhole_icon(size, color):
 
 def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
-    (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte anahtar deliği + 'SON TANIK' imzası. Siyah kutu yok:
+    (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'SİSTEMİN ÇARKI' imzası. Siyah kutu yok:
     okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
     W, H = 1280, 720
@@ -2128,13 +2128,18 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
     shadow.putalpha(txt.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.9)))
     im = Image.alpha_composite(im, shadow)
     im = Image.alpha_composite(im, txt)
-    # imza: anahtar deliği + SON (kırmızı) TANIK (beyaz), intro ile aynı yazı
-    icon = _keyhole_icon(58, RED + (255,))
-    im.alpha_composite(icon, (64, 46))
+    # imza: 3 boyutlu çark ikonu + SİSTEMİN (beyaz) ÇARKI (kırmızı), intro ve logo ile aynı
     d = ImageDraw.Draw(im)
-    fs = ImageFont.truetype(FB, 64)
-    d.text((136, 44), "SON", font=fs, fill=RED)
-    d.text((136 + d.textlength("SON ", font=fs) + 4, 44), "TANIK", font=fs, fill=WHITE)
+    fs = ImageFont.truetype(FB, 60)
+    ik = os.path.join(HERE, "brand", "cark", "ikon.png")
+    x0 = 64
+    if os.path.exists(ik):
+        icon = Image.open(ik).convert("RGBA")
+        icon.thumbnail((84, 84), Image.LANCZOS)
+        im.alpha_composite(icon, (x0 - 6, 72 - icon.height // 2))
+        x0 += icon.width + 4
+    d.text((x0, 44), "SİSTEMİN", font=fs, fill=WHITE)
+    d.text((x0 + d.textlength("SİSTEMİN ", font=fs) + 2, 44), "ÇARKI", font=fs, fill=RED)
     im.convert("RGB").save(out_jpg, quality=94)
     return out_jpg
 
