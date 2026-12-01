@@ -25,6 +25,9 @@ def post(url, **p):
 
 ups = tg("getUpdates", timeout=0)
 chats = [u["message"]["chat"]["id"] for u in ups if "message" in u]
+_cf = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".chat", "id")
+if os.path.exists(_cf):                    # kayıtlı sohbet (diğer işlerin kullandığı)
+    chats.append(open(_cf).read().strip())
 if not chats:
     raise SystemExit("Önce Telegram'da bota herhangi bir mesaj yaz (örnek: merhaba), sonra bu işi tekrar çalıştır.")
 chat = chats[-1]
