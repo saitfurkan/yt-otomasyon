@@ -170,7 +170,8 @@ def openverse(query, limit=10):
     return out
 
 
-VIDEO_BAD = ("music video", "trailer", "advert", "logo", "slideshow", "animation", "presentation", "lecture", "interview")
+VIDEO_BAD = ("music video", "trailer", "advert", "logo", "slideshow", "animation", "presentation", "lecture", "interview",
+             "protest", "parade", "festa", "election", "campaign", "rally", "speech", "ceremony", "anniversary", "concert")
 
 
 def video_search(query, limit=15):
@@ -194,6 +195,9 @@ def video_search(query, limit=15):
         title = p.get("title", "")
         blob = (title + " " + _clean((md.get("ImageDescription") or {}).get("value", ""))).lower()
         if any(b in blob for b in VIDEO_BAD) or (ii.get("width") or 0) < 640:
+            continue
+        words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 3]
+        if words and not any(w[:5] in title.lower() for w in words):     # başlıkta sorgudan bir kelime yoksa alakasız say
             continue
         out.append({"title": title, "url": ii["url"], "page": ii.get("descriptionurl", ""), "license": lic,
                     "author": _clean((md.get("Artist") or {}).get("value", "")) or "Bilinmiyor",
