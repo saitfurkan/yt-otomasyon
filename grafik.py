@@ -494,68 +494,165 @@ def _paper(w, h, seed=3):
     return img.filter(ImageFilter.GaussianBlur(0.6)).convert("RGBA")
 
 
+FDOC = os.path.join(HERE, "fonts", "LiberationSerif-Regular.ttf")
+FDOCB = os.path.join(HERE, "fonts", "LiberationSerif-Bold.ttf")
+FDOCI = os.path.join(HERE, "fonts", "LiberationSerif-Italic.ttf")
+
+
+def _desk(W, H, seed=5):
+    """Karanlık masa: koyu, sıcak tonlu, hafif dokulu ve bulanık; kenarlar kararır."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W * 0.5) / (W * 0.62)) ** 2 + ((yy - H * 0.45) / (H * 0.7)) ** 2)
+    light = np.clip(1.15 - r, 0, 1) ** 1.6
+    n = rng.normal(0, 1, (H // 8 + 1, W // 8 + 1)).astype(np.float32)
+    n = np.asarray(Image.fromarray(((n + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
+    base = 10 + 34 * light + 6 * (n - 0.5)
+    img = np.stack([base * 1.0, base * 0.82, base * 0.68], -1)
+    return Image.fromarray(img.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6)).convert("RGBA")
+
+
+def _sheet(pw, ph, k, seed=3):
+    """Gerçek kâğıt: kirli beyaz, ince lif dokusu, ortadan katlanma izi, kenarlarda hafif sararma."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
+    fib = rng.normal(0, 1, (ph, pw)).astype(np.float32)
+    fib = np.asarray(Image.fromarray(((fib + 3) * 40).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
+    edge = np.minimum(np.minimum(xx, pw - xx), np.minimum(yy, ph - yy)) / (60 * k)
+    yel = np.clip(1 - edge, 0, 1) ** 2
+    fold = np.exp(-((yy - ph * 0.38) / (3.5 * k)) ** 2) * 0.06 - np.exp(-((yy - ph * 0.38 - 6 * k) / (14 * k)) ** 2) * 0.035
+    v = 0.955 + 0.03 * (fib - 0.5) - fold
+    r = (228 * v - 14 * yel)
+    g = (222 * v - 22 * yel)
+    b = (208 * v - 40 * yel)
+    return Image.fromarray(np.stack([r, g, b], -1).clip(0, 255).astype(np.uint8)).convert("RGBA")
+
+
 def render_document(title, lines, appear, dur, W, H, out):
-    """Belge: kâğıt bir sayfa hafif eğik süzülerek gelir, satırlar daktilo gibi belirir; '*' ile işaretli satır
-    söylendiği anda fosforlu kalemle çizilir. Coffeezilla / MagnatesMedia tarzı kanıt gösterimi.
-    lines: ["İstanbul Cumhuriyet Başsavcılığı", "*210 milyar lira işlem hacmi", ...]"""
+    """Belge: karanlık masada, ışık altında duran gerçekçi bir sayfa. Kamera hafif açılı bakar ve yavaşça yaklaşır;
+    satırlar sırayla belirir, '*' ile işaretli satır söylendiği anda fosforlu kalemle çizilir ve kamera o satıra
+    odaklanır (alan derinliği: sayfanın gerisi hafif bulanık). Belgesellerdeki kanıt çekimi gibi.
+    title: belgenin kaynağı (ör. 'Bakırköy Cumhuriyet Başsavcılığı iddianamesi'), lines: satırlar."""
+    import cv2
+    import numpy as np
     k = W / 1920
-    pw = int(1100 * k)
-    fh = ImageFont.truetype(FB, int(62 * k))
-    fl = ImageFont.truetype(FSERIF, int(34 * k))
+    S = 2                                         # kâğıt yüksek çözünürlükte çizilir, perspektifle küçülür
+    pw = int(1250 * k * S)
+    fh = ImageFont.truetype(FDOCB, int(40 * k * S))
+    fs = ImageFont.truetype(FDOC, int(24 * k * S))
+    fl = ImageFont.truetype(FDOC, int(37 * k * S))
+    flb = ImageFont.truetype(FDOCB, int(37 * k * S))
+    mx = int(110 * k * S)
     items = [(l.startswith("*"), l.lstrip("*").strip()) for l in lines]
-    # satır kaydırma
     wrapped = []
     for hi, t in items:
         cur, rows = "", []
+        f = flb if hi else fl
         for w in t.split():
-            if fl.getlength((cur + " " + w).strip()) > pw - 140 * k and cur:
+            if f.getlength((cur + " " + w).strip()) > pw - 2 * mx and cur:
                 rows.append(cur)
                 cur = w
             else:
                 cur = (cur + " " + w).strip()
         rows.append(cur)
         wrapped.append((hi, rows))
-    ph = int((70 + (120 if title else 0) + 70) * k + sum(len(r) * 50 * k + 16 * k for _, r in wrapped))
-    paper = _paper(pw, ph)
+    lh = int(58 * k * S)
+    head = int(230 * k * S) if title else int(110 * k * S)
+    ph = max(int(pw * 0.52), head + sum(len(r) * lh + int(22 * k * S) for _, r in wrapped) + int(160 * k * S))
+    sheet = _sheet(pw, ph, k * S)
+    # başlık bloğu: kaynak adı, ince çift çizgi, sağda küçük 'SAYFA' etiketi yok (uydurma numara yok)
+    d0 = ImageDraw.Draw(sheet)
+    y = int(95 * k * S)
+    if title:
+        d0.text((pw / 2, y), _up(title), font=fh, fill=(28, 26, 24, 255), anchor="mt")
+        y += int(66 * k * S)
+        d0.line([mx, y, pw - mx, y], fill=(40, 38, 36, 255), width=max(2, int(2 * k * S)))
+        d0.line([mx, y + int(8 * k * S), pw - mx, y + int(8 * k * S)], fill=(40, 38, 36, 255), width=max(1, int(1 * k * S)))
+        y += int(60 * k * S)
+    pos = []                                      # her satırın kâğıttaki y'si
+    for hi, rows in wrapped:
+        ys = []
+        for r in rows:
+            ys.append(y)
+            y += lh
+        pos.append(ys)
+        y += int(22 * k * S)
+    # sabit katmanlar
+    desk = _desk(W, H)
+    # sayfanın ekrandaki yeri (perspektif: üst kenar biraz dar, sayfa hafif eğik)
+    base_w = W * 0.56
+    scale0 = base_w / pw
+    hot = [i for i, (hi, _) in enumerate(wrapped) if hi]
+    hot_i = hot[0] if hot else None
+    t_hot = appear[hot_i] if (hot_i is not None and hot_i < len(appear)) else None
     pipe = _pipe(W, H, out)
+    rng = np.random.default_rng(7)
     for f in range(int(dur * FPS)):
         t = f / FPS
-        a = min(1.0, t / 0.35) * min(1.0, (dur - t) / 0.5)
-        img = _panel(W, H, k, a * 0.9)
-        pg = paper.copy()
-        d = ImageDraw.Draw(pg)
-        y = 70 * k
-        if title:
-            d.text((70 * k, y), _up(title), font=fh, fill=(30, 28, 26, 255))
-            y += 86 * k
-            d.line([70 * k, y, pw - 70 * k, y], fill=(120, 30, 26, 255), width=max(2, int(4 * k)))
-            y += 34 * k
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        pg = sheet.copy()
+        d = ImageDraw.Draw(pg, "RGBA")
         for i, (hi, rows) in enumerate(wrapped):
             ti = appear[i] if i < len(appear) else appear[-1]
-            if t < ti - 0.6:
-                break
-            for r in rows:
+            al = _ease((t - (ti - 0.35)) / 0.45)
+            if al <= 0:
+                continue
+            for j, r in enumerate(rows):
+                yy = pos[i][j]
                 if hi:
-                    hp = _ease((t - ti) / 0.7)
-                    if hp > 0:
-                        wl = fl.getlength(r) * hp
-                        d.rectangle([66 * k, y - 4 * k, 74 * k + wl, y + 44 * k], fill=(255, 226, 60, 200))
-                n = len(r) if t >= ti else int(len(r) * max(0.0, (t - (ti - 0.6)) / 0.6))
-                d.text((70 * k, y), r[:n], font=fl, fill=(25, 24, 22, 255) if hi else (60, 58, 55, 255))
-                y += 50 * k
-            y += 16 * k
-        # sayfa: hafif eğik, yukarıdan süzülerek, yavaşça yakınlaşır
-        z = 0.92 + 0.06 * (t / dur)
-        ang = -2.2 + 1.2 * (t / dur)
-        enter = (1 - _ease(t / 0.6)) * 140 * k
-        pr = pg.resize((int(pw * z), int(ph * z)), Image.BILINEAR).rotate(ang, expand=True, resample=Image.BICUBIC)
-        sh = Image.new("RGBA", pr.size, (0, 0, 0, 0))
-        sh.putalpha(pr.split()[3].filter(ImageFilter.GaussianBlur(20 * k)).point(lambda v: int(v * 0.7)))
-        x0, y0 = int(W / 2 - pr.width / 2), int(max(H * 0.06, H * 0.44 - pr.height / 2) + enter)
-        img.alpha_composite(sh, (x0 + int(18 * k), y0 + int(24 * k)))
-        img.alpha_composite(pr, (x0, y0))
-        if a < 1:
-            img.putalpha(img.split()[3].point(lambda x, a=a: int(x * a)))
+                    hp = _ease((t - ti) / 0.8)
+                    if hp > 0:                       # fosforlu kalem: düzensiz kenarlı, çarpım etkili sarı
+                        f_ = flb
+                        wl = f_.getlength(r) * hp
+                        jit = [int(v) for v in rng.integers(-3, 4, 4) * k * S * 0.5]
+                        d.polygon([(mx - 8 * k * S + jit[0], yy - 2 * k * S), (mx + wl + 6 * k * S, yy - 5 * k * S + jit[1]),
+                                   (mx + wl + 4 * k * S, yy + 46 * k * S + jit[2]), (mx - 6 * k * S, yy + 48 * k * S + jit[3])],
+                                  fill=(255, 222, 60, 150))
+                d.text((mx, yy), r, font=flb if hi else fl, fill=(22, 21, 20, int(255 * al)) if hi else (48, 46, 44, int(235 * al)))
+        # kamera: yavaş yaklaşma; işaretli satır gelince o satıra kayıp yaklaşır
+        zp = t / dur
+        focus_y = ph * 0.45
+        zoom = 1.0 + 0.06 * zp
+        if t_hot is not None:
+            q = _ease((t - t_hot + 0.2) / 1.2)
+            focus_y = ph * 0.45 + (pos[hot_i][0] - ph * 0.45) * q
+            zoom += 0.38 * q
+        sc = scale0 * zoom
+        cx, cy = W / 2, H * 0.5
+        tilt = (0.10 - 0.03 * zp) * pw * sc        # üst kenar daralması (perspektif)
+        rot = math.radians(-2.0 + 1.0 * zp)
+        enter = (1 - _ease(t / 0.7)) * 120 * k
+        corners = np.float32([[0, 0], [pw, 0], [pw, ph], [0, ph]])
+        hw, hh = pw * sc / 2, ph * sc / 2
+        oy = (ph / 2 - focus_y) * sc
+        dst = [(-hw + tilt, -hh), (hw - tilt, -hh), (hw, hh), (-hw, hh)]
+        dst = np.float32([(cx + x * math.cos(rot) - (y + oy) * math.sin(rot),
+                           cy + enter + x * math.sin(rot) + (y + oy) * math.cos(rot)) for x, y in dst])
+        M = cv2.getPerspectiveTransform(corners, dst)
+        pa = np.asarray(pg)
+        warped = cv2.warpPerspective(pa, M, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        wimg = Image.fromarray(warped, "RGBA")
+        # gölge
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sh.putalpha(wimg.split()[3].filter(ImageFilter.GaussianBlur(26 * k)).point(lambda v: int(v * 0.8)))
+        frame = desk.copy()
+        frame.alpha_composite(sh, (int(14 * k), int(28 * k)))
+        frame.alpha_composite(wimg)
+        fa = np.asarray(frame).astype(np.float32)
+        # ışık: üstten sıcak lamba, kenarlara doğru düşer; odak dışı alan hafif bulanık
+        if f == 0:
+            yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
+            lamp = np.clip(1.05 - 0.75 * np.sqrt(((xx_ - W * 0.5) / (W * 0.55)) ** 2 + ((yy_ - H * 0.42) / (H * 0.62)) ** 2), 0.3, 0.98)
+            lamp = np.stack([lamp, lamp * 0.97, lamp * 0.9], -1)
+            dof = np.clip(np.abs(yy_ - H * 0.5) / (H * 0.5), 0, 1)[..., None]
+        rgb = fa[..., :3] * lamp
+        blur = cv2.GaussianBlur(rgb, (0, 0), 3.2 * k)
+        rgb = rgb * (1 - dof * 0.85) + blur * (dof * 0.85)
+        rgb += rng.normal(0, 3.0, rgb.shape[:2])[..., None]
+        out_a = np.full((H, W, 1), 255 * a, np.float32)
+        img = np.concatenate([rgb.clip(0, 255), out_a], -1).astype(np.uint8)
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()
@@ -752,17 +849,18 @@ def render_board(title, items, appear, dur, W, H, out, photos=None):
 
 
 def render_quote(who, lines, appear, dur, W, H, out):
-    """İfade kartı: iddianame/ifade/tutanaktan kısa bir söz; koyu zeminde büyük tırnak, söz kelime kelime belirir,
-    altında kimin söylediği (rol olarak). Belgesellerdeki ses kaydı/ifade anlarının yerini tutar."""
+    """İfade kartı: belgesel 'ses kaydı / ifade tutanağı' anı. Karanlık, sinematik zemin; solda ince kırmızı dikey
+    çizgi; söz kelime kelime yumuşakça (hafif yukarı kayarak) belirir; altında küçük harf aralıklı kimlik satırı ve
+    söylenen kelimelerle oynayan ince ses dalgası. Ortadaki ifade dışında hiçbir süs yok."""
+    import numpy as np
     k = W / 1920
     text = " ".join(l.strip().strip('"“”') for l in lines)
-    fq = ImageFont.truetype(FSERIF, int(62 * k))
+    fq = ImageFont.truetype(FDOCI, int(84 * k))
     fw = ImageFont.truetype(FB, int(40 * k))
-    fbig = ImageFont.truetype(FB, int(260 * k))
     words = text.split()
     rows, cur = [], ""
     for w in words:
-        if fq.getlength((cur + " " + w).strip()) > W * 0.66 and cur:
+        if fq.getlength((cur + " " + w).strip()) > W * 0.6 and cur:
             rows.append(cur)
             cur = w
         else:
@@ -770,24 +868,52 @@ def render_quote(who, lines, appear, dur, W, H, out):
     rows.append(cur)
     t0 = appear[0] if appear else 0.4
     per = max(0.12, min(0.32, (dur - t0 - 1.5) / max(1, len(words))))
+    lh = 108 * k
+    x0 = W * 0.2
+    y0 = H * 0.47 - len(rows) * lh / 2
+    # zemin: koyu, merkezde çok hafif sıcak ışık, film grenli
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.clip(1.1 - np.sqrt(((xx - W * 0.45) / (W * 0.6)) ** 2 + ((yy - H * 0.48) / (H * 0.6)) ** 2), 0, 1) ** 1.8
+    bg = np.stack([9 + 22 * g, 9 + 17 * g, 11 + 14 * g], -1)
+    rng = np.random.default_rng(11)
+    who_u = _up(who)
     pipe = _pipe(W, H, out)
     for f in range(int(dur * FPS)):
         t = f / FPS
-        a = min(1.0, t / 0.35) * min(1.0, (dur - t) / 0.5)
-        img = _panel(W, H, k, a)
-        d = ImageDraw.Draw(img)
-        A = int(255 * a)
-        y0 = H * 0.46 - len(rows) * 36 * k
-        d.text((W * 0.155, y0 + 150 * k), "“", font=fbig, fill=RED + (A,), anchor="ls")
-        shown = int(max(0.0, t - t0) / per) + 1
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        base = (bg + rng.normal(0, 2.2, bg.shape[:2])[..., None]).clip(0, 255).astype(np.uint8)
+        img = Image.fromarray(base).convert("RGBA")
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        # kırmızı dikey çizgi: yukarıdan aşağı uzar
+        lp = _ease(t / 0.6)
+        d.rectangle([x0 - 46 * k, y0 - 10 * k, x0 - 40 * k, y0 - 10 * k + (len(rows) * lh + 10 * k) * lp], fill=RED + (255,))
         n = 0
         for i, r in enumerate(rows):
-            ws = r.split()
-            vis = " ".join(ws[:max(0, shown - n)])
-            n += len(ws)
-            d.text((W * 0.17, y0 + i * 72 * k), vis, font=fq, fill=CREAM + (A,))
-        if shown >= len(words):
-            d.text((W * 0.17, y0 + len(rows) * 72 * k + 30 * k), "— " + _up(who), font=fw, fill=(214, 120, 110, A))
+            x = x0
+            for w in r.split():
+                p = _ease((t - (t0 + n * per)) / 0.45)
+                if p > 0:
+                    d.text((x, y0 + i * lh + (1 - p) * 14 * k), w, font=fq, fill=CREAM + (int(255 * p),))
+                x += fq.getlength(w + " ")
+                n += 1
+        ty = y0 + len(rows) * lh + 34 * k
+        pw_ = _ease((t - (t0 + len(words) * per * 0.6)) / 0.6)
+        if pw_ > 0:
+            xx_ = x0
+            for c in "— " + who_u:
+                d.text((xx_, ty), c, font=fw, fill=(200, 192, 180, int(230 * pw_)))
+                xx_ += fw.getlength(c) + 4 * k
+        # ses dalgası: konuşulan kelimeyle titreşir, sonra durulur
+        speaking = t0 <= t <= t0 + len(words) * per
+        wx0, wy = x0, y0 - 70 * k
+        for j in range(36):
+            amp = (0.2 + 0.8 * abs(math.sin(j * 1.7 + t * 9) * math.sin(j * 0.6 + t * 4))) * (1.0 if speaking else 0.12) * 30 * k + 2 * k
+            xj = wx0 + j * 14 * k
+            d.rounded_rectangle([xj, wy - amp, xj + 6 * k, wy + amp], radius=3 * k, fill=(RED if speaking and j % 9 == 4 else (170, 162, 152)) + (int(200 * a),))
+        img.alpha_composite(lay)
+        if a < 1:
+            img.putalpha(int(255 * a))
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()
