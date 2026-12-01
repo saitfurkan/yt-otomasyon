@@ -80,7 +80,7 @@ def main():
             if kd == "bag":
                 for nm, _ in grafik.parse_board(its)[0]:
                     kisiler.auto(nm)
-        for nm in [x.strip() for x in (meta.get("KİŞİLER") or "").split(",") if x.strip()]:
+        for nm in [x.strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
             kisiler.auto(nm)
         ekle = [x.strip() for x in os.environ.get("KISILER", "").split(",") if x.strip()]
         kk = [kisiler.auto(x) or kisiler.find(x) for x in ekle]

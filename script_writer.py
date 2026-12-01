@@ -1005,8 +1005,7 @@ def finalize_script(key, models, script, facts):
     if dropped:
         log(f"   {len(dropped)} kaynaksız cümle silindi")
         PIPE_DROPPED.extend(dropped)
-    if not script.rstrip().endswith("Çark dönmeye devam ediyor."):
-        script = script.rstrip() + "\n\nÇark dönmeye devam ediyor."
+    pass                                                   # sözlü imza yok (1 Aralık 2026): sonda MOB&COG yazısı
     return script
 
 

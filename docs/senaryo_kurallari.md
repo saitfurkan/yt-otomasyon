@@ -10,7 +10,7 @@
 - Sade, günlük, sıcak konuşma Türkçesi. Kısa, söylemesi kolay cümleler; dili dolandıran kelime yok; dolgu yok.
 - Bütün sayılar rakamla (2013, 40 milyon dolar, 10 saat, 7'yi). Ondalıkta virgül (2,4 milyon). Binlik ayırıcı nokta (2.904).
 - ABONE ÇAĞRISI VİDEONUN ORTASINDA (sonunda DEĞİL): metnin yaklaşık %40-60'ında, bir merak/gerilim anının hemen ardından, tek-iki kısa cümle, doğal ve samimi; sonra hikâyeye hemen dön. Örnek: "Bu arada buraya kadar geldiysen, kanala abone olup videoyu beğenirsen bana çok destek olursun. Neyse, kaldığımız yerden devam edelim: ..." Her videoda kelimeleri biraz değiştir, kalıp gibi durmasın.
-- KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: "[duraklama] Çark dönmeye devam ediyor." Kapanışta abone/beğen/destek çağrısı YOK.
+- KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: (sözlü imza YOK; video siyahtan beliren MOB&COG yazısıyla biter) Kapanışta abone/beğen/destek çağrısı YOK.
 
 ## İki format
 1. TEK DOSYA: bir kişinin/olayın hikâyesi (ör. Segate).
@@ -133,7 +133,7 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Hukuki dil: yargılama sürüyorsa "iddianameye göre", "iddia edilen", "hakkında kırmızı bülten bulunan" de; kesin hüküm gibi yazma. Mahkûmiyet varsa yıl ve mahkemeyle söyle.
 - Çocuklar (18 yaş altı) asla adıyla ya da yüzüyle verilmez; yaş ve rol yeterli.
 - Kişi görselleri: yalnızca özgür lisanslı (Wikimedia Commons vb.) gerçek fotoğraf. Haber ajansı ve polis fotoğrafları telifli olduğu için kullanılmaz; yoksa isim kartı (siluet + ad + rol) kullanılır.
-- Kapanış imzası: "Çark dönmeye devam ediyor."
+- Kapanış: sözlü imza yok. Son cümle hikâyenin içinden düşündüren bir cümle ve izleyiciye soru; video siyahtan beliren MOB&COG yazısıyla biter.
 
 ## Görseller bolca (Furkan, 1 Aralık 2026: "görsel lazım bize bolca")
 - GÖRSELLER satırına 15-20 gerçek yer/kurum/nesne/olay yaz (önceden 8-12): şehirler, mahalleler, cezaevleri, adliyeler,
@@ -149,3 +149,8 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
   İngilizce yaz (ör. "Gioia Tauro port", "Guardia di Finanza", "Polícia Federal operação", "DEA cocaine seizure").
 - Yapay zeka görseli yalnız gerçek görüntü bulunamayan yerlerde kullanılır. Harita, akış şeması, belge, zaman çizelgesi,
   bağlantı panosu gibi kendi grafiklerimiz devam eder.
+
+## Başkasının sözü farklı seste (Furkan, 1 Aralık 2026)
+- Başkalarının ağzından söylenen her söz (mesaj, ifade, tehdit, konuşma) çift tırnak içinde yazılır: "İstanbul'a gel, sana iş de bulurum."
+- Sistem tırnak içini otomatik olarak kalın, tanınmayan "anonim tanık" sesine çevirir. Tırnağı yalnız başkasının sözü için kullan;
+  vurgu ya da lakap için tırnak kullanma (lakapları tırnaksız yaz: Hamuş kod adlı İsmail Atız).

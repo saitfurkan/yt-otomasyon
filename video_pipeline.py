@@ -180,8 +180,9 @@ def parse_diagrams(path):
 
 def parse_script(path, digits=False):
     txt = open(path, encoding="utf-8").read()
-    # kanal adı değişti (1 Aralık 2026): eski kapanış imzası her zaman yenisiyle okunur
-    txt = txt.replace("Artık son tanık sizsiniz.", "Çark dönmeye devam ediyor.").replace("(Son Tanık)", "(MOB&COG)")
+    # kanal adı değişti (1 Aralık 2026): sözlü imza yok, sonda yalnız siyahtan beliren MOB&COG yazısı
+    txt = re.sub(r"(\s*\[duraklama\])?\s*(Artık son tanık sizsiniz\.|Çark dönmeye devam ediyor\.)", "", txt)
+    txt = txt.replace("(Son Tanık)", "(MOB&COG)")
     meta = {}
     for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "ARAMA", "KANCA", "MESAJ"):
         m = re.search(rf"^{key}:\s*(.+)$", txt, re.M)
@@ -489,6 +490,92 @@ def snap_onsets(wav, times):
             o = min(near, key=lambda x: abs(x - s0))
             out[i] = (o, max(e0, o + 0.08))
     return out
+
+
+def quote_spans(words):
+    """Tırnak içindeki (başkasının ağzından) sözlerin kelime aralıkları: [(ilk, son)]"""
+    spans, start = [], None
+    for i, w in enumerate(words):
+        opens = w[:1] in ('"', "“", "«")
+        closes = w.rstrip(".,!?;:)…")[-1:] in ('"', "”", "»") if w.rstrip(".,!?;:)…") else False
+        if start is None and opens:
+            start = i
+            if closes and len(w) > 1:
+                spans.append((i, i))
+                start = None
+        elif start is not None and closes:
+            spans.append((start, i))
+            start = None
+    return [(a, b) for a, b in spans if b - a >= 3]        # en az 4 kelime: tek terim/lakap tırnakları sayılmaz
+
+
+def disguise_ranges(wav, ranges, out_wav):
+    """Başkasının sözleri: tanınmayan, kalın 'anonim tanık' sesi (perde aşağı, süre aynı, hafif telefon rengi).
+    Zamanlama değişmez; altyazı kaymaz."""
+    import wave
+    import numpy as np
+    sr = 44100
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
+    f = int(0.03 * sr)
+    tmp = wav + ".seg"
+    for s0, e0 in ranges:
+        i0, i1 = max(0, int(s0 * sr)), min(len(a), int(e0 * sr))
+        if i1 - i0 < int(0.3 * sr):
+            continue
+        seg = a[i0:i1]
+        p = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af",
+                            "asetrate=44100*0.78,aresample=44100,atempo=1.282,highpass=f=140,lowpass=f=4200,"
+                            "equalizer=f=220:t=q:w=1:g=4,acompressor=threshold=-18dB:ratio=3,volume=1.15",
+                            "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                           input=np.clip(seg, -32768, 32767).astype(np.int16).tobytes(), capture_output=True)
+        if p.returncode != 0:
+            continue
+        d = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32)
+        d = d[:len(seg)] if len(d) >= len(seg) else np.pad(d, (0, len(seg) - len(d)))
+        g = np.ones(len(seg), dtype=np.float32)
+        g[:f] = np.linspace(0, 1, f)
+        g[-f:] = np.linspace(1, 0, f)
+        a[i0:i1] = seg * (1 - g) + d * g                     # kenarlarda yumuşak geçiş
+    with wave.open(out_wav, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(np.clip(a, -32768, 32767).astype(np.int16).tobytes())
+    return out_wav
+
+
+def add_outro(final, workdir, sec=5.0):
+    """Videonun sonuna siyah zeminde yavaşça beliren, bir süre kalan ve sönen MOB&COG yazısı (sessiz)."""
+    from PIL import Image, ImageDraw, ImageFont
+    vw, vh = probe_size(final)
+    k = vw / 1920
+    im = Image.new("RGB", (vw, vh), (0, 0, 0))
+    d = ImageDraw.Draw(im)
+    font = ImageFont.truetype(os.path.join(_FD, "BebasNeue-Regular.ttf"), int(150 * k))
+    parts = [("MOB", (245, 242, 236)), ("&", (170, 160, 150)), ("COG", (226, 38, 38))]
+    tr = int(10 * k)
+    w = sum(d.textlength(c, font=font) + tr for t, _ in parts for c in t) - tr
+    x = (vw - w) / 2
+    for t, col in parts:
+        for c in t:
+            d.text((x, vh / 2), c, font=font, fill=col, anchor="lm")
+            x += d.textlength(c, font=font) + tr
+    png = os.path.join(workdir, "outro.png")
+    im.save(png)
+    outro = os.path.join(workdir, "outro.mp4")
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", png,
+         "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{sec}",
+         "-vf", f"fade=t=in:st=0.6:d=1.8,fade=t=out:st={sec - 1.2:.2f}:d=1.1,format=yuv420p",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "160k", "-shortest", outro])
+    out = final[:-4] + "_son.mp4"
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", final, "-i", outro, "-filter_complex",
+         "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264",
+         "-preset", "veryfast", "-crf", "20", "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out])
+    shutil.move(out, final)
+    return final
 
 
 def mute_ranges(wav, ranges, out_wav):
@@ -2387,6 +2474,17 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     log("Whisper-1: " + " ".join(f"{w[0]}@{w[1]:.0f}" for w in wh))
     log("Senaryo: " + " ".join(f"{w}@{t[0]:.0f}" for w, t in zip(words_all, times)))
 
+    # başkalarının sözleri (tırnak içi): farklı, tanınmayan ses (Furkan, 1 Aralık)
+    if os.environ.get("ALINTI_SES", "1") == "1":
+        try:
+            qs = quote_spans(words_all)
+            if qs:
+                rng = [(max(0.0, times[a][0] - 0.04), times[b][1] + 0.12) for a, b in qs]
+                wav = disguise_ranges(wav, rng, os.path.join(workdir, "voice_alinti.wav"))
+                log(f"Alıntı sesi: {len(qs)} söz farklı sesle (" + "; ".join(" ".join(words_all[a:b + 1])[:40] for a, b in qs) + ")")
+        except Exception as e:
+            log(f"Alıntı sesi atlandı: {str(e)[:120]}")
+
     # ses parçaları
     hook_wav, main_wav = os.path.join(workdir, "hook.wav"), os.path.join(workdir, "main.wav")
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-t", f"{t_hook:.3f}",
@@ -2631,7 +2729,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         for nm, rl in grafik.parse_board(its)[0]:
                             roles[_ks.slug(nm)] = rl
                             _ks.auto(nm)
-                for nm in [x.strip() for x in (meta.get("KİŞİLER") or "").split(",") if x.strip()]:
+                for nm in [x.strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
                     _ks.auto(nm)
                 for kn, (tm, ph, nm) in enumerate(_ks.mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:6]):
                     if any(a - 1 <= tm <= b + 1 for a, b in spans):
@@ -2665,6 +2763,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat] + g_ins + [
          "-filter_complex", fc, "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
          "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", final])
+    try:                                                   # kapanış: siyahtan yavaşça beliren MOB&COG
+        final = add_outro(final, workdir)
+    except Exception as e:
+        log(f"Kapanış yazısı eklenemedi: {str(e)[:120]}")
     log(f"Video hazır: {duration(final) / 60:.1f} dk")
     qa_res = qa_check(final, sub_words, sub_times, t_hook, transcribe_fn)
     log("Kalite kontrol: " + json.dumps(qa_res, ensure_ascii=False))
