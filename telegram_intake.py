@@ -143,6 +143,13 @@ def publish(chat, spath, info, shorts_only=False):
             if len((desc + "\n" + cl).encode("utf-8")) > 4200:
                 break
             desc += "\n" + cl
+    try:
+        import kisiler as _ks
+        kc = _ks.credits(open(spath, encoding="utf-8").read())
+        if kc:
+            desc += "\n\nGörseller:\n" + "\n".join(kc)
+    except Exception as e:
+        print("kişi kaynakları:", e)
     tags = [t.strip() for t in meta.get("ETİKETLER", "mob&cog,gerçek hikaye,belgesel").split(",") if t.strip()]
     if all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
         import youtube_upload as yu

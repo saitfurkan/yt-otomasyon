@@ -99,6 +99,16 @@ MAIN_H, MAIN_M = 9, 0         # 12:00 Türkiye (Furkan'ın isteği)
 S1_H, S1_M = 18, 30           # 21:30 Türkiye (ilk Short, video günü)
 SN_H, SN_M = 15, 0            # 18:00 Türkiye (diğer Short'lar, sonraki günler; ana videoyla çakışmasın)
 GAP_DAYS = 2
+YAYIN_GUNLERI = (0, 2, 4)     # Pazartesi, Çarşamba, Cuma (Furkan, 1 Aralık: haftada 3 video, 2 günde bir)
+
+
+def next_day(after_date, inclusive=False):
+    """after_date'ten sonraki (inclusive ise kendisi de olabilir) ilk yayın günü."""
+    import datetime
+    d = after_date if inclusive else after_date + datetime.timedelta(days=1)
+    while d.weekday() not in YAYIN_GUNLERI:
+        d += datetime.timedelta(days=1)
+    return d
 
 
 def _api(tok, url, method="GET", body=None):
@@ -138,7 +148,7 @@ def _iso(d):
 
 
 def slots(n_shorts, tok=None):
-    """Yeni video için takvim: son zamanlanmış ana videodan 2 gün sonra 12:00 TR (en erken: 1 saat sonrası).
+    """Yeni video için takvim: son zamanlanmış ana videodan sonraki ilk yayın günü (Pzt/Çar/Cum) 12:00 TR (en erken: 1 saat sonrası).
     Dönüş: [ana, short1, short2, ...] ISO zamanları."""
     import datetime
     now = datetime.datetime.utcnow()
@@ -146,12 +156,13 @@ def slots(n_shorts, tok=None):
     first = datetime.datetime(day.year, day.month, day.day, MAIN_H, MAIN_M)
     if first < now + datetime.timedelta(hours=1):
         first += datetime.timedelta(days=1)
+    first = datetime.datetime.combine(next_day(first.date(), True), first.time())
     try:
         # zamanlanmış VE yakında yayınlanmış ana videolar: 2 günlük aralık yayınlanmış videoya göre de korunur
         mains = [_dt(p) for _, t, _, p in scheduled(tok, with_public=True) if "#shorts" not in t.lower()]
         if mains:
             last = max(mains)
-            cand = datetime.datetime(last.year, last.month, last.day, MAIN_H, MAIN_M) + datetime.timedelta(days=GAP_DAYS)
+            cand = datetime.datetime.combine(next_day(last.date()), datetime.time(MAIN_H, MAIN_M))
             first = max(first, cand)
     except Exception as e:
         print("takvim okunamadı:", e)
@@ -170,7 +181,7 @@ def set_publish(tok, vid, when):
 
 
 def reschedule_all():
-    """Zamanlanmış ana videoları 2 günde bir 12:00 TR'ye, Short'larını 21:30 / 18:00 TR'ye yeniden dizer."""
+    """Zamanlanmış ana videoları Pzt/Çar/Cum 12:00 TR'ye, Short'larını 21:30 / 18:00 TR'ye yeniden dizer."""
     import datetime
     tok = access_token()
     sch = scheduled(tok)
@@ -185,10 +196,12 @@ def reschedule_all():
            if "#shorts" not in x[1].lower() and x[0] not in sch_ids]
     if pub:
         last = max(pub)
-        first = max(first, datetime.datetime(last.year, last.month, last.day, MAIN_H, MAIN_M) + datetime.timedelta(days=GAP_DAYS))
+        first = max(first, datetime.datetime.combine(next_day(last.date()), datetime.time(MAIN_H, MAIN_M)))
+    first = datetime.datetime.combine(next_day(first.date(), True), first.time())
     plan = []
+    d0 = None
     for k, (vid, title, _, _) in enumerate(mains):
-        d0 = first + datetime.timedelta(days=GAP_DAYS * k)
+        d0 = first if d0 is None else datetime.datetime.combine(next_day(d0.date()), first.time())
         plan.append((vid, title, _iso(d0)))
         shorts = sorted([x for x in sch if f"youtu.be/{vid}" in x[2]], key=lambda x: x[3])
         for j, (sid, st, _, _) in enumerate(shorts):

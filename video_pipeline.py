@@ -2069,7 +2069,25 @@ def _keyhole_icon(size, color):
     return im.resize((size, size), Image.LANCZOS)
 
 
-def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
+def _thumb_people(im, people):
+    """Kapağın sağ yarısına en fazla 3 kişi: siyah-beyaz, kalın kenarlı, hafif eğik çıkartma kartları, kırmızı gölge."""
+    from PIL import Image, ImageFilter
+    import grafik
+    W, H = im.size
+    n = len(people)
+    sizes = {1: [330], 2: [280, 250], 3: [250, 220, 220]}[n]
+    spots = {1: [(0.74, 0.50)], 2: [(0.66, 0.42), (0.86, 0.60)], 3: [(0.62, 0.36), (0.84, 0.32), (0.75, 0.70)]}[n]
+    for i, (path, sz, (fx, fy)) in enumerate(zip(people, sizes, spots)):
+        card = grafik._sticker(path, sz, 1.0, seed=i + 3)
+        sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        sh.putalpha(card.getchannel("A").filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.8)))
+        x, y = int(W * fx - card.width / 2), int(H * fy - card.height / 2)
+        im.alpha_composite(sh, (x + 10, y + 14))
+        im.alpha_composite(card, (x, y))
+    return im
+
+
+def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None):
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
     (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
     okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
@@ -2091,6 +2109,8 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True):
     for x in range(W):
         sd.line([(x, 0), (x, H)], fill=(0, 0, 0, int(200 * max(0.0, 1 - x / (W * 0.62)) ** 1.6)))
     im = Image.alpha_composite(im, sh)
+    if people:
+        im = _thumb_people(im, people)
     words = text.replace("i", "İ").replace("ı", "I").upper().split()
     lines, cur = [], ""
     for w in words:
@@ -2548,7 +2568,11 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     people, _ = grafik.parse_board(items)
                     app = grafik.appear_times([p_ for p_, _ in people], disp_words, disp_times, t0, t1, "akis")
                     phs = {}
-                    for nm, _ in people:                 # yalnız KİŞİLER satırındaki kamu figürlerinin fotoğrafı kullanılır
+                    import kisiler as _ks
+                    for nm, _ in people:                 # önce Furkan'ın eklediği fotoğraf, yoksa özgür lisanslı
+                        if _ks.find(nm):
+                            phs[nm] = _ks.find(nm)
+                            continue
                         for key, lst in (photo_map or {}).items():
                             if lst and key.lower() == nm.lower():
                                 phs[nm] = lst[0]["path"] if isinstance(lst[0], dict) else lst[0]
@@ -2605,7 +2629,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             tpath = tp
     except Exception as e:
         log(f"   [kapak görseli üretilemedi] {str(e)[:100]}")
-    thumb = make_thumbnail(tpath, cover_text, os.path.join(outdir, "kapak.jpg"))
+    try:
+        import kisiler as _ks
+        kapak_kisi = [p for p, _ in _ks.people_in("\n".join(paras), 3)]
+    except Exception:
+        kapak_kisi = []
+    thumb = make_thumbnail(tpath, cover_text, os.path.join(outdir, "kapak.jpg"), people=kapak_kisi)
 
     # shorts
     shorts = []

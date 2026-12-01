@@ -42,7 +42,68 @@ def topics(path):
     return out
 
 
+def save_photos(cid):
+    """Telegram'dan açıklamalı (caption) fotoğraf: 'Ad Soyad (Lakap) | kaynak: X' -> kisiler/ad-soyad.jpg + .json"""
+    import kisiler
+    seen_p = os.path.join(HERE, "kisiler", "alindi.txt")
+    seen = set(open(seen_p).read().split()) if os.path.exists(seen_p) else set()
+    ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
+    saved = []
+    for u in ups:
+        m = u.get("message") or {}
+        if str(m.get("chat", {}).get("id")) != cid:
+            continue
+        fid = None
+        if m.get("photo"):
+            fid = m["photo"][-1]["file_id"]
+            uid = m["photo"][-1]["file_unique_id"]
+        elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
+            fid, uid = m["document"]["file_id"], m["document"]["file_unique_id"]
+        if not fid or uid in seen:
+            continue
+        seen.add(uid)
+        cap = (m.get("caption") or "").strip()
+        if not cap:
+            say(cid, "Fotoğraf geldi ama kimin olduğunu yazmamışsın. Tekrar gönder, açıklamasına adını yaz: "
+                     "Ad Soyad | kaynak: ...")
+            continue
+        name, _, src = cap.partition("|")
+        src = re.sub(r"^\s*kaynak\s*:\s*", "", src, flags=re.I).strip()
+        lak = [x.strip() for x in re.findall(r"\((.*?)\)", name) if x.strip()]
+        clean = re.sub(r"\(.*?\)", "", name).strip()
+        sl = kisiler.slug(clean)
+        if not sl:
+            continue
+        fp = tg("getFile", file_id=fid).get("result", {}).get("file_path")
+        if not fp:
+            continue
+        ext = os.path.splitext(fp)[1].lower() or ".jpg"
+        os.makedirs(os.path.join(HERE, "kisiler"), exist_ok=True)
+        for old in os.listdir(os.path.join(HERE, "kisiler")):
+            if os.path.splitext(old)[0] == sl and old.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                os.remove(os.path.join(HERE, "kisiler", old))
+        dst = os.path.join(HERE, "kisiler", sl + ext)
+        urllib.request.urlretrieve(f"https://api.telegram.org/file/bot{TOKEN}/{fp}", dst)
+        json.dump({"ad": clean, "lakap": lak, "kaynak": src}, open(os.path.join(HERE, "kisiler", sl + ".json"), "w",
+                  encoding="utf-8"), ensure_ascii=False, indent=1)
+        saved.append(clean)
+    if saved or len(seen):
+        open(seen_p, "w").write("\n".join(sorted(seen)))
+    if saved:
+        subprocess.run(["git", "add", "kisiler"], check=True, cwd=HERE)
+        subprocess.run(["git", "-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com",
+                        "commit", "-m", "Kisi fotografi: " + ", ".join(saved)], check=True, cwd=HERE)
+        subprocess.run("git pull --rebase && git push", shell=True, check=True, cwd=HERE)
+        say(cid, "📸 Kaydedildi: " + ", ".join(saved) + ". Bu kişiler videoda geçince panoda ve kapakta kullanılacak.")
+
+
 def main():
+    cidf0 = os.path.join(HERE, ".chat", "id")
+    if TOKEN and os.path.exists(cidf0):
+        try:
+            save_photos(open(cidf0).read().strip())
+        except Exception as e:
+            print("fotoğraf kaydı:", e)
     gp = os.path.join(HERE, "konular", "gonderim.json")
     cidf = os.path.join(HERE, ".chat", "id")
     if not (TOKEN and os.path.exists(gp) and os.path.exists(cidf)):
@@ -77,7 +138,7 @@ def main():
                         "commit", "-m", f"Konu secildi: {stem} #{n}"], check=True)
         subprocess.run("git pull --rebase && git push", shell=True, check=True)
         say(cid, f"✅ {n} numarayı seçtin: {lst[n]['baslik']}\n\nŞimdi araştırıp senaryosunu yazıyorum. "
-                 "Video hazırlanıp YouTube'a otomatik zamanlanacak (uzun video 18:00, Short'lar 21:30 ve 12:30, Türkiye saati). "
+                 "Video hazırlanıp YouTube'da sıradaki boş güne zamanlanacak (Pazartesi, Çarşamba, Cuma 12:00, Türkiye saati). "
                  "Önizlemeler buraya gelecek. Başka bir şey yapmana gerek yok.")
         print("seçim kaydedildi:", rec)
         return
