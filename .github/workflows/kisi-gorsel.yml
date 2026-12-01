@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get install -y ffmpeg > /dev/null && pip install pillow
+      - run: sudo apt-get update -y > /dev/null && sudo apt-get install -y ffmpeg > /dev/null && pip install pillow
       - env:
           ADLAR: ${{ inputs.adlar }}
           SAHNE: ${{ inputs.sahne }}
