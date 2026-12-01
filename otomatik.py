@@ -83,7 +83,7 @@ def main():
         return
     if kanal.NOXA and not os.environ.get("YT_REFRESH_TOKEN"):
         say("Noxa kanalının YouTube izni (YT_REFRESH_TOKEN_NOXA) henüz eklenmemiş. Kredi harcamamak için videoyu üretmedim. "
-            "İzni ekleyince bu senaryo otomatik sırada bekliyor olacak.")
+            "Senaryo hazır bekliyor; izni ekledikten sonra Actions > Otomatik video işini kanal=noxa ile çalıştırman yeterli.")
         return
     spath = os.path.join(kanal.HAZIR, sid + ".md")
     meta, paras, hook_n = vp.parse_script(spath)
