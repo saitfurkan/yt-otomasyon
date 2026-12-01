@@ -2070,19 +2070,47 @@ def _keyhole_icon(size, color):
 
 
 def _thumb_people(im, people):
-    """Kapağın sağ yarısına en fazla 3 kişi: siyah-beyaz, kalın kenarlı, hafif eğik çıkartma kartları, kırmızı gölge."""
-    from PIL import Image, ImageFilter
+    """Kapağın sağ yarısına en fazla 3 kişi. Arka planı silinebilen fotoğraf: büyük kesik figür, kalın beyaz kontur,
+    arkasında kırmızı ışık; silinemeyen: siyah-beyaz çıkartma kartı."""
+    from PIL import Image, ImageFilter, ImageDraw
+    import numpy as np
     import grafik
+    import kisiler as _ks
     W, H = im.size
     n = len(people)
-    sizes = {1: [330], 2: [280, 250], 3: [250, 220, 220]}[n]
-    spots = {1: [(0.74, 0.50)], 2: [(0.66, 0.42), (0.86, 0.60)], 3: [(0.62, 0.36), (0.84, 0.32), (0.75, 0.70)]}[n]
-    for i, (path, sz, (fx, fy)) in enumerate(zip(people, sizes, spots)):
-        card = grafik._sticker(path, sz, 1.0, seed=i + 3)
+    cuts = [_ks.cutout(p, os.path.join(GCACHE, "kesik")) for p in people]
+    # kırmızı ışık
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.clip(1 - np.sqrt(((xx - W * 0.75) / (W * 0.35)) ** 2 + ((yy - H * 0.55) / (H * 0.6)) ** 2), 0, 1) ** 2
+    glow = Image.fromarray(np.dstack([np.full((H, W), 200, np.uint8), np.full((H, W), 20, np.uint8),
+                                      np.full((H, W), 20, np.uint8), (g * 120).astype(np.uint8)]), "RGBA")
+    im.alpha_composite(glow)
+    xs = {1: [0.76], 2: [0.66, 0.86], 3: [0.60, 0.78, 0.93]}[n]
+    hs = {1: [0.98], 2: [0.92, 0.86], 3: [0.84, 0.92, 0.80]}[n]
+    order = sorted(range(n), key=lambda i: hs[i])            # büyük olan önde
+    for i in order:
+        path, cut = people[i], cuts[i]
+        if cut:
+            p = Image.open(cut).convert("RGBA")
+            ph = int(H * hs[i])
+            p = p.resize((max(1, int(p.width * ph / p.height)), ph), Image.LANCZOS)
+            arr = np.asarray(p).astype(np.float32)
+            l = arr[..., :3].mean(-1, keepdims=True) / 255
+            l = np.clip((l - 0.5) * 1.2 + 0.5, 0, 1)
+            arr[..., :3] = (1 - l) * np.array([16, 16, 20]) + l * np.array([240, 232, 220])
+            p = Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+            a = p.getchannel("A")
+            st = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MaxFilter(7))
+            card = Image.new("RGBA", p.size, (0, 0, 0, 0))
+            card.paste((245, 242, 236, 255), (0, 0), st)
+            card.alpha_composite(p)
+            x, y = int(W * xs[i] - card.width / 2), H - card.height + 10
+        else:
+            card = grafik._sticker(path, int(H * 0.38), 1.0, seed=i + 3)
+            x, y = int(W * xs[i] - card.width / 2), int(H * (0.30 + 0.25 * (i % 2)) - card.height / 2)
         sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
-        sh.putalpha(card.getchannel("A").filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.8)))
-        x, y = int(W * fx - card.width / 2), int(H * fy - card.height / 2)
-        im.alpha_composite(sh, (x + 10, y + 14))
+        sh.putalpha(card.getchannel("A").filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.85)))
+        im.alpha_composite(sh, (x + 12, y + 12))
         im.alpha_composite(card, (x, y))
     return im
 
