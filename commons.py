@@ -170,6 +170,90 @@ def openverse(query, limit=10):
     return out
 
 
+VIDEO_BAD = ("music video", "trailer", "advert", "logo", "slideshow", "animation", "presentation", "lecture", "interview")
+
+
+def video_search(query, limit=15):
+    """Wikimedia Commons'taki özgür lisanslı videolar (ABD devlet kurumları DEA/CBP/Sahil Güvenlik, NARA arşivi,
+    Agência Brasil, Prelinger vb. çoğunlukla kamu malı ya da CC). Dönüş: [{url, page, author, license, title}]"""
+    q = urllib.parse.urlencode({
+        "action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:video",
+        "gsrnamespace": "6", "gsrlimit": str(limit), "prop": "imageinfo", "iiprop": "url|mime|extmetadata|size"})
+    raw = _get(API + "?" + q)
+    if not raw:
+        return []
+    out = []
+    for p in ((json.loads(raw).get("query") or {}).get("pages") or {}).values():
+        ii = (p.get("imageinfo") or [{}])[0]
+        if not str(ii.get("mime", "")).startswith(("video/", "application/ogg")):
+            continue
+        md = ii.get("extmetadata") or {}
+        lic = _clean((md.get("LicenseShortName") or {}).get("value", ""))
+        if not any(k in lic.lower() for k in OK_LIC):
+            continue
+        title = p.get("title", "")
+        blob = (title + " " + _clean((md.get("ImageDescription") or {}).get("value", ""))).lower()
+        if any(b in blob for b in VIDEO_BAD) or (ii.get("width") or 0) < 640:
+            continue
+        out.append({"title": title, "url": ii["url"], "page": ii.get("descriptionurl", ""), "license": lic,
+                    "author": _clean((md.get("Artist") or {}).get("value", "")) or "Bilinmiyor",
+                    "dur": float(ii.get("duration") or 0), "index": p.get("index", 99)})
+    out.sort(key=lambda x: x["index"])
+    return out
+
+
+def archive_search(query, limit=6):
+    """Internet Archive Prelinger koleksiyonu (kamu malı arşiv filmleri). Dönüş: [{url, page, author, license, title}]"""
+    q = urllib.parse.urlencode({"q": f"({query}) AND collection:prelinger AND mediatype:movies", "fl[]": "identifier",
+                                "rows": str(limit), "output": "json"})
+    raw = _get("https://archive.org/advancedsearch.php?" + q)
+    if not raw:
+        return []
+    out = []
+    for d in json.loads(raw).get("response", {}).get("docs", []):
+        ident = d["identifier"]
+        m = _get(f"https://archive.org/metadata/{ident}")
+        if not m:
+            continue
+        m = json.loads(m)
+        mp4 = [f for f in m.get("files", []) if f.get("name", "").endswith(".mp4")]
+        if not mp4:
+            continue
+        f = sorted(mp4, key=lambda x: -int(x.get("size", 0) or 0))[0]
+        out.append({"title": m.get("metadata", {}).get("title", ident), "url": f"https://archive.org/download/{ident}/{f['name']}",
+                    "page": f"https://archive.org/details/{ident}", "license": "Kamu malı (Prelinger Archives)",
+                    "author": m.get("metadata", {}).get("creator", "Prelinger Archives"), "dur": float(f.get("length", 0) or 0),
+                    "index": 80})
+    return out
+
+
+def fetch_videos(spec, workdir, per_query=2, seg=9.0):
+    """Her GÖRSELLER sorgusu için en fazla per_query arşiv/kurum videosundan seg saniyelik 1080p parça (uzak dosyadan
+    yalnız o parça çekilir). Dönüş: {anahtar: [{path, duration, credit, video: True}]}"""
+    import subprocess
+    res = {}
+    os.makedirs(workdir, exist_ok=True)
+    for key, q, person in spec:
+        if person:
+            continue
+        got = []
+        for it in video_search(q) + (archive_search(q) if os.environ.get("ARSIV_FILM", "1") == "1" else []):
+            if len(got) >= per_query:
+                break
+            start = max(3.0, (it.get("dur") or 60) * 0.3)
+            out = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_v{len(got)}.mp4")
+            r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{start:.1f}", "-t", f"{seg}",
+                                "-i", it["url"], "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
+                                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out], capture_output=True, timeout=240)
+            if r.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) < 200000:
+                continue
+            got.append({"path": out, "duration": seg, "video": True,
+                        "credit": f"Video: {re.sub(r'^File:', '', it['title'])[:60]} — {it['author'][:45]}, {it['license']}, {it['page']}"})
+        if got:
+            res.setdefault(key, []).extend(got)
+    return res
+
+
 def fetch_map(spec, workdir, per_query=2):
     """spec: [(anahtar, sorgu, kişi_mi)]. Dönüş: {anahtar: [ {path, credit} ]} (16:9 tuvallere çevrilmiş)."""
     res = {}

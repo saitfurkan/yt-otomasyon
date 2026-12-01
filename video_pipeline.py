@@ -1406,6 +1406,8 @@ def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photo
     """Paragraf süresine göre yapay zeka görselleri ve stok videoyu dönüşümlü dizer (hareket + konu bağı)."""
     total_n = max(1, round(d / per))
     n_ai = min(10, len(scenes)) if scenes else 0          # sahne planındaki her cümle grubu için bir görsel
+    if photos:                                             # Furkan: gerçek görsel/video öncelikli, yapay zeka azalır
+        n_ai = max(1 if len(photos) < 2 else 0, n_ai - len(photos))
     ai = ai_clips(scenes, orientation, workdir, tag, n_ai, stockq, used)
     vids = []
     if os.environ.get("STOK_VIDEO") == "1":      # alakasız stok görüntü sorun çıkardı: varsayılan kapalı
@@ -1611,9 +1613,12 @@ def pick_photos(photo_map, text, uses, limit=3):
         if not stem or stem not in low:
             continue
         for it in items:
-            if uses.get(it["path"], 0) < 2:
+            if uses.get(it["path"], 0) < (1 if it.get("video") else 2):
                 uses[it["path"]] = uses.get(it["path"], 0) + 1
-                got.append({"path": it["path"], "duration": 999, "still": True, "photo": True, "key": stem})
+                if it.get("video"):
+                    got.append({"path": it["path"], "duration": it["duration"], "key": stem, "video": True})
+                else:
+                    got.append({"path": it["path"], "duration": 999, "still": True, "photo": True, "key": stem})
                 CREDITS.setdefault(it["path"], it["credit"])
                 break
         if len(got) >= limit:
@@ -1824,8 +1829,8 @@ def sentence_groups(words, wtimes, p_start, p_end, target):
 def timed_clips(clips, groups, d):
     """Her cümle grubuna kendi yapay zeka görselini oturtur; fotoğraf ve mesaj kartları, adı/tetikleyicisi geçen
     grubun süresini paylaşır. Dönüş: süresi ('dur') belli klipler listesi (toplam = d)."""
-    ai = [c for c in clips if not c.get("photo") and not c.get("card")]
-    extras = [c for c in clips if c.get("photo") or c.get("card")]
+    ai = [c for c in clips if not c.get("photo") and not c.get("card") and not c.get("video")]
+    extras = [c for c in clips if c.get("photo") or c.get("card") or c.get("video")]
     slots = [[] for _ in groups]
     for c in extras:
         gi = None
@@ -2460,6 +2465,11 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         if spec:
             photo_map = commons.fetch_map(spec, workdir, per_query=4)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
+            if os.environ.get("ARSIV_VIDEO", "1") == "1":       # hareketli gerçek görüntü: kurum ve arşiv videoları
+                vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=2)
+                for kk, vv in vmap_.items():
+                    photo_map[kk] = vv + photo_map.get(kk, [])   # önce video, sonra fotoğraf
+                log("Arşiv/kurum videoları: " + (", ".join(f"{k}:{len(v)}" for k, v in vmap_.items()) or "yok"))
     except Exception as e:
         log(f"   [Commons atlandı] {str(e)[:150]}")
     cards = []

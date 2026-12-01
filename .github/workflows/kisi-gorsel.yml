@@ -26,4 +26,8 @@ jobs:
           for q in os.environ.get("SAHNE", "").split(","):
               a = commons.search(q.strip()); b = commons.openverse(q.strip())
               print("SAHNE", q.strip(), "commons", len(a), "openverse", len(b), "|", (b[0]["license"] + " " + b[0]["page"]) if b else "")
+              vv = commons.video_search(q.strip()); aa = commons.archive_search(q.strip())
+              print("VIDEO", q.strip(), "commons", len(vv), [x["title"][:50] for x in vv[:3]], "arsiv", len(aa), [x["title"][:40] for x in aa[:2]])
+          r = commons.fetch_videos([("liman", "Gioia Tauro port", False), ("kokain", "cocaine seizure", False)], "/tmp/v", per_query=1)
+          print("PARCA", {k: [os.path.getsize(x["path"]) for x in v] for k, v in r.items()}, [x["credit"][:90] for v in r.values() for x in v])
           PY

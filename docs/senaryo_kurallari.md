@@ -142,3 +142,10 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Sistem önce Wikimedia Commons'a, yetmezse Openverse'e bakar; yalnız ticari kullanıma ve değiştirmeye izinli lisanslar,
   atıf açıklamaya otomatik yazılır. Haber sitesi görseli kullanılmaz.
 - KİŞİLER satırına videoda adı geçen tüm yetişkin kilit kişileri yaz; sistem özgür lisanslı fotoğraflarını otomatik arar.
+
+## Gerçek görüntü öncelikli (Furkan, 1 Aralık 2026)
+- Öncelik: gerçek fotoğraf ve gerçek video (Commons'taki kurum/arşiv videoları: ABD DEA, gümrük, sahil güvenlik, NARA,
+  Agência Brasil vb.; Prelinger arşiv filmleri). Bunlar her ülke için aranır; GÖRSELLER sorgularını hem yerel dilde hem
+  İngilizce yaz (ör. "Gioia Tauro port", "Guardia di Finanza", "Polícia Federal operação", "DEA cocaine seizure").
+- Yapay zeka görseli yalnız gerçek görüntü bulunamayan yerlerde kullanılır. Harita, akış şeması, belge, zaman çizelgesi,
+  bağlantı panosu gibi kendi grafiklerimiz devam eder.
