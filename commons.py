@@ -223,6 +223,10 @@ def archive_search(query, limit=6):
         mp4 = [f for f in m.get("files", []) if f.get("name", "").endswith(".mp4")]
         if not mp4:
             continue
+        title = m.get("metadata", {}).get("title", ident)
+        words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 3]
+        if words and not any(w[:5] in (title + " " + str(m.get("metadata", {}).get("subject", ""))).lower() for w in words):
+            continue
         f = sorted(mp4, key=lambda x: -int(x.get("size", 0) or 0))[0]
         out.append({"title": m.get("metadata", {}).get("title", ident), "url": f"https://archive.org/download/{ident}/{f['name']}",
                     "page": f"https://archive.org/details/{ident}", "license": "Kamu malı (Prelinger Archives)",
@@ -246,10 +250,11 @@ def fetch_videos(spec, workdir, per_query=2, seg=9.0):
                 break
             start = max(3.0, (it.get("dur") or 60) * 0.3)
             out = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_v{len(got)}.mp4")
-            r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{start:.1f}", "-t", f"{seg}",
-                                "-i", it["url"], "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
+            r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-user_agent", UA,
+                                "-ss", f"{start:.1f}", "-t", f"{seg}", "-i", it["url"], "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
                                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out], capture_output=True, timeout=240)
             if r.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) < 200000:
+                print("video parçası alınamadı:", it["title"][:50], r.stderr.decode(errors="ignore")[-200:])
                 continue
             got.append({"path": out, "duration": seg, "video": True,
                         "credit": f"Video: {re.sub(r'^File:', '', it['title'])[:60]} — {it['author'][:45]}, {it['license']}, {it['page']}"})
