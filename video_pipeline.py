@@ -33,7 +33,7 @@ try:        # giriş süresi sabit intro dosyasından okunur (Furkan'ın yeni k�
                                             capture_output=True, text=True).stdout.strip()), 2) or 6.0
 except Exception:
     IDENT_SECONDS = 6.0
-END_TAIL = 3.0          # "Artık son tanık sizsiniz"den sonra görüntü ve fon müziği 3 sn'de yavaşça kararıp susar
+END_TAIL = 3.0          # kapanış cümlesinden sonra görüntü ve fon müziği 3 sn'de yavaşça kararıp susar
 UA = "Mozilla/5.0 (X11; Linux x86_64)"
 GENERIC_QUERIES = [
     "dark city night aerial", "courthouse exterior", "stack of documents desk", "bank building exterior",

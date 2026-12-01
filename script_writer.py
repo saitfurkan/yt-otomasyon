@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adım 2 - Senaryo yazıcı (Son Tanık).
+"""Adım 2 - Senaryo yazıcı (Sistemin Çarkı).
 
 Akış:
   1) topics.json içindeki "sistemin seçtiği konu"nun haber metinlerini indirir.
@@ -61,7 +61,7 @@ POLITICAL = ["imamoğlu", "erdoğan", "özgür özel", "bahçeli", "kılıçdaro
              "mansur yavaş", "demirtaş", "chp", "akp", "mhp", "dem parti",
              "cumhurbaşkan", "muhalefet", "iktidar", "milletvekili", "seçim"]
 
-SYSTEM = """Sen "Son Tanık" adlı Türkçe YouTube suç ve ceza kanalının yazarısın. Metni kanalın sahibi Furkan kendi sesiyle okuyacak. Metin Furkan'ın ağzından, birinci tekil kişiyle ("ben") çıkmış gibi yazılır.
+SYSTEM = """Sen "Sistemin Çarkı" adlı Türkçe YouTube suç ve ceza kanalının yazarısın. Metni kanalın sahibi Furkan kendi sesiyle okuyacak. Metin Furkan'ın ağzından, birinci tekil kişiyle ("ben") çıkmış gibi yazılır.
 
 FURKAN'IN ANLATIM TARZI
 - Metin, konuya özel ve her videoda yeni kurulmuş kısa, sert, hükmeden bir sözle açılır. Söz birinci tekil kişiyle, kendi cümlesi gibi çıkar ("derim", "bilirim" ya da doğrudan hüküm). Örnek kalıp: "Taşa kazınan silgiyle silinmez." Bu örneği ya da bilinen atasözlerini KOPYALAMA, konuya uygun yeni bir söz kur. "Derler", "denir" gibi başkasından aktaran kalıplar yok.
@@ -107,7 +107,7 @@ SECTIONS = [
     ("KİŞİLER VE KARŞILAŞTIRMA", "Haberde geçen en fazla 3 tanınmış kişi hakkında olgulardaki önemli ayrıntıları ver: kim olduğu, bu dosyadaki rolü, önceki davaları, şu anki durumu (tutuklu, ev hapsi, tahliye, sağlık gerekçesi). Olgularda benzer bir başka dosya ya da farklı uygulama varsa iki olguyu yan yana koy ve Furkan olarak keskin, kısa bir yorumla farkı göster (suç hükmü vermeden, işleyiş ve eşitlik üzerinden). Olgularda olmayan karşılaştırma uydurma; malzeme yoksa bu bölüm kısa kalsın. Önceki bölümlerde geçenleri tekrar etme.", 350, True),
     ("SORUŞTURMA VE SÜREÇ", "Savcılık ve mahkemeler ne yapmış, hangi adımlar atılmış, ne bekleniyor. Önceki bölümlerde geçmeyen olgulardan anlat.", 400, True),
     ("TARAFLAR VE NEDEN ÖNEMLİ", "Taraflar ne diyor (resmi açıklama, savunma, karşı görüş). Sonra sıradan insana etkisi. Yeni olgu yoksa kısa tut.", 250, True),
-    ("KAPANIŞ", "Önce tek cümleyle sıradaki gelişmeyi söyle. Sonra izleyiciye bu dosyaya özel, iki kelimeyle cevaplanabilecek TEK bir soru sor (örnek biçimler: dosyada en çok hangi nokta cevapsız kaldı, bu detayı biliyor musunuz, A mı B mi). Dava sürüyorsa 'suçlu mu' diye ASLA sorma. Metnin son cümlesi birebir şu olsun: Artık son tanık sizsiniz. Abone ol daveti ve özet yok.", 70, False),
+    ("KAPANIŞ", "Önce tek cümleyle sıradaki gelişmeyi söyle. Sonra izleyiciye bu dosyaya özel, iki kelimeyle cevaplanabilecek TEK bir soru sor (örnek biçimler: dosyada en çok hangi nokta cevapsız kaldı, bu detayı biliyor musunuz, A mı B mi). Dava sürüyorsa 'suçlu mu' diye ASLA sorma. Metnin son cümlesi birebir şu olsun: Çark dönmeye devam ediyor. Abone ol daveti ve özet yok.", 70, False),
 ]
 
 META_SCHEMA = """Sadece şu JSON nesnesini döndür:
@@ -869,7 +869,7 @@ def drop_initials(script):
     """İsim listesi / baş harfli kişi listesi içeren cümleleri siler. Paragrafı yalnızca
     silinecek cümle varsa yeniden kurar; [duraklama] işaretlerini korur."""
     def bad(sent):
-        if "Artık son tanık" in sent:
+        if "Artık son tanık" in sent or "Çark dönmeye devam" in sent:
             return False
         if len(re.findall(r"\b[A-ZÇĞİÖŞÜ]\.", sent)) >= 2:
             return True
@@ -926,7 +926,7 @@ def ground_filter(script, facts):
     paras = [p for p in script.split("\n\n") if p.strip()]
     out, dropped, bence = [], [], 3
     for i, para in enumerate(paras):
-        if i == 0 or "Artık son tanık sizsiniz" in para:
+        if i == 0 or ("Artık son tanık sizsiniz" in para or "Çark dönmeye devam" in para):
             out.append(para)
             continue
         sents = re.findall(r"[^.!?]+[.!?]+(?:\s*\[duraklama\])?|[^.!?]+$", para)
@@ -981,7 +981,7 @@ def finalize_script(key, models, script, facts):
                 "Bu senaryoda aynı bilgi birden fazla kez anlatılıyor. Aşağıdaki cümleler daha "
                 "önce anlatılanı tekrar ediyor: bunları SİL (yerine yeni bilgi ekleyemiyorsan "
                 "boş bırak, metin kısalsın). İlk anlatımı koru, akışın bozulmadığından emin ol. "
-                "Metnin ilk paragrafını (kanca) ve son cümlesini ('Artık son tanık sizsiniz.') "
+                "Metnin ilk paragrafını (kanca) ve son cümlesini ('Çark dönmeye devam ediyor.') "
                 "aynen koru.\n\nTEKRAR EDEN CÜMLELER:\n- " + "\n- ".join(rp[:25]), facts)))
         except GenerationFailed as e:
             log(f"   tekrar temizliği yapılamadı: {str(e)[:100]}")
@@ -1005,8 +1005,8 @@ def finalize_script(key, models, script, facts):
     if dropped:
         log(f"   {len(dropped)} kaynaksız cümle silindi")
         PIPE_DROPPED.extend(dropped)
-    if not script.rstrip().endswith("Artık son tanık sizsiniz."):
-        script = script.rstrip() + "\n\nArtık son tanık sizsiniz."
+    if not script.rstrip().endswith("Çark dönmeye devam ediyor."):
+        script = script.rstrip() + "\n\nÇark dönmeye devam ediyor."
     return script
 
 

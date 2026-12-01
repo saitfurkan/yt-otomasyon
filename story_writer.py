@@ -14,7 +14,7 @@ STORY_SECTIONS = [
     ("YÜKSELİŞ YA DA ÇÖKÜŞ", "Hikâyenin zirvesi ve çöküşü ya da yükselişi. Dönüm noktaları, tepkiler, ortaya çıkış anı.", 320, True),
     ("HESAP VE SONUÇ", "Hukuki ya da kurumsal sonuç: kararlar, cezalar, tazminatlar, itirazlar, taraflar ne dedi. Kesinleşmemiş her şeyi 'iddia', 'mahkemeye göre' diye kaynağa bağla. Furkan olarak adalet/eşitlik üzerinden keskin ama olguya dayalı bir yorum yap.", 300, True),
     ("BUGÜN", "Bugün ne durumda, ne değişti, bu hikâye bize ne öğretiyor (ders vaaz gibi olmasın, tek net cümle). Önceki bölümleri tekrar etme.", 220, True),
-    ("KAPANIŞ", "Bu hikâyeye özel, iki kelimeyle cevaplanabilecek TEK bir soru sor (A mı B mi, biliyor muydunuz). Kişi hakkında 'suçlu mu' diye sorma. Metnin son cümlesi birebir: Artık son tanık sizsiniz. Özet ve abone daveti yok.", 60, False),
+    ("KAPANIŞ", "Bu hikâyeye özel, iki kelimeyle cevaplanabilecek TEK bir soru sor (A mı B mi, biliyor muydunuz). Kişi hakkında 'suçlu mu' diye sorma. Metnin son cümlesi birebir: Çark dönmeye devam ediyor. Özet ve abone daveti yok.", 60, False),
 ]
 
 def wiki_text(lang, title):

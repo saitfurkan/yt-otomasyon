@@ -1,4 +1,4 @@
-# Son Tanık senaryo kuralları
+# Sistemin Çarkı senaryo kuralları
 
 Örnek alınacak senaryo: `hazir/08-segate-sinirsiz-operasyon.md` (biçim, ton, uzunluk, kaynak ve kontrol bölümleri).
 
@@ -10,7 +10,7 @@
 - Sade, günlük, sıcak konuşma Türkçesi. Kısa, söylemesi kolay cümleler; dili dolandıran kelime yok; dolgu yok.
 - Bütün sayılar rakamla (2013, 40 milyon dolar, 10 saat, 7'yi). Ondalıkta virgül (2,4 milyon). Binlik ayırıcı nokta (2.904).
 - ABONE ÇAĞRISI VİDEONUN ORTASINDA (sonunda DEĞİL): metnin yaklaşık %40-60'ında, bir merak/gerilim anının hemen ardından, tek-iki kısa cümle, doğal ve samimi; sonra hikâyeye hemen dön. Örnek: "Bu arada buraya kadar geldiysen, kanala abone olup videoyu beğenirsen bana çok destek olursun. Neyse, kaldığımız yerden devam edelim: ..." Her videoda kelimeleri biraz değiştir, kalıp gibi durmasın.
-- KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: "[duraklama] Artık son tanık sizsiniz." Kapanışta abone/beğen/destek çağrısı YOK.
+- KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: "[duraklama] Çark dönmeye devam ediyor." Kapanışta abone/beğen/destek çağrısı YOK.
 
 ## İki format
 1. TEK DOSYA: bir kişinin/olayın hikâyesi (ör. Segate).
@@ -41,7 +41,7 @@
 
 ## Biçim (video sistemi bunu okur)
 ```
-# Senaryo: <kısa başlık> (Son Tanık)
+# Senaryo: <kısa başlık> (Sistemin Çarkı)
 
 BAŞLIK: <YouTube başlığı, 70 karakteri geçmesin>
 KAPAK: <kapak yazısı, 2-4 kelime, BÜYÜK HARF>
@@ -49,7 +49,7 @@ AÇIKLAMA: <3-5 cümle YouTube açıklaması; sonunda "Videodaki bilgiler ... da
 GÖRSELLER: <Anahtar=İngilizce arama; ...> (gerçek yer/kurum görselleri için)
 KANCA: <hikâyenin anahtar kelimesi>
 ARAMA: <6-8 İngilizce stok video araması; ; ile ayrılmış, insan yüzü gerektirmeyen mekân/nesne>
-ETİKETLER: <virgülle 8-10 etiket, sonuncusu son tanık>
+ETİKETLER: <virgülle 8-10 etiket, sonuncusu sistemin çarkı>
 
 Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve kontrol listesi sonda.
 
@@ -61,7 +61,7 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 
 <12-15 paragraf, her biri 4-9 cümle, her biri [duraklama] ile biter>
 
-<kapanış paragrafı (düşündüren son cümle + soru + Artık son tanık sizsiniz.); abone çağrısı ortadaki bir paragrafın içinde>
+<kapanış paragrafı (düşündüren son cümle + soru + Çark dönmeye devam ediyor.); abone çağrısı ortadaki bir paragrafın içinde>
 
 ## Kaynaklar
 - ...
@@ -126,3 +126,11 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 6. İRONİK YAN YANA KOYMA: Failin kendi sözünü ver, hemen ardından gerçeği söyle. Sözler için [İFADE: kim | "söz"] işaretini kullan (ekranda tırnaklı ifade kartı olur; söz paragrafta da aynen geçsin). Kişi adı yerine rol yaz ("etkin pişmanlıktan yararlanan sanık").
 7. YAPIYI KİŞİLERLE ANLAT: Örgütü gruplarıyla ve rolleriyle tanıt (imamlar, bacılar, kardeşler gibi), [BAĞ: ...] panosuyla göster.
 8. YAVAŞ VE SOMUT SAHNE: "Marka bir araba kapıya getiriliyor. Biniyor. İstanbul trafiği..." gibi kısa, somut, şimdiki zamanda sahneler; sıfat yığını yok.
+
+## Kişiler ve isimler (Furkan, 1 Aralık 2026)
+- Videoda tek bir anlatı karakteriyle kalma: dosyadaki gerçek kişileri ADIYLA anlat. Lider, yöneticiler, kod adları, kilit isimler (örnek: Casperlar lideri "Hamuş" kod adlı İsmail Atız; Daltonlar lideri "Can Dalton" lakaplı Beratcan Gökdemir; Barış Boyun). İsimsiz anlatım olmaz.
+- Her kişiye ilk geçtiği yerde kısa bir kimlik ver (rolü, nerede olduğu, hakkındaki suçlama) ve [BAĞ] panosunda gerçek isimleriyle bağla.
+- Hukuki dil: yargılama sürüyorsa "iddianameye göre", "iddia edilen", "hakkında kırmızı bülten bulunan" de; kesin hüküm gibi yazma. Mahkûmiyet varsa yıl ve mahkemeyle söyle.
+- Çocuklar (18 yaş altı) asla adıyla ya da yüzüyle verilmez; yaş ve rol yeterli.
+- Kişi görselleri: yalnızca özgür lisanslı (Wikimedia Commons vb.) gerçek fotoğraf. Haber ajansı ve polis fotoğrafları telifli olduğu için kullanılmaz; yoksa isim kartı (siluet + ad + rol) kullanılır.
+- Kapanış imzası: "Çark dönmeye devam ediyor."
