@@ -85,20 +85,40 @@ def main():
     f.putalpha(f.getchannel("A").point(lambda v: int(v * 0.85)))
     f.save(os.path.join(D, "filigran.png"))
 
-    # kanal kapağı: 2560x1440; ad büyük ve ortada (güvenli alan 1546x423), arkada soluk çarklar, altta ince bilgi satırı
+    # kanal kapağı: profilden farklı; arka plan dosya duvarı (kanalın ilk kapağındaki duvar), koyu ve sönük.
+    # Ortadaki güvenli alanda (1546x423): solda renkli küçük çarklar, sağında MOB&COG ve ince bilgi satırı.
     W, H = 2560, 1440
-    b = bg(W, H, cx=0.5, cy=0.5, rx=0.4, ry=0.45, strength=0.6)
-    gb = ghost(fit(g, (1500, 1500)), 0.45, dark=0.5)
-    b.alpha_composite(gb, ((W - gb.width) // 2 + 380, (H - gb.height) // 2 - 40))
+    wall = os.path.join(HERE, "brand", "intro", "kapak_K1_ham.jpg")
+    if os.path.exists(wall):
+        wi = Image.open(wall).convert("RGB").resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3))
+        arr = np.asarray(wi).astype(np.float32)
+        gray = arr.mean(-1, keepdims=True)
+        arr = (arr * 0.55 + gray * 0.45) * 0.42                         # sönük ve karanlık
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        band = np.exp(-((yy - H / 2) / (H * 0.17)) ** 2)[..., None]     # yazının arkası daha koyu bant
+        vig = np.clip(1.25 - np.sqrt(((xx - W / 2) / (W * 0.6)) ** 2 + ((yy - H / 2) / (H * 0.65)) ** 2), 0.25, 1)[..., None]
+        arr = arr * vig * (1 - 0.6 * band)
+        b = Image.fromarray(arr.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    else:
+        b = bg(W, H)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    font = ImageFont.truetype(FB, 250)
-    word(d, W / 2, H / 2 - 30, ImageFont.truetype(FB, 300), 14, MARK)
-    fs = ImageFont.truetype(FB, 54)
-    spaced(d, (W / 2, H / 2 + 168), "HER 2 GÜNDE BİR  ·  12:00", fs, (200, 192, 182, 255), 9)
-    d.rectangle([W / 2 - 120, H / 2 + 112, W / 2 + 120, H / 2 + 116], fill=RED + (230,))
+    font = ImageFont.truetype(FB, 230)
+    tw = sum(d.textlength(c, font=font) + 12 for c in "MOB&COG") - 12
+    icon = fit(g, (330, 230))
+    gap = 60
+    x0 = (W - (icon.width + gap + tw)) / 2
+    lay.alpha_composite(icon, (int(x0), int(H / 2 - icon.height / 2 - 10)))
+    tx = x0 + icon.width + gap
+    word(d, tx + tw / 2, H / 2 - 40, font, 12, MARK)
+    d.rectangle([tx, H / 2 + 72, tx + 90, H / 2 + 77], fill=RED + (255,))
+    fs = ImageFont.truetype(FB, 50)
+    x = tx + 120
+    for c in "HER 2 GÜNDE BİR  ·  12:00":
+        d.text((x, H / 2 + 75), c, font=fs, fill=(205, 198, 188, 255), anchor="lm")
+        x += d.textlength(c, font=fs) + 8
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * 0.85)))
+    sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * 0.9)))
     b.alpha_composite(sh)
     b.alpha_composite(lay)
     b.convert("RGB").save(os.path.join(D, "banner.png"))
