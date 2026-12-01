@@ -2032,24 +2032,32 @@ def timed_clips(clips, groups, d):
     ai = [c for c in clips if not c.get("photo") and not c.get("card") and not c.get("video")]
     extras = [c for c in clips if c.get("photo") or c.get("card") or c.get("video")]
     slots = [[] for _ in groups]
+    loose = []
     for c in extras:
         gi = None
         key = (c.get("key") or c.get("trig") or "").lower()
         if key:
             gi = next((i for i, g in enumerate(groups) if key in g[0].lower()), None)
+        if gi is None and c.get("card"):
+            gi = len(groups) - 1
         if gi is None:
-            gi = (len(groups) - 1) if c.get("card") else 0
-        slots[gi].append(c)
-    out, last = [], None
+            loose.append(c)
+        else:
+            slots[gi].append(c)
+    # adı geçmeyen gerçek görüntüler: kendi görseli olmayan gruplara sırayla dağıt
+    empty = [i for i in range(len(groups)) if i >= len(ai) and not slots[i]]
+    for j, c in enumerate(loose):
+        tgt = empty[j] if j < len(empty) else (j % max(1, len(groups)))
+        slots[tgt].append(c)
+    out = []
     for i, (txt, a, b) in enumerate(groups):
         base = ai[i] if i < len(ai) else None
         items = ([base] if base else []) + slots[i]
-        if not items:
-            spare = [c for c in extras if not any(c is s for row in slots for s in row)]
-            items = spare[:1] or ([last] if last else (ai[-1:] or extras[:1]))
-        if not items:
-            continue
         span = max(0.1, b - a)
+        if not items:                     # bu grubun görseli yok: önceki görüntü biraz daha uzun kalır (tekrar yok)
+            if out:
+                out[-1]["dur"] += span
+            continue
         if base and slots[i]:
             shares = [0.5] + [0.5 / len(slots[i])] * len(slots[i])
         else:
@@ -2058,7 +2066,8 @@ def timed_clips(clips, groups, d):
             cc = dict(c)
             cc["dur"] = span * sh
             out.append(cc)
-        last = base or last
+    if not out and clips:
+        out = [dict(clips[0], dur=d)]
     tot = sum(c["dur"] for c in out) or 1.0
     for c in out:
         c["dur"] *= d / tot
@@ -2856,10 +2865,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     blk = [b for a, b in spans if a - 1 <= tm <= b + 1]
                     if blk:                        # o an bir şema ekrandaysa, şema biter bitmez göster
                         tm2 = max(blk) + 0.4
-                        if tm2 > tm + 30 or tm2 > vid_len - 6 or any(a - 1 <= tm2 <= b + 1 for a, b in spans):
+                        tm0 = min(a for a, b in spans if a - 1 <= tm <= b + 1) - 4.4   # ya da şemadan hemen önce
+                        free = lambda x: x > t_hook + 1 and x < vid_len - 6 and not any(a - 1 <= x <= b + 1 or a - 1 <= x + 4 <= b + 1 for a, b in spans)
+                        if free(tm0) and tm - tm0 <= 45:
+                            tm = tm0
+                        elif free(tm2) and tm2 - tm <= 60:
+                            tm = tm2
+                        else:
                             log(f"Kişi atlandı (ekran dolu): {nm} @{tm:.0f}s")
                             continue
-                        tm = tm2
                     cp = _ks.cutout(ph, os.path.join(GCACHE, "kesik"))
                     gp = os.path.join(workdir, "grafik", f"kisi{kn}.mov")
                     os.makedirs(os.path.dirname(gp), exist_ok=True)
