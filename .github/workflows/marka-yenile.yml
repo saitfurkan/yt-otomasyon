@@ -1,0 +1,43 @@
+name: Marka yenile
+on:
+  workflow_run:
+    workflows: ["Cark 3D"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  m:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg && pip install pillow numpy
+      - run: python marka_cark.py
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SECIM: H
+          HIZLI: "1"
+        run: python intro2.py
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          cid=$(cat .chat/id)
+          for f in profil banner filigran; do
+            curl -s -m 120 -F chat_id=$cid -F document=@brand/cark/$f.png -F "caption=Sistemin Çarkı: $f" https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument > /dev/null
+          done
+      - run: |
+          git config user.name otomasyon; git config user.email otomasyon@users.noreply.github.com
+          git add brand/cark brand/intro
+          git commit -m "Marka dosyalari ve intro yenilendi [skip ci]" || exit 0
+          git pull --rebase && git push
