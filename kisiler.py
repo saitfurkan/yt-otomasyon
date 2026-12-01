@@ -142,10 +142,14 @@ def _norm(s):
 
 def _wikidata(name):
     import urllib.parse
-    r = _json("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
-        {"action": "wbsearchentities", "search": name, "language": "tr", "format": "json", "type": "item", "limit": 3}))
-    for it in r.get("search", []):
-        if _norm(it.get("label", "")) != _norm(name):
+    found = []
+    for lang in ("tr", "en", "it", "es", "pt"):
+        r = _json("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "wbsearchentities", "search": name, "language": lang, "format": "json", "type": "item", "limit": 5}))
+        found += [x for x in r.get("search", []) if x["id"] not in {f["id"] for f in found}]
+    for it in found:
+        labels = [it.get("label", "")] + list((it.get("aliases") or []))
+        if _norm(name) not in [_norm(x) for x in labels] and _norm(it.get("match", {}).get("text", "")) != _norm(name):
             continue
         e = _json(f"https://www.wikidata.org/wiki/Special:EntityData/{it['id']}.json").get("entities", {}).get(it["id"], {})
         cl = e.get("claims", {})
@@ -172,8 +176,9 @@ def _wikidata(name):
 
 def _commons(name):
     import commons
-    for it in commons.search(name, limit=10, min_w=400, person=True)[:1]:
-        return it["url"], f"Wikimedia Commons — {it['author'][:60]}, {it['license']}, {it['page']}"
+    for q in (name, f'incategory:"{name}"'):
+        for it in commons.search(q, limit=15, min_w=400, person=(q == name))[:1]:
+            return it["url"], f"Wikimedia Commons — {it['author'][:60]}, {it['license']}, {it['page']}"
     return None
 
 
