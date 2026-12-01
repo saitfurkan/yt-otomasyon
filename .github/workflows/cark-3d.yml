@@ -1,0 +1,22 @@
+name: Cark 3D
+on:
+  workflow_dispatch:
+    inputs:
+      kare:
+        default: "48"
+      ornek:
+        default: "40"
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -y && sudo apt-get install -y blender && blender --version | head -1
+      - env:
+          ORNEK: ${{ inputs.ornek }}
+        run: blender -b -P cark3d.py -- cark_out ${{ inputs.kare }} 2>&1 | grep -v "^Fra:" | tail -60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cark
+          path: cark_out
