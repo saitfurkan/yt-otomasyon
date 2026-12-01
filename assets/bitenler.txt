@@ -12,3 +12,4 @@
 08-segate-sinirsiz-operasyon
 10-cocuk-tetikciler
 10-cocuk-tetikciler
+10-cocuk-tetikciler
