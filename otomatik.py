@@ -81,6 +81,10 @@ def main():
     if not sid:
         print("Üretilecek yeni senaryo yok.")
         return
+    if kanal.NOXA and not os.environ.get("YT_REFRESH_TOKEN"):
+        say("Noxa kanalının YouTube izni (YT_REFRESH_TOKEN_NOXA) henüz eklenmemiş. Kredi harcamamak için videoyu üretmedim. "
+            "İzni ekleyince bu senaryo otomatik sırada bekliyor olacak.")
+        return
     spath = os.path.join(kanal.HAZIR, sid + ".md")
     meta, paras, hook_n = vp.parse_script(spath)
     need = sum(len(p) for p in paras)
