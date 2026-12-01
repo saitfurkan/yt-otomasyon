@@ -180,6 +180,8 @@ def parse_diagrams(path):
 
 def parse_script(path, digits=False):
     txt = open(path, encoding="utf-8").read()
+    # kanal adı değişti (1 Aralık 2026): eski kapanış imzası her zaman yenisiyle okunur
+    txt = txt.replace("Artık son tanık sizsiniz.", "Çark dönmeye devam ediyor.").replace("(Son Tanık)", "(Sistemin Çarkı)")
     meta = {}
     for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "ARAMA", "KANCA", "MESAJ"):
         m = re.search(rf"^{key}:\s*(.+)$", txt, re.M)
