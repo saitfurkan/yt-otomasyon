@@ -9,7 +9,9 @@ TR = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiuCGIOSUAIU")
 
 
 def slug(s):
-    s = re.sub(r"\(.*?\)", " ", s).translate(TR).lower()
+    import unicodedata
+    s = re.sub(r"\(.*?\)", " ", s).translate(TR)
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
