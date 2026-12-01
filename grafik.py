@@ -990,3 +990,50 @@ def render_person(photo, cut, name, role, dur, W, H, out):
     pipe.stdin.close()
     pipe.wait()
     return out
+
+
+def render_person_sticker(photo, cut, name, dur, W, H, out):
+    """Görüntünün ÜSTÜNE çıkartma: arka planı silinmiş kişi (kalın beyaz kontur, gölge, hafif eğik) sağdan kayarak
+    gelir, altında adı yazan koyu etiket; arka plan saydam, alttaki görüntü akmaya devam eder."""
+    import numpy as np
+    k = W / 1920
+    if cut:
+        p = Image.open(cut).convert("RGBA")
+        ph = int(H * 0.56)
+        p = p.resize((max(1, int(p.width * ph / p.height)), ph), Image.LANCZOS)
+        arr = np.asarray(p).astype(np.float32)
+        l = arr[..., :3].mean(-1, keepdims=True) / 255
+        l = np.clip((l - 0.5) * 1.15 + 0.5, 0, 1)
+        arr[..., :3] = (1 - l) * np.array([18, 18, 22]) + l * np.array([240, 232, 220])
+        p = Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+        st = p.getchannel("A").filter(ImageFilter.MaxFilter(int(11 * k) | 1)).filter(ImageFilter.MaxFilter(int(9 * k) | 1))
+        card = Image.new("RGBA", p.size, (0, 0, 0, 0))
+        card.paste((246, 243, 236, 255), (0, 0), st)
+        card.alpha_composite(p)
+    else:
+        card = _sticker(photo, int(H * 0.34), k * 1.3, seed=7)
+    card = card.rotate(-4, expand=True, resample=Image.BICUBIC)
+    sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
+    sh.putalpha(card.getchannel("A").filter(ImageFilter.GaussianBlur(16 * k)).point(lambda v: int(v * 0.8)))
+    fn = ImageFont.truetype(FB, int(46 * k))
+    tag_w = int(ImageDraw.Draw(card).textlength(_up(name), font=fn) + 50 * k)
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        e_in = _ease(t / 0.45)
+        e_out = _ease((t - (dur - 0.45)) / 0.45) if t > dur - 0.45 else 0.0
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        x = int(W - card.width - 70 * k + (1 - e_in) * (card.width + 120 * k) + e_out * (card.width + 120 * k))
+        y = int(H - card.height - 110 * k)
+        img.alpha_composite(sh, (x + int(14 * k), y + int(18 * k)))
+        img.alpha_composite(card, (x, y))
+        d = ImageDraw.Draw(img)
+        tx, ty = x + card.width // 2 - tag_w // 2, y + card.height - int(10 * k)
+        A = int(255 * min(1.0, max(0.0, (t - 0.3) / 0.3)) * (1 - e_out))
+        d.rectangle([tx, ty, tx + tag_w, ty + int(64 * k)], fill=(12, 12, 14, int(A * 0.92)))
+        d.rectangle([tx, ty, tx + int(6 * k), ty + int(64 * k)], fill=RED + (A,))
+        d.text((tx + tag_w / 2 + 3 * k, ty + 32 * k), _up(name), font=fn, fill=CREAM + (A,), anchor="mm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out

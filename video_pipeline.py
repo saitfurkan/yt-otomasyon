@@ -2745,17 +2745,21 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                             _ks.auto(nm)
                 for nm in [x.strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
                     _ks.auto(nm)
-                for kn, (tm, ph, nm) in enumerate(_ks.mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:6]):
+                for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:14]):
                     if any(a - 1 <= tm <= b + 1 for a, b in spans):
                         continue
                     cp = _ks.cutout(ph, os.path.join(GCACHE, "kesik"))
                     gp = os.path.join(workdir, "grafik", f"kisi{kn}.mov")
                     os.makedirs(os.path.dirname(gp), exist_ok=True)
-                    rl = roles.get(_ks.slug(nm), "")
-                    grafik.render_person(ph, cp, nm, rl, 4.0, 1920, 1080, gp)
-                    sema_clips.append((gp, vmap(tm - 0.2)))
-                    spans.append((tm - 0.2, tm + 3.8))
-                    log(f"Kişi tanıtımı: {nm} @{tm:.0f}s ({'arka plan silindi' if cp else 'kart'})")
+                    if sira == 0:                  # ilk geçiş: tam ekran tanıtım
+                        grafik.render_person(ph, cp, nm, roles.get(_ks.slug(nm), ""), 4.0, 1920, 1080, gp)
+                        sema_clips.append((gp, vmap(tm - 0.2)))
+                        spans.append((tm - 0.2, tm + 3.8))
+                    else:                          # sonraki geçişler: görüntünün üstüne çıkartma
+                        grafik.render_person_sticker(ph, cp, nm, 4.0, 1920, 1080, gp)
+                        sema_clips.append((gp, vmap(tm - 0.2)))
+                        spans.append((tm - 0.2, tm + 3.8))
+                    log(f"Kişi {'tanıtımı' if sira == 0 else 'çıkartması'}: {nm} @{tm:.0f}s ({'arka plan silindi' if cp else 'kart'})")
             except Exception as e:
                 log(f"Kişi tanıtımı atlandı: {e}")
             gev = [(k, vmap(t), d) for k, t, d in grafik.detect(disp_words, disp_times)

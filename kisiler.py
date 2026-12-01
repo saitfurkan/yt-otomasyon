@@ -239,3 +239,34 @@ def auto(name):
     json.dump({"ad": clean, "yok": True}, open(mp, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Kişi fotoğrafı yok (özgür lisanslı): {clean}")
     return None
+
+
+def all_mentions(words, times, t_from, t_to, gap=25.0, per_person=4):
+    """Her kişinin konuşmada geçtiği anlar (aralarında en az gap sn): [(an, foto, ad, sira)] sira 0 = ilk geçiş."""
+    toks = [slug(w) for w in words]
+    out = []
+    for path, keys, meta in _all():
+        hits = []
+        for key in keys:
+            parts = [p for p in key.split("-") if p]
+            n = len(parts)
+            for i in range(len(toks) - n + 1):
+                ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
+                if t_from <= ti <= t_to and all(toks[i + j].startswith(parts[j]) for j in range(n)):
+                    hits.append(ti)
+            # soyadı tek başına da sayılır (ör. "Atız", "Gökdemir")
+            if n >= 2 and len(parts[-1]) >= 4:
+                for i in range(len(toks)):
+                    ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
+                    if t_from <= ti <= t_to and toks[i].startswith(parts[-1]):
+                        hits.append(ti)
+        last = None
+        sira = 0
+        for ti in sorted(set(hits)):
+            if last is None or ti - last >= gap:
+                out.append((ti, path, meta.get("ad") or os.path.basename(path), sira))
+                sira += 1
+                last = ti
+                if sira >= per_person:
+                    break
+    return sorted(out)
