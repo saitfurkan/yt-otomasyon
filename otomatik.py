@@ -9,6 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import kanal                      # önce kanal: ses/YouTube anahtarlarını ve görsel stilini ayarlar
 import elevenlabs_tts as et
 import yonetmen
 import telegram_intake as ti
@@ -19,9 +20,9 @@ def pick():
     arg = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SENARYO", "")).strip()
     if arg:
         return arg[:-3] if arg.endswith(".md") else arg
-    bf = os.path.join(HERE, "assets", "bitenler.txt")
+    bf = kanal.BITENLER
     done = set(open(bf).read().split()) if os.path.exists(bf) else set()
-    for f in sorted(os.listdir(os.path.join(HERE, "hazir"))):
+    for f in sorted(os.listdir(kanal.HAZIR)):
         if f.endswith(".md") and f[:-3] not in done:
             return f[:-3]
     return ""
@@ -43,7 +44,7 @@ def cached_voice(sid, paras, need):
         fs = [os.path.join(et.CACHE, f) for f in d["files"]]
         if all(os.path.exists(f) for f in fs):
             return fs, d.get("mood", "gerilim")
-    bf = os.path.join(HERE, "assets", "bitenler.txt")
+    bf = kanal.BITENLER
     done = open(bf).read().split() if os.path.exists(bf) else []
     # Eski "süresi uyan en yeni ses" tahmini yalnızca açıkça istenirse: metin değişmişse eski sesi almak
     # altyazı/ses uyumsuzluğu yaratır (30 Kasım Casperlar hatası).
@@ -75,12 +76,12 @@ def main():
     os.environ["TTS_SES"] = "1"                # klon ses: ağır mikrofon temizliği yerine hafif işlem
     cidf = os.path.join(HERE, ".chat", "id")
     chat = open(cidf).read().strip() if os.path.exists(cidf) else None
-    say = (lambda t: ti.say(chat, t)) if chat else print
+    say = (lambda t: ti.say(chat, kanal.ETIKET + t)) if chat else print
     sid = pick()
     if not sid:
         print("Üretilecek yeni senaryo yok.")
         return
-    spath = os.path.join(HERE, "hazir", sid + ".md")
+    spath = os.path.join(kanal.HAZIR, sid + ".md")
     meta, paras, hook_n = vp.parse_script(spath)
     need = sum(len(p) for p in paras)
     shutil.rmtree(ti.WORK, ignore_errors=True)

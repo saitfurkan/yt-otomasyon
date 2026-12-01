@@ -8,6 +8,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kanal
+
 
 def access_token():
     data = urllib.parse.urlencode({
@@ -27,7 +30,7 @@ def upload(path, title, description, tags, publish_at=None, shorts=False, thumb=
         status["publishAt"] = publish_at          # ISO 8601, örn. 2026-11-29T16:00:00Z
     description = description.encode("utf-8")[:4800].decode("utf-8", "ignore")      # YouTube sınırı 5000 BAYT (karakter değil)
     body = {"snippet": {"title": title[:100], "description": description, "tags": tags[:15],
-                        "categoryId": category, "defaultLanguage": "tr", "defaultAudioLanguage": "tr"},
+                        "categoryId": category, "defaultLanguage": kanal.LANG, "defaultAudioLanguage": kanal.LANG},
             "status": status}
     size = os.path.getsize(path)
     req = urllib.request.Request(
@@ -95,11 +98,11 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- yayın takvimi (2 günde 1 video)
-MAIN_H, MAIN_M = 9, 0         # 12:00 Türkiye (Furkan'ın isteği)
-S1_H, S1_M = 18, 30           # 21:30 Türkiye (ilk Short, video günü)
-SN_H, SN_M = 15, 0            # 18:00 Türkiye (diğer Short'lar, sonraki günler; ana videoyla çakışmasın)
+MAIN_H, MAIN_M = kanal.MAIN_HM      # MOB&COG: 12:00 Türkiye | Noxa: 12:00 New York
+S1_H, S1_M = kanal.S1_HM            # ilk Short, video günü
+SN_H, SN_M = kanal.SN_HM            # diğer Short'lar, sonraki günler; ana videoyla çakışmasın
 GAP_DAYS = 2
-YAYIN_GUNLERI = (0, 2, 4)     # Pazartesi, Çarşamba, Cuma (Furkan, 1 Aralık: haftada 3 video, 2 günde bir)
+YAYIN_GUNLERI = kanal.YAYIN_GUNLERI  # MOB&COG: Pzt/Çar/Cum | Noxa: Sal/Per/Cmt
 
 
 def next_day(after_date, inclusive=False):

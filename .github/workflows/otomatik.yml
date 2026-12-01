@@ -3,6 +3,10 @@ name: Otomatik video (klon ses)
 on:
   workflow_dispatch:
     inputs:
+      kanal:
+        description: "mobcog (Turkce) ya da noxa (Ingilizce)"
+        required: false
+        default: "mobcog"
       senaryo:
         description: "Senaryo adi (bos birakirsan siradaki)"
         required: false
@@ -71,6 +75,9 @@ jobs:
       - name: Uret ve yukle
         run: python otomatik.py
         env:
+          KANAL: ${{ github.event.inputs.kanal }}
+          ELEVENLABS_VOICE_ID_NOXA: ${{ secrets.ELEVENLABS_VOICE_ID_NOXA }}
+          YT_REFRESH_TOKEN_NOXA: ${{ secrets.YT_REFRESH_TOKEN_NOXA }}
           SENARYO: ${{ github.event.inputs.senaryo }}
           KREDISIZ: ${{ github.event.inputs.kredisiz }}
           HEMEN_YAYIN: ${{ github.event.inputs.hemen }}
@@ -107,5 +114,5 @@ jobs:
         continue-on-error: true
         run: |
           git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
-          git add assets/bitenler.txt 2>/dev/null || true
+          git add assets/bitenler.txt assets/noxa_bitenler.txt 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "bitenler" && git pull --rebase && git push)

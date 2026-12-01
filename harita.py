@@ -28,7 +28,7 @@ ALIAS = {
     "moskova": (55.75, 37.62), "roma": (41.90, 12.50), "napoli": (40.85, 14.27), "kalabriya": (38.91, 16.59),
     "sicilya": (37.60, 14.02), "palermo": (38.12, 13.36), "milano": (45.46, 9.19), "hong kong": (22.32, 114.17),
     "makao": (22.20, 113.55), "meksika": (23.6, -102.5), "kolombiya": (4.6, -74.1), "brezilya": (-14.2, -51.9),
-    "virjin adaları": (18.42, -64.64), "britanya virjin adaları": (18.42, -64.64), "panama": (8.98, -79.52),
+    "gioia tauro": (38.43, 15.90), "virjin adaları": (18.42, -64.64), "britanya virjin adaları": (18.42, -64.64), "panama": (8.98, -79.52),
     "new york": (40.71, -74.01), "amsterdam": (52.37, 4.90), "rotterdam": (51.92, 4.48), "anvers": (51.22, 4.40),
     "hamburg": (53.55, 9.99), "berlin": (52.52, 13.40), "frankfurt": (50.11, 8.68), "brüksel": (50.85, 4.35),
     "batum": (41.64, 41.64), "tiflis": (41.72, 44.79), "bakü": (40.41, 49.87), "kiev": (50.45, 30.52),
@@ -58,6 +58,12 @@ def _data():
         _CACHE["u"] = json.load(open(os.path.join(D, "ulkeler.json"), encoding="utf-8"))
         _CACHE["s"] = json.load(open(os.path.join(D, "sehirler.json"), encoding="utf-8"))
     return _CACHE["u"], _CACHE["s"]
+
+
+def _UP(t):
+    """Büyük harf: Türkçede i -> İ; Noxa (İngilizce) kanalında düz büyük harf."""
+    import kanal
+    return t.upper() if kanal.LANG == "en" else t.upper().replace("i", "İ")
 
 
 def locate(name):
@@ -227,8 +233,8 @@ def render_route(title, places, appear, dur, W, H, out):
             al = int(255 * min(1.0, p))
             name, sub = labs[i]
             tx, ty = lpos[i]
-            d.text((tx + 3, ty + 3), name.upper().replace("i", "İ"), font=fl, fill=(0, 0, 0, int(al * 0.8)))
-            d.text((tx, ty), name.upper().replace("i", "İ"), font=fl, fill=CREAM + (al,))
+            d.text((tx + 3, ty + 3), _UP(name), font=fl, fill=(0, 0, 0, int(al * 0.8)))
+            d.text((tx, ty), _UP(name), font=fl, fill=CREAM + (al,))
             if sub:
                 d.text((tx, ty + 52 * k * S), sub, font=fs, fill=(235, 150, 140, al))
         # rota üstünde akan nokta (son yer belirdikten sonra)
@@ -247,7 +253,7 @@ def render_route(title, places, appear, dur, W, H, out):
         if title:
             dd = ImageDraw.Draw(img)
             dd.rectangle([0, 0, W, 110 * k], fill=(0, 0, 0, 150))
-            dd.text((W / 2, 56 * k), title.upper().replace("i", "İ"), font=ft, fill=CREAM + (255,), anchor="mm")
+            dd.text((W / 2, 56 * k), _UP(title), font=ft, fill=CREAM + (255,), anchor="mm")
         a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
         if a < 1:
             img.putalpha(int(255 * a))

@@ -1,0 +1,34 @@
+name: Noxa uctan uca deneme (ucretsiz)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          pip install -U faster-whisper pillow av numpy opencv-python-headless
+          pip install "rembg[cpu]" || echo "arka plan silici kurulamadı"
+      - run: python noxa_selftest.py
+        env:
+          KANAL: noxa
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_IMAGE_MAX: "12"
+          LAND_W: "1280"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noxa-deneme
+          path: |
+            _out/video.mp4
+            _out/kapak.jpg
+            _out/short1.mp4

@@ -10,6 +10,10 @@ import subprocess
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+import sys as _sys
+_sys.path.insert(0, HERE)
+import kanal
+EN = kanal.LANG == "en"
 FB = os.path.join(HERE, "fonts", "BebasNeue-Regular.ttf")
 FPS = 30
 RED = (214, 52, 44)
@@ -23,10 +27,14 @@ ADET = ("kasa", "işlem", "ülke", "kişi", "hesap", "kart", "atm", "çekim", "k
 
 
 def _low(w):
+    if EN:
+        return w.lower().strip(".,;:!?…\"'()")
     return w.lower().replace("I", "ı").replace("İ", "i").strip(".,;:!?…\"'()")
 
 
 def _up(s):
+    if EN:
+        return s.upper()
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
@@ -42,7 +50,9 @@ def _num(tok):
 
 
 def _tr(n):
-    """Türkçe binlik ayırıcı: 40000000 -> 40.000.000"""
+    """Türkçe binlik ayırıcı: 40000000 -> 40.000.000 (İngilizcede 40,000,000)"""
+    if EN:
+        return f"{int(round(n)):,}"
     return f"{int(round(n)):,}".replace(",", ".")
 
 
@@ -50,6 +60,10 @@ def detect(words, times, min_gap=9.0, max_counters=12, max_stamps=6):
     """Altyazı kelimelerinden (rakamlı) olayları bulur: [(tür, başlangıç_sn, veri)]."""
     ev = []
     n = len(words)
+    if EN:
+        import dil
+        ev = dil.detect(words, times)
+        words = []                                      # Türkçe tarama atlanır, seyreltme aynen uygulanır
     for i, w in enumerate(words):
         v = _num(w)
         if v is None:
@@ -441,6 +455,8 @@ def parse_tag(kind, body):
 
 
 def _norm(w):
+    if EN:
+        return re.sub(r"[^a-z0-9]", "", w.lower())
     return re.sub(r"[^a-zçğıöşü0-9]", "", w.lower().replace("I", "ı").replace("İ", "i"))
 
 

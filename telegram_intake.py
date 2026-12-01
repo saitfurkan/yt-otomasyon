@@ -132,13 +132,17 @@ def publish(chat, spath, info, shorts_only=False):
             send_video(chat, s["file"], f"Short {n} | ses seviyesi {s.get('db')} dB")
     except Exception as e:
         print("önizleme gönderilemedi:", e)
+    import kanal
     os.makedirs(os.path.join(HERE, "assets"), exist_ok=True)
-    open(os.path.join(HERE, "assets", "bitenler.txt"), "a").write(os.path.basename(spath)[:-3] + "\n")
+    open(kanal.BITENLER, "a").write(os.path.basename(spath)[:-3] + "\n")
     meta = info["meta"]
     title = meta["BAŞLIK"]
-    desc = meta.get("AÇIKLAMA") or (title + "\n\nMOB&COG: Olanı değil, nasıl olduğunu anlatıyoruz.")
+    EN = kanal.LANG == "en"
+    desc = meta.get("AÇIKLAMA") or (title + ("\n\nNOXA: the hidden systems of the global underworld." if EN else
+                                             "\n\nMOB&COG: Olanı değil, nasıl olduğunu anlatıyoruz."))
     if info.get("credits"):
-        desc += "\n\nGörsel ve müzik kaynakları (Wikimedia Commons):"
+        desc += "\n\nImage, footage and music credits (Wikimedia Commons and archives):" if EN else \
+            "\n\nGörsel ve müzik kaynakları (Wikimedia Commons):"
         for cl in info["credits"]:             # açıklama 5000 bayt sınırını aşmasın
             if len((desc + "\n" + cl).encode("utf-8")) > 4200:
                 break
@@ -147,10 +151,11 @@ def publish(chat, spath, info, shorts_only=False):
         import kisiler as _ks
         kc = _ks.credits(open(spath, encoding="utf-8").read())
         if kc:
-            desc += "\n\nGörseller:\n" + "\n".join(kc)
+            desc += ("\n\nPhotos:\n" if EN else "\n\nGörseller:\n") + "\n".join(kc)
     except Exception as e:
         print("kişi kaynakları:", e)
-    tags = [t.strip() for t in meta.get("ETİKETLER", "mob&cog,gerçek hikaye,belgesel").split(",") if t.strip()]
+    tags = [t.strip() for t in meta.get("ETİKETLER", "noxa,true crime,documentary,organized crime" if EN else
+                                        "mob&cog,gerçek hikaye,belgesel").split(",") if t.strip()]
     if all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
         import youtube_upload as yu
         lines = []
@@ -173,7 +178,7 @@ def publish(chat, spath, info, shorts_only=False):
                 if s.get("db", 0) < -40:
                     lines.append(f"Short {n}: sessiz çıktığı için YÜKLENMEDİ ({s.get('db')} dB)")
                     continue
-                sv = yu.upload(s["file"], f"{s['hint']}... #Shorts"[:95], f"Hikâyenin tamamı: https://youtu.be/{vid}\n\n" + desc + "\n#Shorts", tags + ["shorts"],
+                sv = yu.upload(s["file"], f"{s['hint']}... #Shorts"[:95], (f"Full story: https://youtu.be/{vid}\n\n" if EN else f"Hikâyenin tamamı: https://youtu.be/{vid}\n\n") + desc + "\n#Shorts", tags + ["shorts"],
                                publish_at=(plan[n] if not shorts_only and n < len(plan) else
                                            (None if os.environ.get("HEMEN_YAYIN") == "1" else next_slot(n))))
                 lines.append(f"Short {n}: https://youtu.be/{sv}")
@@ -182,7 +187,8 @@ def publish(chat, spath, info, shorts_only=False):
             say(chat, "\n".join(lines) + "\nYouTube yükleme hatası: " + str(e)[:500])
             raise
     else:
-        say(chat, "Video hazır ama YouTube anahtarları yok, yüklenmedi.")
+        say(chat, kanal.ETIKET + ("Video hazır ama Noxa kanalının YouTube izni (YT_REFRESH_TOKEN_NOXA) henüz yok, yüklenmedi."
+                                  if EN else "Video hazır ama YouTube anahtarları yok, yüklenmedi."))
 
 
 def main():

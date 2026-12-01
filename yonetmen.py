@@ -46,7 +46,7 @@ def direct(paras, topic=""):
         models = sorted(sw.model_candidates(key), key=lambda m: "lite" in m)
         listing = "\n\n".join(f"<<{i + 1}>>\n{p}" for i, p in enumerate(paras))
         prompt = (
-            f"Konu: {topic}. Aşağıda bir Türkçe belgesel/suç hikâyesi anlatımı var. Sen seslendirme yönetmenisin. "
+            f"Konu: {topic}. Aşağıda bir {'İngilizce' if os.environ.get('KANAL', '').lower() == 'noxa' else 'Türkçe'} belgesel/suç hikâyesi anlatımı var. Sen seslendirme yönetmenisin. "
             "Her cümlenin BAŞINA, o cümlenin anlamına ve o anki sahnenin duygusuna uygun TEK bir İngilizce okuma "
             f"talimatı köşeli parantez içinde ekle. Sadece şu etiketleri kullan: {', '.join('[' + t + ']' for t in TAGS)}. "
             "Kurallar: kelimelere, noktalamaya, sıraya ASLA dokunma, hiçbir şey ekleme ya da silme; sadece etiket ekle. "

@@ -13,6 +13,9 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+import sys
+sys.path.insert(0, HERE)
+import kanal
 CACHE = os.path.join(HERE, ".tts")
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_v4")          # B ayarı: duygu talimatlı v4
 FALLBACK = "eleven_multilingual_v2"                             # v4 olmazsa otomatik geçilen model
@@ -78,7 +81,7 @@ def synth(text, out_path, prev_text="", next_text="", prev_ids=None, model=None)
         return out_path, 0
     k, v = _key()
     body = {
-        "text": text_in, "model_id": model, "language_code": "tr",
+        "text": text_in, "model_id": model, "language_code": kanal.LANG,
         "voice_settings": {"stability": STABILITY, "similarity_boost": SIMILARITY, "style": STYLE,
                            "use_speaker_boost": True, "speed": SPEED},
     }

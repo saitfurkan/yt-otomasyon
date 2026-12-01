@@ -97,6 +97,55 @@ def save_photos(cid):
         say(cid, "📸 Kaydedildi: " + ", ".join(saved) + ". Bu kişiler videoda geçince panoda ve kapakta kullanılacak.")
 
 
+PICK_NOXA = re.compile(r"^\s*/?n\s*[-#.]?\s*([1-9])\s*$", re.I)
+KANALLAR = [
+    # (ad, gönderim kaydı, seçim klasörü, cevap kalıbı, onay metni)
+    ("mobcog", os.path.join(HERE, "konular", "gonderim.json"), os.path.join(HERE, "konular", "secim"), PICK,
+     "Video hazırlanıp YouTube'da sıradaki boş güne zamanlanacak (Pazartesi, Çarşamba, Cuma 12:00, Türkiye saati)."),
+    ("noxa", os.path.join(HERE, "noxa", "konular", "gonderim.json"), os.path.join(HERE, "noxa", "konular", "secim"), PICK_NOXA,
+     "Senaryo İngilizce yazılacak; video Noxa kanalında sıradaki boş güne zamanlanacak "
+     "(Salı, Perşembe, Cumartesi 12:00 New York = 20:00 Türkiye saati)."),
+]
+
+
+def handle(cid, ups, ad, gp, sdir, pick_re, when_txt):
+    if not os.path.exists(gp):
+        print(f"seçim ({ad}): gönderilmiş liste yok")
+        return
+    g = json.load(open(gp))
+    stem = os.path.basename(g["dosya"])[:-3]
+    sp = os.path.join(sdir, stem + ".json")
+    if os.path.exists(sp):
+        print(f"seçim ({ad}): bu liste için seçim zaten var")
+        return
+    lst = topics(os.path.join(HERE, g["dosya"]))
+    etiket = "[NOXA] " if ad == "noxa" else ""
+    for u in ups:
+        m = u.get("message") or {}
+        if str(m.get("chat", {}).get("id")) != cid or m.get("date", 0) <= g["zaman"]:
+            continue
+        pm = pick_re.match(m.get("text") or "")
+        if not pm:
+            continue
+        n = int(pm.group(1))
+        if n not in lst:
+            say(cid, f"{etiket}Listede {n} numara yok. 1-{max(lst)} arasında bir numara yaz.")
+            continue
+        rec = {"dosya": g["dosya"], "secim": n, "baslik": lst[n]["baslik"], "ozet": lst[n]["metin"].strip(),
+               "zaman": m["date"], "durum": "bekliyor", "kanal": ad}
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        json.dump(rec, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        subprocess.run(["git", "add", sp], check=True)
+        subprocess.run(["git", "-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com",
+                        "commit", "-m", f"Konu secildi ({ad}): {stem} #{n}"], check=True)
+        subprocess.run("git pull --rebase && git push", shell=True, check=True)
+        say(cid, f"{etiket}✅ {n} numarayı seçtin: {lst[n]['baslik']}\n\nŞimdi araştırıp senaryosunu yazıyorum. "
+                 f"{when_txt} Önizlemeler buraya gelecek. Başka bir şey yapmana gerek yok.")
+        print("seçim kaydedildi:", rec)
+        return
+    print(f"seçim ({ad}): yeni cevap yok")
+
+
 def main():
     cidf0 = os.path.join(HERE, ".chat", "id")
     if TOKEN and os.path.exists(cidf0):
@@ -104,45 +153,17 @@ def main():
             save_photos(open(cidf0).read().strip())
         except Exception as e:
             print("fotoğraf kaydı:", e)
-    gp = os.path.join(HERE, "konular", "gonderim.json")
     cidf = os.path.join(HERE, ".chat", "id")
-    if not (TOKEN and os.path.exists(gp) and os.path.exists(cidf)):
-        print("seçim: gönderilmiş liste ya da sohbet yok")
+    if not (TOKEN and os.path.exists(cidf)):
+        print("seçim: sohbet yok")
         return
     cid = open(cidf).read().strip()
-    g = json.load(open(gp))
-    stem = os.path.basename(g["dosya"])[:-3]
-    sp = os.path.join(HERE, "konular", "secim", stem + ".json")
-    if os.path.exists(sp):
-        print("seçim: bu liste için seçim zaten var")
-        return
-    lst = topics(os.path.join(HERE, g["dosya"]))
     ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
-    for u in ups:
-        m = u.get("message") or {}
-        if str(m.get("chat", {}).get("id")) != cid or m.get("date", 0) <= g["zaman"]:
-            continue
-        pm = PICK.match(m.get("text") or "")
-        if not pm:
-            continue
-        n = int(pm.group(1))
-        if n not in lst:
-            say(cid, f"Listede {n} numara yok. 1-{max(lst)} arasında bir numara yaz.")
-            continue
-        rec = {"dosya": g["dosya"], "secim": n, "baslik": lst[n]["baslik"], "ozet": lst[n]["metin"].strip(),
-               "zaman": m["date"], "durum": "bekliyor"}
-        os.makedirs(os.path.dirname(sp), exist_ok=True)
-        json.dump(rec, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        subprocess.run(["git", "add", sp], check=True)
-        subprocess.run(["git", "-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com",
-                        "commit", "-m", f"Konu secildi: {stem} #{n}"], check=True)
-        subprocess.run("git pull --rebase && git push", shell=True, check=True)
-        say(cid, f"✅ {n} numarayı seçtin: {lst[n]['baslik']}\n\nŞimdi araştırıp senaryosunu yazıyorum. "
-                 "Video hazırlanıp YouTube'da sıradaki boş güne zamanlanacak (Pazartesi, Çarşamba, Cuma 12:00, Türkiye saati). "
-                 "Önizlemeler buraya gelecek. Başka bir şey yapmana gerek yok.")
-        print("seçim kaydedildi:", rec)
-        return
-    print("seçim: yeni cevap yok")
+    for ad, gp, sdir, pick_re, when_txt in KANALLAR:
+        try:
+            handle(cid, ups, ad, gp, sdir, pick_re, when_txt)
+        except Exception as e:
+            print(f"seçim ({ad}) hatası:", e)
 
 
 if __name__ == "__main__":

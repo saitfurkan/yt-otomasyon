@@ -4,6 +4,9 @@ import json, os, time, urllib.error, urllib.parse, urllib.request
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 CID, CSEC = os.environ["YT_CLIENT_ID"].strip(), os.environ["YT_CLIENT_SECRET"].strip()
+NOXA = os.environ.get("KANAL", "").strip().lower() == "noxa"
+SECRET = "YT_REFRESH_TOKEN_NOXA" if NOXA else "YT_REFRESH_TOKEN"
+KANAL_AD = "NOXA" if NOXA else "MOB&COG"
 
 
 def tg(method, **p):
@@ -31,14 +34,23 @@ if "device_code" not in dc:
     tg("sendMessage", chat_id=chat, text="Google hatası: " + json.dumps(dc)[:500])
     raise SystemExit(dc)
 tg("sendMessage", chat_id=chat, text=f"YouTube izni için: google.com/device adresine git, bu kodu yaz: {dc['user_code']}\n"
-   "Kanalının hesabıyla giriş yap ve izin ver. 15 dakikan var.")
+   f"Google hesabınla giriş yap. Hesap/kanal seçme ekranı çıkarsa {KANAL_AD} kanalını seç ve izin ver. 15 dakikan var.")
 end = time.time() + 900
 while time.time() < end:
     time.sleep(max(5, dc.get("interval", 5)))
     r = post("https://oauth2.googleapis.com/token", client_id=CID, client_secret=CSEC, device_code=dc["device_code"],
              grant_type="urn:ietf:params:oauth:grant-type:device_code")
     if "refresh_token" in r:
-        tg("sendMessage", chat_id=chat, text="Tamam! Bu kodu GitHub'da YT_REFRESH_TOKEN adıyla secret olarak ekle:")
+        try:                                     # hangi kanala izin verildi? yanlış kanal seçilmesin
+            rq = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                                        headers={"Authorization": "Bearer " + r["access_token"]})
+            ad = json.load(urllib.request.urlopen(rq, timeout=40))["items"][0]["snippet"]["title"]
+        except Exception:
+            ad = "?"
+        tg("sendMessage", chat_id=chat, text=f"İzin verilen kanal: {ad}\n"
+           + ("" if ad.strip().upper().startswith(KANAL_AD.split("&")[0]) else
+              f"DİKKAT: Bu {KANAL_AD} değil gibi görünüyor. Yanlış kanalsa bu kodu kaydetme, işi tekrar çalıştır.\n")
+           + f"Bu kodu GitHub'da {SECRET} adıyla secret olarak ekle:")
         tg("sendMessage", chat_id=chat, text=r["refresh_token"])
         print("token gönderildi")
         break

@@ -30,8 +30,8 @@ jobs:
               data = urllib.parse.urlencode({"chat_id": cid, "text": txt[i:i+3900]}).encode()
               print(urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", data=data, timeout=30).status)
           import time
-          json.dump({"dosya": sys.argv[1], "zaman": int(time.time())}, open("konular/gonderim.json", "w"))
+          json.dump({"dosya": sys.argv[1], "zaman": int(time.time())}, open(os.path.join(os.path.dirname(sys.argv[1]), "gonderim.json"), "w"))
           PY
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add konular/gonderim.json
+          git add "$(dirname "$f")/gonderim.json"
           git diff --cached --quiet || (git commit -m "Konu listesi gonderildi" && git pull --rebase && git push)

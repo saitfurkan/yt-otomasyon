@@ -16,6 +16,11 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import kanal
+EN = kanal.LANG == "en"
+if EN:
+    import dil
 FONT_SANS = "DejaVu Sans"
 FONT_BOLD_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
 FONT_SERIF_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
@@ -26,7 +31,7 @@ FONT_CINZEL = os.path.join(_FD, "Montserrat.ttf")
 FONT_ELEGANT = os.path.join(_FD, "AbrilFatface-Regular.ttf") if os.path.exists(os.path.join(_FD, "AbrilFatface-Regular.ttf")) else FONT_SERIF_BOLD
 IDENT_SECONDS = 6.0
 try:        # giriş süresi sabit intro dosyasından okunur (Furkan'ın yeni kısa girişi 3 sn)
-    _fi = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "intro.mp4")
+    _fi = kanal.INTRO
     if os.path.exists(_fi) and not os.environ.get("ESKI_INTRO"):
         import subprocess as _sp
         IDENT_SECONDS = round(float(_sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", _fi],
@@ -65,11 +70,15 @@ def duration(path):
 
 
 def tr_lower(s):
+    if EN:
+        return s.lower()
     return s.replace("İ", "i").replace("I", "ı").lower()
 
 
 def norm_word(w):
     t = re.sub(r"[^\w]", "", tr_lower(w))
+    if EN and t.isdigit() and len(t) <= 6:
+        return dil.norm_digit(t)
     if t.isdigit() and len(t) <= 6:           # Whisper rakamla yazarsa tek kelimelik okunuşa çevir (90 -> doksan)
         try:
             ww = tr_num_words(int(t))
@@ -118,6 +127,8 @@ _ORD_SUFFIX = {"bir": "birinci", "iki": "ikinci", "üç": "üçüncü", "dört":
 
 def spoken_numbers(text):
     """Rakamları okunuşa çevirir (hizalama ve altyazı için); ekranda/Telegram'da rakamlar kalır."""
+    if EN:
+        return dil.spoken_numbers(text)
     def ordinal(m):
         words = tr_num_words(int(m.group(1))).split()
         words[-1] = _ORD_SUFFIX.get(words[-1], words[-1])
@@ -163,7 +174,7 @@ def parse_diagrams(path):
     body = m.group(1) if m else txt
     out, pending, n = [], [], 0
     for p in [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]:
-        if p.startswith("[SON TANIK"):
+        if p.startswith(("[SON TANIK", "[NOXA INTRO")):
             continue
         tags = [grafik.parse_tag(k, b) for k, b in grafik.SEMA_RE.findall(p)]
         rest = re.sub(r"\[[^\]]*\]", "", p).strip()
@@ -197,7 +208,7 @@ def parse_script(path, digits=False):
     hook_n = 1
     clean = []
     for i, p in enumerate(paras):
-        if p.startswith("[SON TANIK"):
+        if p.startswith(("[SON TANIK", "[NOXA INTRO")):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
@@ -292,7 +303,7 @@ def transcribe(wav, prompt=""):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
                          capture_output=True, check=True).stdout
     audio = np.frombuffer(raw, dtype=np.float32)
-    segs, _ = model.transcribe(audio, language="tr", word_timestamps=True, vad_filter=True,
+    segs, _ = model.transcribe(audio, language=kanal.LANG, word_timestamps=True, vad_filter=True,
                                initial_prompt=prompt[:400] or None, beam_size=5,
                                condition_on_previous_text=False, compression_ratio_threshold=2.0,
                                repetition_penalty=1.1, temperature=[0.0, 0.2, 0.4])
@@ -404,7 +415,7 @@ def apply_cuts(wav, cuts, out_wav):
     return out_wav
 
 
-FILLER_RE = re.compile(r"^(ı+h*|i+h+|ı+m+|a+h+|e+h+|e{2,}|u+h*|o{2,}h*|h+m+|m{2,}|hı+|öh+|ah|uh|eh|oh)$")
+FILLER_RE = re.compile(r"^(u+m+|e+r+m*|ı+h*|i+h+|ı+m+|a+h+|e+h+|e{2,}|u+h*|o{2,}h*|h+m+|m{2,}|hı+|öh+|ah|uh|eh|oh)$")
 
 
 def find_fillers(wav, wh, script_words):
@@ -556,12 +567,56 @@ def add_outro(final, workdir, sec=5.0):
     font = ImageFont.truetype(os.path.join(_FD, "BebasNeue-Regular.ttf"), int(150 * k))
     parts = [("MOB", (245, 242, 236)), ("&", (170, 160, 150)), ("COG", (226, 38, 38))]
     tr = int(10 * k)
+    if EN:                                          # NOXA: beyaz yazı + kırmızı kare (logo ile aynı)
+        return _add_outro_noxa(final, workdir, sec, im, d, vw, vh, k)
     w = sum(d.textlength(c, font=font) + tr for t, _ in parts for c in t) - tr
     x = (vw - w) / 2
     for t, col in parts:
         for c in t:
             d.text((x, vh / 2), c, font=font, fill=col, anchor="lm")
             x += d.textlength(c, font=font) + tr
+    png = os.path.join(workdir, "outro.png")
+    im.save(png)
+    outro = os.path.join(workdir, "outro.mp4")
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", png,
+         "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{sec}",
+         "-vf", f"fade=t=in:st=0.6:d=1.8,fade=t=out:st={sec - 1.2:.2f}:d=1.1,format=yuv420p",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "160k", "-shortest", outro])
+    out = final[:-4] + "_son.mp4"
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", final, "-i", outro, "-filter_complex",
+         "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264",
+         "-preset", "veryfast", "-crf", "20", "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out])
+    shutil.move(out, final)
+    return final
+
+
+def _noxa_wordmark(d, cx, cy, size, white=(242, 242, 244), red=(200, 22, 30)):
+    """NOXA yazısı + sağ altta kırmızı kare (kanal logosu ile aynı); (cx, cy) merkez."""
+    from PIL import ImageFont
+    f = ImageFont.truetype(os.path.join(_FD, "Montserrat.ttf"), size)
+    try:
+        f.set_variation_by_axes([800])
+    except Exception:
+        pass
+    sp = int(size * 0.13)
+    ws = [d.textbbox((0, 0), c, font=f) for c in "NOXA"]
+    tw = sum(b[2] - b[0] for b in ws) + sp * 3
+    sq, gap = int(size * 0.17), int(size * 0.1)
+    bN = ws[0]
+    th = bN[3] - bN[1]
+    x = cx - (tw + gap + sq) / 2
+    y = cy - th / 2
+    for c, b in zip("NOXA", ws):
+        d.text((x - b[0], y - b[1]), c, font=f, fill=white)
+        x += b[2] - b[0] + sp
+    x += gap - sp
+    d.rectangle([x, y + th - sq, x + sq, y + th], fill=red)
+
+
+def _add_outro_noxa(final, workdir, sec, im, d, vw, vh, k):
+    d.rectangle([0, 0, vw, vh], fill=(12, 12, 14))
+    _noxa_wordmark(d, vw / 2, vh / 2, int(170 * k))
     png = os.path.join(workdir, "outro.png")
     im.save(png)
     outro = os.path.join(workdir, "outro.mp4")
@@ -742,6 +797,8 @@ def display_map(paras_raw, paras_spoken):
     for raw, sp in zip(paras_raw, paras_spoken):
         sp_words = sp.split()
         toks = raw.split()
+        if EN:
+            toks = dil.merge_tokens(toks)
         exp, own = [], []                       # açılmış okunuş kelimeleri ve her birinin ait olduğu ham kelime
         for ti, t in enumerate(toks):
             for w in (spoken_numbers(t).split() or [t]):
@@ -1010,8 +1067,11 @@ def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
                 "anlatılırken fotoğrafların, ip ve yapışkan notların asılı olduğu, renkli ışıkla aydınlanmış bir SORUŞTURMA DUVARI; "
                 "arada nefes veren DETAY planları (yapraklar arasından süzülen ışık, boş bir malikânenin kapısı, masada duran telefon, "
                 "dosya sayfalarını çeviren eller, terk edilmiş bir oda) kullan. Işık sinematik ve renkli olsun; düz, stüdyo gibi değil.\n"
+                + ("DETAY: Her tarif 35-60 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı ve kompozisyonu yaz. Bu sahneler "
+                   "FOTOĞRAF DEĞİL, mürekkep çizimi (editorial ink illustration) olarak çizilecek: kamera/objektif yazma, "
+                   "çizgi roman karesi gibi güçlü bir kompozisyon tarif et.\n" if EN else
                 "DETAY: Her tarif 35-60 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı (kaynağı ve rengi), kamera açısı ve "
-                "objektifi (ör. 35mm, 85mm macro) yaz. Gerçek bir belgesel fotoğrafı gibi.\n"
+                "objektifi (ör. 35mm, 85mm macro) yaz. Gerçek bir belgesel fotoğrafı gibi.\n") +
                 "Kişiler geçtiğinde aşağıdaki SABİT görünüm tarifini kelimesi kelimesine sahnenin içine yaz:\n"
                 f"{cast_txt or '- (sabit kişi yok)'}\n"
                 "Gerçek kişilerin yüzlerini, ünlüleri, marka ve logoları adıyla anlatma (kişileri arkadan, silüetle, elleriyle göster). "
@@ -1495,6 +1555,8 @@ def mix_clips(scenes, queries, orientation, workdir, tag, d, used, search, photo
     n_ai = min(10, len(scenes)) if scenes else 0          # sahne planındaki her cümle grubu için bir görsel
     if photos:                                             # Furkan: gerçek görsel/video öncelikli, yapay zeka azalır
         n_ai = max(1 if len(photos) < 2 else 0, n_ai - len(photos))
+        if EN:                                             # Noxa: gerçek görüntü varsa çizim yalnız eksik kalan süreye
+            n_ai = max(0, min(n_ai, total_n - len(photos)))
     ai = ai_clips(scenes, orientation, workdir, tag, n_ai, stockq, used)
     vids = []
     if os.environ.get("STOK_VIDEO") == "1":      # alakasız stok görüntü sorun çıkardı: varsayılan kapalı
@@ -1594,7 +1656,7 @@ def make_message_card(sender, texts, dest, W=3840, H=2160):
     d.ellipse([sx0 + 62 * s, sy0 + 98 * s, sx0 + 118 * s, sy0 + 154 * s], fill=(96, 110, 128, 255))
     d.text((sx0 + 90 * s, sy0 + 126 * s), (sender[:1] or "?").upper(), font=F(26), fill=(240, 244, 248, 255), anchor="mm")
     d.text((sx0 + 136 * s, sy0 + 112 * s), sender[:18], font=F(26, 700), fill=(240, 244, 248, 255), anchor="lm")
-    d.text((sx0 + 136 * s, sy0 + 142 * s), "çevrimiçi", font=F(18), fill=(120, 200, 150, 255), anchor="lm")
+    d.text((sx0 + 136 * s, sy0 + 142 * s), ("online" if EN else "çevrimiçi"), font=F(18), fill=(120, 200, 150, 255), anchor="lm")
     # mesaj balonları (gelen)
     y = sy0 + 220 * s
     fnt = F(31, 500)
@@ -1620,7 +1682,7 @@ def make_message_card(sender, texts, dest, W=3840, H=2160):
         d.text((x0 + bw - 16 * s, y + bh - 14 * s), f"23:{38 + n_:02d}", font=F(15), fill=(140, 152, 160, 255), anchor="rm")
         y += bh + 18 * s
     d.rounded_rectangle([sx0 + 20 * s, sy1 - 100 * s, sx1 - 90 * s, sy1 - 36 * s], int(32 * s), fill=(32, 44, 51, 255))
-    d.text((sx0 + 50 * s, sy1 - 68 * s), "Mesaj", font=F(21), fill=(130, 142, 150, 255), anchor="lm")
+    d.text((sx0 + 50 * s, sy1 - 68 * s), ("Message" if EN else "Mesaj"), font=F(21), fill=(130, 142, 150, 255), anchor="lm")
     d.ellipse([sx1 - 78 * s, sy1 - 100 * s, sx1 - 18 * s, sy1 - 40 * s], fill=(0, 168, 132, 255))
     # perspektif: hafif sağa dönük, öne eğik
     src = np.float32([[0, 0], [pw, 0], [pw, ph], [0, ph]])
@@ -1681,7 +1743,15 @@ def auto_cards(paras, workdir, W, H):
         dest = os.path.join(workdir, f"auto_{k}.jpg")
         try:
             nm = re.search(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,})\b[\"”]?\s+diye", p)
-            if "mesaj" in low or "yazıyor" in low:
+            if EN:
+                nm = re.search(r"\b([A-Z][a-z]{2,})\s+(?:texted|wrote|messaged)", p)
+                if re.search(r"\b(text|texted|message|messaged|whatsapp|wrote)\b", low):
+                    make_message_card(nm.group(1) if nm else "Unknown number", [q], dest, W, H)
+                elif re.search(r"indictment|report|ruling|verdict|transcript|wiretap|court filing", low):
+                    make_document_card("From the indictment" if "indictment" in low else "From the file", q, dest, W, H)
+                else:
+                    continue
+            elif "mesaj" in low or "yazıyor" in low:
                 make_message_card(nm.group(1) if nm else "Bilinmeyen numara", [q], dest, W, H)
             elif re.search(r"iddianame|rapor|karar|tutanak", low):
                 make_document_card("İddianameden" if "iddianame" in low else "Belgeden", q, dest, W, H)
@@ -1720,7 +1790,7 @@ def pick_photos(photo_map, text, uses, limit=3):
     pool = [it for items in photo_map.values() for it in items if not uses.get(it["path"])]
     pool.sort(key=lambda it: 0 if it.get("video") else 1)
     for it in pool:
-        if len(got) >= min(limit, 2):
+        if len(got) >= (limit if EN else min(limit, 2)):
             break
         take(it, "")
     return got
@@ -1819,6 +1889,8 @@ MONTHS = "ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kas�
 
 def key_caption(text):
     """Paragraftan ekrana yazılacak kısa künye: tarih ya da büyük rakam."""
+    if EN:
+        return dil.caption(text)
     m = re.search(rf"\b(\d{{1,2}}\s+)?({MONTHS})\s+(\d{{4}})", text, re.I)
     if m:
         return tr_upper(m.group(0))
@@ -1832,6 +1904,8 @@ def key_caption(text):
 
 
 def key_counter(text):
+    if EN:
+        return dil.counter(text)
     m = re.search(r"\b(\d{1,3})\s+(milyar|milyon|bin)\b\s*(lira|dolar|euro|TL)?", text, re.I)
     if m and "," not in text[m.start():m.end() + 1]:
         return ("sayac", int(m.group(1)), tr_upper((m.group(2) + (" " + m.group(3) if m.group(3) else ""))))
@@ -1839,6 +1913,8 @@ def key_counter(text):
 
 
 def tr_upper(s):
+    if EN:
+        return s.upper()
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
@@ -2065,7 +2141,7 @@ def render_visual(clips, total, out_path, W, H, workdir, tag, caption=None):
 def make_ident(ident_voice, out_mp4, out_wav, workdir):
     """Karanlık ekran, yankılı ses, dalga formu -> 'SON TANIK' + sentetik vuruş. ident_voice yoksa sadece vuruş."""
     D = IDENT_SECONDS
-    fixed = os.path.join(HERE, "assets", "intro.mp4")          # onaylanmış sabit giriş varsa her videoda o kullanılır
+    fixed = kanal.INTRO          # onaylanmış sabit giriş varsa her videoda o kullanılır
     if os.path.exists(fixed) and not os.environ.get("ESKI_INTRO"):
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fixed, "-vn", "-ac", "1", "-ar", "44100",
              "-af", f"apad", "-t", f"{D}", out_wav])
@@ -2137,6 +2213,9 @@ def make_watermark(path, w=150):
 THUMB_STYLE = ("YouTube thumbnail, cinematic photograph, photorealistic, dramatic high contrast lighting, rich saturated "
                "colors with deep shadows, sharp focus, main subject large and close on the RIGHT half of the frame, the LEFT "
                "40 percent of the frame is darker and simple with no important details, no text, no letters, no logos")
+if EN:      # Noxa: gerçekçi yapay zeka fotoğrafı yok, kapak da çizim (kişiler gerçek fotoğraftan çıkartma olarak eklenir)
+    THUMB_STYLE = ("YouTube thumbnail, " + kanal.NOXA_STIL + ", main subject large and close on the RIGHT half of the frame, "
+                   "the LEFT 40 percent of the frame is darker and simple with no important details")
 
 
 def thumb_prompt(meta, paras, scenes=None):
@@ -2245,7 +2324,7 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=N
     im = Image.alpha_composite(im, sh)
     if people:
         im = _thumb_people(im, people)
-    words = text.replace("i", "İ").replace("ı", "I").upper().split()
+    words = (text.upper() if EN else text.replace("i", "İ").replace("ı", "I").upper()).split()
     lines, cur = [], ""
     for w in words:
         if len(cur) + len(w) + 1 > 12 and cur:
@@ -2286,6 +2365,10 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=N
     im = Image.alpha_composite(im, txt)
     # imza: 3 boyutlu çark ikonu + MOB&COG, intro ve logo ile aynı
     d = ImageDraw.Draw(im)
+    if EN:                                  # NOXA imzası: beyaz yazı + kırmızı kare, sol üst
+        _noxa_wordmark(d, 64 + 95, 72, 46)
+        im.convert("RGB").save(out_jpg, quality=94)
+        return out_jpg
     fs = ImageFont.truetype(FB, 60)
     ik = os.path.join(HERE, "brand", "cark", "ikon.png")
     x0 = 64
@@ -2575,10 +2658,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     spec.append((key.strip(), (q or key).strip(), person))
         person_keys = {k_ for k_, _, pp in spec if pp}
         if spec:
-            photo_map = commons.fetch_map(spec, workdir, per_query=4)
+            photo_map = commons.fetch_map(spec, workdir, per_query=6 if EN else 4)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
             if os.environ.get("ARSIV_VIDEO", "1") == "1":       # hareketli gerçek görüntü: kurum ve arşiv videoları
-                vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=3)
+                vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=4 if EN else 3)
                 for kk, vv in vmap_.items():
                     photo_map[kk] = vv + photo_map.get(kk, [])   # önce video, sonra fotoğraf
                 log("Arşiv/kurum videoları: " + (", ".join(f"{k}:{len(v)}" for k, v in vmap_.items()) or "yok"))
@@ -2875,7 +2958,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lf, "-c", "copy", sv])
         sass = build_subtitles(disp_words, disp_times, os.path.join(sdir, "s.ass"), t_from=t0, t_to=t1,
                                vertical=True, offset=t0,
-                               cta=("Hikâyenin tamamı\\Nkanalımdaki videoda", max(0.0, t1 - t0 - 5.5), t1 - t0 - 0.2))
+                               cta=(("Full story\\Non the channel" if EN else "Hikâyenin tamamı\\Nkanalımdaki videoda"), max(0.0, t1 - t0 - 5.5), t1 - t0 - 0.2))
         out = os.path.join(outdir, f"short{n}.mp4")
         sa = sass.replace("\\", "/").replace(":", "\\:")
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", swav,
