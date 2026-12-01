@@ -220,7 +220,7 @@ def area(name, loc, energy, color, size):
     return lo
 
 
-area("ana", (-6, 7, 9), 2000, (1.0, 0.88, 0.72), 3)
+area("ana", (-6, 7, 9), 1400, (1.0, 0.88, 0.72), 3)
 area("kirmizi_kenar", (5, -3, -6), 900, (1.0, 0.35, 0.2), 5)
 area("soguk_kenar", (8, 5, 2), 600, (0.75, 0.82, 1.0), 2)
 area("dolgu", (0, -8, 6), 180, (1, 0.95, 0.9), 8)
