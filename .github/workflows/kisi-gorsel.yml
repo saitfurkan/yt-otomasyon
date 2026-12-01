@@ -1,0 +1,22 @@
+name: Kisi gorsel arama
+on:
+  workflow_dispatch:
+    inputs:
+      adlar:
+        default: "Barış Boyun,Beratcan Gökdemir,İsmail Atız"
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          ADLAR: ${{ inputs.adlar }}
+        run: |
+          python3 - <<'PY'
+          import os, commons
+          for ad in os.environ["ADLAR"].split(","):
+              r = commons.search(ad.strip(), limit=10, min_w=200, person=True)
+              print("KISI", ad.strip(), len(r))
+              for it in r[:6]:
+                  print("   ", it.get("title"), "|", it.get("license"), "|", it.get("page"))
+          PY
