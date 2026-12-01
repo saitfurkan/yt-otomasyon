@@ -29,8 +29,8 @@ def gear_mesh(name, n, hole_r, windows):
         a0 = 2 * math.pi * i / n
         step = 2 * math.pi / n
         # diş: dipte geniş, uçta dar (yamuk); her dişte 8 nokta, yuvarlaklık için
-        for f, r in ((0.00, rd), (0.10, rd), (0.20, rp * 0.995), (0.30, ra), (0.45, ra), (0.55, rp * 0.995),
-                     (0.65, rd), (0.82, rd)):
+        for f, r in ((0.00, rd), (0.12, rd), (0.21, rp), (0.28, ra), (0.50, ra), (0.57, rp),
+                     (0.66, rd), (0.84, rd)):
             a = a0 + f * step
             pts.append((r * math.cos(a), r * math.sin(a)))
     bm = bmesh.new()
@@ -70,8 +70,6 @@ def gear_mesh(name, n, hole_r, windows):
     bv.segments = 3
     bv.limit_method = "ANGLE"
     bpy.context.view_layer.objects.active = ob
-    for p in me.polygons:
-        p.use_smooth = True
     try:
         ob.modifiers.new("wn", "WEIGHTED_NORMAL")
     except Exception:
@@ -87,8 +85,6 @@ def gear_mesh(name, n, hole_r, windows):
     hm.operation, hm.object = "DIFFERENCE", hc
     hb = hub.modifiers.new("pah", "BEVEL")
     hb.width, hb.segments = 0.03, 3
-    for p in hub.data.polygons:
-        p.use_smooth = True
     hub.parent = ob
     return ob, hub, rp
 
@@ -107,8 +103,8 @@ def mat(name, color, metal, rough, emit=0.0):
     return m
 
 
-STEEL = mat("celik", (0.035, 0.037, 0.042), 1.0, 0.32)
-RED = mat("kirmizi", (0.55, 0.012, 0.012), 0.55, 0.26, emit=0.04)
+STEEL = mat("celik", (0.05, 0.052, 0.058), 1.0, 0.38)
+RED = mat("kirmizi", (0.42, 0.008, 0.01), 0.85, 0.30)
 
 NR, NS = 22, 13
 red, red_hub, rr = gear_mesh("kirmizi", NR, 0.55, 6)
@@ -131,7 +127,7 @@ def set_angles(th):
     red.rotation_euler = (0, 0, th)
     for g, phi in ((g1, PHI1), (g2, PHI2)):
         # yan dişlinin açısı: ters yönde, oranla; diş-boşluk hizası için yarım diş kaydırma
-        g.rotation_euler = (0, 0, -ratio * th + phi * (1 + ratio) + math.pi - 1.25 * 2 * math.pi / NS)
+        g.rotation_euler = (0, 0, -ratio * th + phi * (1 + ratio) + math.pi - (0.39 + 0.89) * 2 * math.pi / NS)
 
 
 # grup: hafif eğik dursun (3 boyut hissi)
@@ -194,7 +190,7 @@ def look(z, x=0.0, y=0.0):
 # 1) logo (kare)
 sc.render.resolution_x = sc.render.resolution_y = 2048
 set_angles(math.radians(8))
-look(15.5)
+look(24.0)
 sc.render.filepath = os.path.join(OUT, "logo.png")
 bpy.ops.render.render(write_still=True)
 
@@ -205,7 +201,7 @@ for f in range(NF):
     p = f / max(1, NF - 1)
     e = 1 - (1 - p) ** 2
     set_angles(math.radians(-25 + 55 * e))
-    look(17.5 - 2.0 * e, 0.25 - 0.25 * e, 0.0)
+    look(29.0 - 3.5 * e, 0.3 - 0.3 * e, 0.0)
     sc.render.filepath = os.path.join(OUT, "anim", "%04d.png" % f)
     bpy.ops.render.render(write_still=True)
     print("kare", f, flush=True)
