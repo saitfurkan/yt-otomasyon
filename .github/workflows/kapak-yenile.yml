@@ -6,6 +6,12 @@ on:
         description: "liste (sadece önizleme) ya da uygula (YouTube'a yükle)"
         required: true
         default: liste
+      sadece:
+        description: "Sadece başlığında bu geçen video (boşsa hepsi)"
+        default: ""
+      kisiler:
+        description: "Kapağa konacak kişiler (virgülle; boşsa metinde geçenler)"
+        default: ""
 jobs:
   k:
     runs-on: ubuntu-latest
@@ -24,6 +30,8 @@ jobs:
           restore-keys: gorsel-
       - env:
           MOD: ${{ inputs.mod }}
+          SADECE: ${{ inputs.sadece }}
+          KISILER: ${{ inputs.kisiler }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

@@ -47,9 +47,11 @@ def main():
             pass
     os.makedirs(OUT, exist_ok=True)
     rapor = []
+    sadece = norm(os.environ.get("SADECE", ""))
+    import kisiler
     for v in vids:
         t = v["snippet"]["title"]
-        if "#shorts" in t.lower():
+        if "#shorts" in t.lower() or (sadece and sadece not in norm(t)):
             continue
         st = v["status"].get("privacyStatus")
         sc = scripts.get(norm(t))
@@ -70,7 +72,17 @@ def main():
         bg = os.path.join(OUT, "bg.jpg")
         shutil.copy(tc, bg)
         yeni = os.path.join(OUT, f"{v['id']}_yeni.jpg")
-        vp.make_thumbnail(bg, meta.get("KAPAK") or meta["BAŞLIK"].split(":")[0], yeni)
+        import grafik
+        for _, kd, _, its in vp.parse_diagrams(f):         # adı geçen kişilerin özgür lisanslı fotoğrafları
+            if kd == "bag":
+                for nm, _ in grafik.parse_board(its)[0]:
+                    kisiler.auto(nm)
+        for nm in [x.strip() for x in (meta.get("KİŞİLER") or "").split(",") if x.strip()]:
+            kisiler.auto(nm)
+        ekle = [x.strip() for x in os.environ.get("KISILER", "").split(",") if x.strip()]
+        kk = [kisiler.auto(x) or kisiler.find(x) for x in ekle]
+        kk = [p for p in kk if p] or [p for p, _ in kisiler.people_in("\n".join(paras), 3)]
+        vp.make_thumbnail(bg, meta.get("KAPAK") or meta["BAŞLIK"].split(":")[0], yeni, people=kk)
         os.remove(bg)
         durum = "hazır"
         if mod == "uygula":
