@@ -918,3 +918,75 @@ def render_quote(who, lines, appear, dur, W, H, out):
     pipe.stdin.close()
     pipe.wait()
     return out
+
+
+def render_person(photo, cut, name, role, dur, W, H, out):
+    """Kişi tanıtımı (3-5 sn): koyu, dokulu kendi zeminimiz; sağda arka planı silinmiş kişi (siyah-beyaz, hafif sıcak
+    ton, kalın beyaz kontur, gölge) yavaşça yaklaşır (Ken Burns); solda ad ve rol kayarak gelir. Arka planı
+    silinemeyen fotoğraf kenarlı kart olarak gösterilir."""
+    import numpy as np
+    k = W / 1920
+    rng = np.random.default_rng(4)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    glow = np.clip(1 - np.sqrt(((xx - W * 0.68) / (W * 0.42)) ** 2 + ((yy - H * 0.5) / (H * 0.6)) ** 2), 0, 1) ** 2
+    tex = rng.normal(0, 1, (H // 6 + 1, W // 6 + 1)).astype(np.float32)
+    tex = np.asarray(Image.fromarray(((tex + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
+    base = 10 + 6 * (tex - 0.5)
+    bg = np.stack([base + 70 * glow, base + 12 * glow, base + 12 * glow], -1)
+    # çizgisel doku: ince yatay tarama çizgileri (arşiv ekranı hissi)
+    bg *= (1 - 0.06 * (np.sin(yy * 0.9) > 0.6))[..., None]
+    BG = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    # kişi katmanı
+    if cut:
+        p = Image.open(cut).convert("RGBA")
+        ph = int(H * 0.86)
+        p = p.resize((int(p.width * ph / p.height), ph), Image.LANCZOS)
+        a = p.getchannel("A")
+        stroke = a.filter(ImageFilter.MaxFilter(int(9 * k) | 1)).filter(ImageFilter.MaxFilter(int(9 * k) | 1))
+        lay = Image.new("RGBA", p.size, (0, 0, 0, 0))
+        lay.paste((245, 242, 236, 255), (0, 0), stroke)
+    else:
+        sz = int(H * 0.56)
+        p = _sticker(photo, sz, k * 1.6, seed=1)
+        lay = Image.new("RGBA", p.size, (0, 0, 0, 0))
+    # renk: siyah-beyaz + gölgelerde soğuk, ışıkta sıcak (duotone), kontrast
+    arr = np.asarray(p).astype(np.float32)
+    l = arr[..., :3].mean(-1, keepdims=True) / 255
+    l = np.clip((l - 0.5) * 1.15 + 0.5, 0, 1)
+    duo = (1 - l) * np.array([18, 20, 26]) + l * np.array([236, 226, 210])
+    arr[..., :3] = duo
+    p = Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+    lay.alpha_composite(p)
+    sh = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+    sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(22 * k)).point(lambda v: int(v * 0.85)))
+    fn = ImageFont.truetype(FB, int(118 * k))
+    fr_ = ImageFont.truetype(FB, int(44 * k))
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a_ = min(1.0, t / 0.3) * min(1.0, (dur - t) / 0.35)
+        img = BG.copy()
+        z = 1.0 + 0.07 * (t / dur)                                  # Ken Burns: yavaş yaklaşma + hafif kayma
+        lw, lh = int(lay.width * z), int(lay.height * z)
+        L = lay.resize((lw, lh), Image.BICUBIC)
+        S = sh.resize((lw, lh), Image.BICUBIC)
+        x = int(W * 0.70 - lw / 2 - 30 * k * (t / dur))
+        y = int(H - lh + 40 * k) if cut else int(H / 2 - lh / 2)
+        img.alpha_composite(S, (x + int(16 * k), y + int(20 * k)))
+        img.alpha_composite(L, (x, y))
+        d = ImageDraw.Draw(img)
+        e = _ease((t - 0.15) / 0.5)
+        tx = int(W * 0.08 - (1 - e) * 60 * k)
+        A = int(255 * e)
+        d.rectangle([tx, H * 0.5 - 92 * k, tx + 8 * k, H * 0.5 + 60 * k], fill=RED + (A,))
+        d.text((tx + 34 * k, H * 0.5 - 36 * k), _up(name), font=fn, fill=CREAM + (A,), anchor="lm")
+        if role:
+            e2 = _ease((t - 0.45) / 0.5)
+            d.text((tx + 36 * k, H * 0.5 + 40 * k), _up(role), font=fr_, fill=(214, 120, 110, int(255 * e2)), anchor="lm")
+        arr = np.asarray(img).astype(np.float32)
+        arr[..., :3] += rng.normal(0, 3.0, (H, W, 1))
+        arr[..., 3] = 255 * a_
+        pipe.stdin.write(arr.clip(0, 255).astype(np.uint8).tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out

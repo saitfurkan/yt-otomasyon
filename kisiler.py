@@ -64,3 +64,50 @@ def people_in(text, limit=3):
         if pos:
             hits.append((min(pos), path, meta.get("ad", "")))
     return [(p, a) for _, p, a in sorted(hits)[:limit]]
+
+
+def cutout(path, cache_dir):
+    """Arka planı silinmiş kişi (RGBA PNG). rembg (u2net_human_seg) yoksa ya da başarısızsa None."""
+    os.makedirs(cache_dir, exist_ok=True)
+    out = os.path.join(cache_dir, os.path.splitext(os.path.basename(path))[0] + f"_{int(os.path.getmtime(path))}.png")
+    if os.path.exists(out):
+        return out
+    try:
+        from rembg import new_session, remove
+        from PIL import Image
+        global _SESSION
+        try:
+            _SESSION
+        except NameError:
+            _SESSION = new_session("u2net_human_seg")
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((1600, 1600))
+        cut = remove(im, session=_SESSION)
+        bb = cut.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+        if not bb or (bb[2] - bb[0]) * (bb[3] - bb[1]) < 0.05 * im.width * im.height:
+            return None
+        cut.crop(bb).save(out)
+        return out
+    except Exception as e:
+        print("arka plan silinemedi:", e)
+        return None
+
+
+def mentions(words, times, t_from, t_to):
+    """Konuşmada her kişinin İLK geçtiği an: [(an, foto, ad)]."""
+    toks = [slug(w) for w in words]
+    out = []
+    for path, keys, meta in _all():
+        best = None
+        for key in keys:
+            parts = [p for p in key.split("-") if p]
+            n = len(parts)
+            for i in range(len(toks) - n + 1):
+                if times[i] < t_from or times[i] > t_to:
+                    continue
+                if all(toks[i + j].startswith(parts[j]) for j in range(n)):
+                    best = times[i] if best is None else min(best, times[i])
+                    break
+        if best is not None:
+            out.append((best, path, meta.get("ad") or os.path.basename(path)))
+    return sorted(out)

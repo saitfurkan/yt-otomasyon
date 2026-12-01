@@ -2584,6 +2584,27 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 sema_clips.append((gp, vmap(t0)))
                 spans.append((t0, t1))
                 log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")
+            # kişi tanıtımları: Furkan'ın eklediği fotoğraflar, kişinin adı ilk geçtiği anda 4 sn (en fazla 6 kişi)
+            try:
+                import kisiler as _ks
+                roles = {}
+                for _, kd, _, its in parse_diagrams(script_path):
+                    if kd == "bag":
+                        for nm, rl in grafik.parse_board(its)[0]:
+                            roles[_ks.slug(nm)] = rl
+                for kn, (tm, ph, nm) in enumerate(_ks.mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:6]):
+                    if any(a - 1 <= tm <= b + 1 for a, b in spans):
+                        continue
+                    cp = _ks.cutout(ph, os.path.join(GCACHE, "kesik"))
+                    gp = os.path.join(workdir, "grafik", f"kisi{kn}.mov")
+                    os.makedirs(os.path.dirname(gp), exist_ok=True)
+                    rl = roles.get(_ks.slug(nm), "")
+                    grafik.render_person(ph, cp, nm, rl, 4.0, 1920, 1080, gp)
+                    sema_clips.append((gp, vmap(tm - 0.2)))
+                    spans.append((tm - 0.2, tm + 3.8))
+                    log(f"Kişi tanıtımı: {nm} @{tm:.0f}s ({'arka plan silindi' if cp else 'kart'})")
+            except Exception as e:
+                log(f"Kişi tanıtımı atlandı: {e}")
             gev = [(k, vmap(t), d) for k, t, d in grafik.detect(disp_words, disp_times)
                    if t >= t_hook + 1.0 and not any(a - 2 <= t <= b + 2 for a, b in spans)]
             gclips = sema_clips + grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
