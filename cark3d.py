@@ -14,8 +14,8 @@ OUT = os.path.abspath(argv[0] if argv else "cark_out")
 NF = int(argv[1]) if len(argv) > 1 else 48
 os.makedirs(OUT, exist_ok=True)
 
-M = 0.22            # modül: dişlilerin geçmesi için hepsinde aynı
-THICK = 0.55
+M = 0.27            # modül: dişlilerin geçmesi için hepsinde aynı
+THICK = 0.75
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -29,8 +29,8 @@ def gear_mesh(name, n, hole_r, windows):
         a0 = 2 * math.pi * i / n
         step = 2 * math.pi / n
         # diş: dipte geniş, uçta dar (yamuk); her dişte 8 nokta, yuvarlaklık için
-        for f, r in ((0.00, rd), (0.12, rd), (0.21, rp), (0.28, ra), (0.50, ra), (0.57, rp),
-                     (0.66, rd), (0.84, rd)):
+        for f, r in ((0.00, rd), (0.08, rd), (0.18, rp), (0.245, ra), (0.515, ra), (0.58, rp),
+                     (0.68, rd), (0.90, rd)):
             a = a0 + f * step
             pts.append((r * math.cos(a), r * math.sin(a)))
     bm = bmesh.new()
@@ -106,7 +106,7 @@ def mat(name, color, metal, rough, emit=0.0):
 STEEL = mat("celik", (0.05, 0.052, 0.058), 1.0, 0.38)
 RED = mat("kirmizi", (0.42, 0.008, 0.01), 0.85, 0.30)
 
-NR, NS = 22, 13
+NR, NS = 18, 11
 red, red_hub, rr = gear_mesh("kirmizi", NR, 0.55, 6)
 g1, h1, r1 = gear_mesh("sol", NS, 0.36, 5)
 g2, h2, r2 = gear_mesh("sag", NS, 0.36, 5)
@@ -127,7 +127,7 @@ def set_angles(th):
     red.rotation_euler = (0, 0, th)
     for g, phi in ((g1, PHI1), (g2, PHI2)):
         # yan dişlinin açısı: ters yönde, oranla; diş-boşluk hizası için yarım diş kaydırma
-        g.rotation_euler = (0, 0, -ratio * th + phi * (1 + ratio) + math.pi - (0.39 + 0.89) * 2 * math.pi / NS)
+        g.rotation_euler = (0, 0, -ratio * th + phi * (1 + ratio) + math.pi - (0.38 + 0.88) * 2 * math.pi / NS)
 
 
 # grup: hafif eğik dursun (3 boyut hissi)
