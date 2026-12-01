@@ -66,10 +66,17 @@ def main():
     p.alpha_composite(lay)
     p.convert("RGB").save(os.path.join(D, "profil.png"))
 
-    # filigran: 150x150 saydam (küçük çarklar)
-    f = Image.new("RGBA", (150, 150), (0, 0, 0, 0))
-    fl = fit(g, (140, 140))
-    f.alpha_composite(fl, ((150 - fl.width) // 2, (150 - fl.height) // 2))
+    # filigran: 150x150 saydam; içerik küçük ve ortada (YouTube kutuyu sabit boyutta gösterir, boşluk onu küçültür):
+    # üstte küçük çark ikonu, altında alt alta SİSTEMİN / ÇARKI; hafif saydam
+    S4 = 4
+    f = Image.new("RGBA", (150 * S4, 150 * S4), (0, 0, 0, 0))
+    ic = fit(g, (52 * S4, 34 * S4))
+    f.alpha_composite(ic, ((150 * S4 - ic.width) // 2, 24 * S4))
+    d = ImageDraw.Draw(f)
+    spaced(d, (75 * S4, 74 * S4), "SİSTEMİN", ImageFont.truetype(FB, 24 * S4), WHITE + (255,), 2 * S4)
+    spaced(d, (75 * S4, 100 * S4), "ÇARKI", ImageFont.truetype(FB, 32 * S4), RED + (255,), 2 * S4)
+    f = f.resize((150, 150), Image.LANCZOS)
+    f.putalpha(f.getchannel("A").point(lambda v: int(v * 0.85)))
     f.save(os.path.join(D, "filigran.png"))
 
     # kanal kapağı: 2560x1440; ad büyük ve ortada (güvenli alan 1546x423), arkada soluk çarklar, altta ince bilgi satırı
