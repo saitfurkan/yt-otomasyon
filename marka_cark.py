@@ -34,7 +34,7 @@ def main():
 
     # profil: 800x800, daire içine sığar (YouTube yuvarlak kırpar)
     p = bg(800, 800, rx=0.5, ry=0.5)
-    gl = fit(g, (560, 560))
+    gl = fit(g, (700, 700))
     p.alpha_composite(gl, ((800 - gl.width) // 2, (800 - gl.height) // 2))
     p.convert("RGB").save(os.path.join(D, "profil.png"))
 
