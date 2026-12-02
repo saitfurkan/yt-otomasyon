@@ -5,6 +5,9 @@ on:
       vid: {required: true}
       sorgu: {default: "Istanbul police car night"}
       kisi: {default: ""}
+      kanal: {default: "mobcog"}
+      foto: {default: ""}
+      yazi_a: {default: ""}
       yazi_b: {required: true}
       yazi_c: {required: true}
 permissions:
@@ -21,6 +24,9 @@ jobs:
       - run: sudo apt-get update -y >/dev/null && sudo apt-get install -y ffmpeg >/dev/null && pip install pillow numpy opencv-python-headless "rembg[cpu]" >/dev/null
       - env:
           VID: ${{ inputs.vid }}
+          KANAL: ${{ inputs.kanal }}
+          FOTO: ${{ inputs.foto }}
+          YAZI_A: ${{ inputs.yazi_a }}
           SORGU: ${{ inputs.sorgu }}
           KISI: ${{ inputs.kisi }}
           YAZI_B: ${{ inputs.yazi_b }}

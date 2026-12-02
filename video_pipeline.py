@@ -219,7 +219,7 @@ def parse_script(path, digits=False):
     txt = re.sub(r"(\s*\[duraklama\])?\s*(Artık son tanık sizsiniz\.|Çark dönmeye devam ediyor\.)", "", txt)
     txt = txt.replace("(Son Tanık)", "(MOB&COG)")
     meta = {}
-    for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "FOTOLAR", "ARAMA", "KANCA", "MESAJ"):
+    for key in ("BAŞLIK", "BAŞLIK B", "BAŞLIK C", "KAPAK", "KAPAK B", "KAPAK C", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "FOTOLAR", "ARAMA", "KANCA", "MESAJ"):
         m = re.search(rf"^{key}:\s*(.+)$", txt, re.M)
         if m:
             meta[key] = m.group(1).strip()
@@ -2438,7 +2438,8 @@ def make_thumbnail_alt(style, frame_png, text, out_jpg, people=None):
     W, H = 1280, 720
     RED, WHITE, YEL = (226, 38, 38), (250, 247, 240), (247, 205, 40)
     FB = os.path.join(_FD, "BebasNeue-Regular.ttf")
-    words = text.replace("i", "İ").upper().split()
+    words = (text.upper() if EN else text.replace("i", "İ").upper()).split()
+    tape_txt = "CRIME SCENE  •  DO NOT CROSS  •" if EN else "SUÇ MAHALLİ  •  GİRİLMEZ  •"
 
     def photo(path, w, h):
         im = Image.open(path).convert("RGB")
@@ -2476,8 +2477,8 @@ def make_thumbnail_alt(style, frame_png, text, out_jpg, people=None):
         ft = ImageFont.truetype(FB, 46)
         x = 10
         while x < tape.width:
-            td.text((x, 35), "SUÇ MAHALLİ  •  GİRİLMEZ  •", font=ft, fill=(15, 15, 15), anchor="lm")
-            x += int(td.textlength("SUÇ MAHALLİ  •  GİRİLMEZ  •  ", font=ft))
+            td.text((x, 35), tape_txt, font=ft, fill=(15, 15, 15), anchor="lm")
+            x += int(td.textlength(tape_txt + "  ", font=ft))
         tape = tape.rotate(-14, expand=True, resample=Image.BICUBIC)
         sh = Image.new("RGBA", tape.size, (0, 0, 0, 0))
         sh.putalpha(tape.getchannel("A").filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * 0.6)))
@@ -2610,8 +2611,8 @@ def _thumb_noxa(frame_png, text, out_jpg, people=None):
     return out_jpg
 
 
-def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None):
-    if EN:
+def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None, style=None):
+    if EN and style != "klasik":     # style="klasik": MOB&COG düzeni (renkli fotoğraf + kesik kişi), NOXA imzasıyla
         return _thumb_noxa(frame_png, text, out_jpg, people)
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
     (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
