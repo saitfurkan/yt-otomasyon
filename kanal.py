@@ -3,7 +3,7 @@ KANAL=mobcog (varsayılan): MOB&COG, Türkçe.  KANAL=noxa: NOXA, İngilizce, AB
 
 Noxa için gizli anahtarlar (GitHub Secrets):
   YT_REFRESH_TOKEN_NOXA      Noxa kanalının YouTube izni (yt-auth iş akışı, kanal=noxa)
-  ELEVENLABS_VOICE_ID_NOXA   İsteğe bağlı. Yoksa ElevenLabs'in hazır İngilizce anlatıcı sesi (Brian) kullanılır.
+  ELEVENLABS_VOICE_ID_NOXA   İsteğe bağlı. Yoksa Furkan'ın klon sesi (MOB&COG ile aynı) İngilizce okur.
 Noxa'da YouTube izni yoksa yükleme YAPILMAZ (yanlışlıkla MOB&COG kanalına yüklenmesin diye)."""
 import os
 
@@ -45,7 +45,10 @@ def setup_env():
     """Kanala göre ses ve YouTube anahtarlarını ayarlar. Üretimden önce bir kez çağrılır."""
     if not NOXA:
         return
-    os.environ["ELEVENLABS_VOICE_ID"] = os.environ.get("ELEVENLABS_VOICE_ID_NOXA", "").strip() or NOXA_VARSAYILAN_SES
+    # Furkan (2 Aralık): Noxa'da da kendi klon sesi (İngilizce okur, hafif aksan kalır). ELEVENLABS_VOICE_ID_NOXA
+    # eklenirse o ses kullanılır; hazır İngilizce anlatıcıya dönmek için o secret'a NOXA_VARSAYILAN_SES yazılır.
+    os.environ["ELEVENLABS_VOICE_ID"] = (os.environ.get("ELEVENLABS_VOICE_ID_NOXA", "").strip()
+                                         or os.environ.get("ELEVENLABS_VOICE_ID", "").strip() or NOXA_VARSAYILAN_SES)
     tok = os.environ.get("YT_REFRESH_TOKEN_NOXA", "").strip()
     os.environ["YT_REFRESH_TOKEN"] = tok          # boşsa yükleme atlanır; MOB&COG anahtarına asla düşmez
     os.environ.setdefault("GORSEL_STIL", NOXA_STIL)
