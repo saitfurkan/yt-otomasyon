@@ -1008,6 +1008,32 @@ def render_person(photo, cut, name, role, dur, W, H, out):
     return out
 
 
+def _typed(text, t, t0, cps=22):
+    """Daktilo efekti: t0 anından sonra saniyede cps harf."""
+    n = int(max(0.0, t - t0) * cps)
+    return text[:max(0, min(len(text), n))]
+
+
+def _hand_circle(d, box, prog, k, a=255, seed=0):
+    """Fosforlu kalemle elle çizilmiş gibi kırmızı daire: prog 0->1 arası çizilir, uçlar hafif üst üste biner."""
+    if prog <= 0:
+        return
+    import random
+    rnd = random.Random(seed)
+    x0, y0, x1, y1 = box
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    start = rnd.uniform(-2.4, -1.6)
+    span = 2 * math.pi * 1.08 * min(1.0, prog)
+    wob = [rnd.uniform(-0.035, 0.035) for _ in range(4)]
+    pts = []
+    steps = max(8, int(90 * min(1.0, prog)))
+    for i in range(steps + 1):
+        th = start + span * i / steps
+        r = 1 + wob[0] * math.sin(2 * th) + wob[1] * math.cos(3 * th) + 0.03 * i / steps
+        pts.append((cx + rx * r * math.cos(th), cy + ry * r * math.sin(th)))
+    d.line(pts, fill=RED + (a,), width=max(4, int(8 * k)), joint="curve")
+
+
 def render_person_sticker(photo, cut, name, dur, W, H, out):
     """Görüntünün ÜSTÜNE çıkartma: arka planı silinmiş kişi (kalın beyaz kontur, gölge, hafif eğik) sağdan kayarak
     gelir, altında adı yazan koyu etiket; arka plan saydam, alttaki görüntü akmaya devam eder."""
@@ -1048,7 +1074,11 @@ def render_person_sticker(photo, cut, name, dur, W, H, out):
         A = int(255 * min(1.0, max(0.0, (t - 0.3) / 0.3)) * (1 - e_out))
         d.rectangle([tx, ty, tx + tag_w, ty + int(64 * k)], fill=(12, 12, 14, int(A * 0.92)))
         d.rectangle([tx, ty, tx + int(6 * k), ty + int(64 * k)], fill=RED + (A,))
-        d.text((tx + tag_w / 2 + 3 * k, ty + 32 * k), _up(name), font=fn, fill=CREAM + (A,), anchor="mm")
+        d.text((tx + 22 * k, ty + 32 * k), _typed(_up(name), t, 0.4), font=fn, fill=CREAM + (A,), anchor="lm")
+        # üzerine çizim (ana prompt, 2 Aralık): yüzün etrafına elle kırmızı daire
+        pad = 26 * k
+        _hand_circle(d, (x + card.width * 0.14 - pad, y - pad, x + card.width * 0.86 + pad, y + card.height * 0.48), (t - 0.55) / 0.6, k,
+                     int(235 * (1 - e_out)), seed=len(name))
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()
@@ -1094,11 +1124,18 @@ def render_thing_sticker(photo, label, dur, W, H, out, side="right", seed=0):
         img.alpha_composite(sh, (x + int(14 * k), y + int(18 * k)))
         img.alpha_composite(card, (x, y))
         d = ImageDraw.Draw(img)
-        tx, ty = x + card.width // 2 - tag_w // 2, y + card.height - int(14 * k)
-        A = int(255 * min(1.0, max(0.0, (t - 0.3) / 0.3)) * (1 - e_out))
-        d.rectangle([tx, ty, tx + tag_w, ty + int(62 * k)], fill=(12, 12, 14, int(A * 0.92)))
-        d.rectangle([tx, ty, tx + int(6 * k), ty + int(62 * k)], fill=RED + (A,))
-        d.text((tx + tag_w / 2 + 3 * k, ty + 31 * k), lab, font=fn, fill=CREAM + (A,), anchor="mm")
+        # üzerine çizim (ana prompt, 2 Aralık): görselin yanından ok çıkar, ucunda daktiloyla adı yazılır
+        A = int(255 * (1 - e_out))
+        ay = y + card.height * 0.5
+        ax0 = x - 12 * k if sgn > 0 else x + card.width + 12 * k
+        ax1 = ax0 - sgn * 170 * k
+        _arrow(d, (ax0, ay), (ax1, ay + 40 * k), _ease((t - 0.45) / 0.35), k, A)
+        if t > 0.75:
+            tx = ax1 - tag_w - 14 * k if sgn > 0 else ax1 + 14 * k
+            ty = ay + 40 * k - 31 * k
+            d.rectangle([tx, ty, tx + tag_w, ty + int(62 * k)], fill=(12, 12, 14, int(A * 0.92)))
+            d.rectangle([tx, ty, tx + int(6 * k), ty + int(62 * k)], fill=RED + (A,))
+            d.text((tx + 22 * k, ty + 31 * k), _typed(lab, t, 0.8), font=fn, fill=CREAM + (A,), anchor="lm")
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()

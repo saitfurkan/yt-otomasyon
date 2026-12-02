@@ -2573,7 +2573,7 @@ def short_has_voice(path, transcribe_fn=None):
         return True
 
 
-def pick_shorts(paras, para_times, hook_n, count=3, lo=30.0, hi=58.0):
+def pick_shorts(paras, para_times, hook_n, count=3, lo=45.0, hi=60.0):   # ana prompt: 45-60 sn
     """(başlangıç_paragraf, bitiş_paragraf) pencereleri: kanca ile başlayan 1, sonra 'bence/derim' yoğun yerler."""
     wins = []
     # 1) kanca penceresi
@@ -2588,7 +2588,7 @@ def pick_shorts(paras, para_times, hook_n, count=3, lo=30.0, hi=58.0):
         while b + 1 < len(paras) and para_times[b][1] - para_times[a][0] < lo:
             b += 1
         span = para_times[b][1] - para_times[a][0]
-        if span < 18 or span > hi:
+        if span < lo - 5 or span > hi:
             continue
         txt = " ".join(paras[a:b + 1]).lower()
         score = 3 * len(re.findall(r"\bbence\b|\bderim\b|işte mesele|bilirim", txt)) + len(re.findall(r"\d", txt)) / 6
@@ -3155,7 +3155,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lf, "-c", "copy", sv])
         sass = build_subtitles(disp_words, disp_times, os.path.join(sdir, "s.ass"), t_from=t0, t_to=t1,
                                vertical=True, offset=t0,
-                               cta=(("Full story\\Non the channel" if EN else "Hikâyenin tamamı\\Nkanalımdaki videoda"), max(0.0, t1 - t0 - 5.5), t1 - t0 - 0.2))
+                               cta=(("Full story\\Nin the long video on my profile" if EN else "Hikâyenin tamamı\\Nprofildeki uzun videoda"), max(0.0, t1 - t0 - 5.5), t1 - t0 - 0.2))
         out = os.path.join(outdir, f"short{n}.mp4")
         sa = sass.replace("\\", "/").replace(":", "\\:")
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", swav,

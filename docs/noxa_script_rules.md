@@ -1,5 +1,7 @@
 # NOXA senaryo kuralları (İngilizce kanal)
 
+**Ana prompt (`docs/ana_prompt.md`, 2 Aralık 2026) NOXA için de geçerli:** 4 modül, 5 konuluk liste, en az 7-8 dakika, 10-45 sn kanca, 4. dakikada tek cümle abone çağrısı, tek cümlelik kapanış, kurgu tablosu, 3 başlık + 2 kapak, 45-60 sn 3 Shorts. NOXA'da konu sistemler ya da Cem Uzan tarzı büyük finansal çöküş hikâyeleri, dil kusursuz Amerikan İngilizcesi. Çelişkide ana prompt geçerli.
+
 NOXA, ABD'li izleyiciye İngilizce anlatan bir suç belgeseli kanalı. Konular: dünyanın suç sistemleri ve büyük suç hikâyeleri,
 **ABD dışından**. Senaryo dili kusursuz, doğal Amerikan İngilizcesi; Furkan İngilizceyi kontrol edemiyor, bu yüzden dil
 denetimi tamamen senin sorumluluğunda.

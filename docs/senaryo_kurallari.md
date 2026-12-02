@@ -1,5 +1,51 @@
 # MOB&COG senaryo kuralları
 
+## ÖNCE BUNU OKU: ANA PROMPT (Furkan, 2 Aralık 2026)
+Furkan'ın yeni ana prompt'u `docs/ana_prompt.md` dosyasında. O dosya ile bu dosyanın aşağısı çelişirse ANA PROMPT geçerli.
+İş akışı: konu istenince yalnız Modül 1 (konu listesi) yapılır ve durulur; Furkan numara seçince Modül 2, 3 ve 4 tek seferde teslim edilir.
+Ana prompt'un bu sisteme uyarlanmış hâli:
+
+**Modül 1, konu listesi (`konular/YYYY-AA-GG.md`, Telegram'a gider):** 5 konu, her satır
+`[Numara]. [Ülke] - [Çarpıcı Başlık]: [sistemin nasıl işlediğini ve neden şaşırtıcı olduğunu anlatan 2 cümle]`.
+Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ülke. Güncel haber yok, tekil cinayet/soygun yok, az bilinen suç SİSTEMLERİ.
+
+**Modül 2, senaryo (`hazir/NN-ad.md`, OKUMA METNİ):**
+- Yakın bir arkadaşa çok gizli bir sırrı anlatan, zeki, cesur ve akıcı konuşma dili. Ara sıra ince mizah ve keskin yorum.
+- YASAK kalıplar: "Sonuç olarak", "Bu bağlamda", "Gelin birlikte inceleyelim", "Karanlık bir dünya" ve benzeri yapay zekâ klişeleri.
+- Kısa, dil dolaştırmayan cümleler. TÜM sayılar rakamla ("16 milyar", "2024").
+- Suçun mekanizması adım adım. Kilit kişilerin gerçek adları, geçmiş davaları, bugünkü durumları, gördükleri farklı muamele.
+- Süre EN AZ 7-8 dakika (okuma metni en az 7.000 karakter).
+- Kanca 10-45 saniye: ilk paragraf en fazla ~90 kelime, ilk cümlede yakalayan soru ya da çelişki.
+- Intro 3 saniye, seslendirmesiz: kancadan sonra intro işaret satırı (sistem MOB&COG intro'sunu koyar).
+- Ana hikâye tarih, yer ve atmosferle açılır; sistemin kuruluşu, para/güç ağları ve çöküşü merak kancalarıyla bağlanır.
+- Abone çağrısı 4. dakika civarı (metnin yaklaşık %35-45'i), akışı bozmadan TEK cümle:
+  "Buraya kadar geldiyseniz abone olup beğenirseniz destek olmuş olursunuz." Sona abone çağrısı YOK.
+- Kapanış: hikâyenin içinden vurucu, gerçekçi TEK son cümle. Soru ya da "yorumlara yaz" eklenmez. Sonrasını sistem yapar (2 sn sessizlik + siyahtan beliren MOB&COG).
+- Ses etiketleri (`[KLON SES - Hız 0.8 - Duygu: ...]`, `[ANONİM KALIN SES]`) OKUMA METNİNE YAZILMAZ, yazılırsa seslendirilir.
+  Okuma metninde: anlatıcının duygusunu `yonetmen.py` her cümleye otomatik verir; başkasının sözü çift tırnak içinde yazılır, sistem onu anonim kalın sese çevirir.
+  Etiketler aşağıdaki KURGU TABLOSU'nda yer alır.
+
+**Modül 3, kurgu tablosu (aynı dosyada, Kaynaklar'dan önce `## KURGU TABLOSU` bölümü):**
+```
+| Sahne No & Süre | Ses Tipi & Duygu | Seslendirme Metni (Rakamla) | Dinamik Görsel, Çizim ve Animasyon Direktifi (4K Hareketli Kurgu) | Ses Efekti & Müzik |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 (0:00-0:06) | [KLON SES - Hız 0.8 - Duygu: merak] | ... | ... | ... |
+```
+- Sahneler yaklaşık 3-6 saniyelik; hiçbir görsel 3 saniyeden uzun hareketsiz kalmaz (sistem her görsele yavaş zoom uygular).
+- Adı geçen her kişi/şirket/para/uygulama/nesne, söylendiği anda arka planı silinmiş, beyaz kenarlı sticker olarak düşer. Sistem otomatik olarak
+  kişilerin yüzünü elle çizilmiş kırmızı daireye alır, nesnelerin yanından ok çıkarıp adını daktiloyla yazar. Bunun çalışması için
+  GÖRSELLER ve KİŞİLER satırlarına adı geçen HER şey yazılmalı (aşağıdaki kurallar).
+- Belgelerde kritik satır `*` ile işaretlenir (fosforlu kalemle çizilir). Kişi ağları `[BAĞ]`, rotalar `[HARİTA]`, para akışı `[ŞEMA]`, rakamlar sayaç.
+- Arşiv/gerçek görüntü önce, yapay zekâ görseli en son. Düz siyah ekrana yazı yok.
+- Tablo, okuma metnindeki işaretlerle (GÖRSELLER, KİŞİLER, [ŞEMA], [HARİTA], [BELGE], [BAĞ], [ZAMAN], [İFADE]) birebir tutarlı olmalı: videoyu bu işaretler üretir, tablo kurgunun saniye saniye planıdır ve Furkan'ın kontrolü içindir.
+
+**Modül 4, yayın paketi:**
+- META'da `BAŞLIK`, `BAŞLIK B`, `BAŞLIK C` (3 başlık, A/B testi) ve `KAPAK`, `KAPAK B` (en fazla 3 kelime, tek tip font). Kapakta konunun 2-3 kilit figürü.
+- Dosyanın sonunda `## SHORTS` bölümü: ana videonun en vurucu 3 anı, 45-60 saniyelik aralıklar (ek görsel yok). Sistem Shorts'ları
+  45-60 saniye keser ve sonuna "Hikâyenin tamamı profildeki uzun videoda" yazar.
+
+---
+
 Örnek alınacak senaryo: `hazir/08-segate-sinirsiz-operasyon.md` (biçim, ton, uzunluk, kaynak ve kontrol bölümleri).
 
 ## Furkan'ın istedikleri
