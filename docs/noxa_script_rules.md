@@ -121,3 +121,9 @@ tekrar karşılaştır. Sesli okunduğunda dil sürçtüren cümleleri böl.
 geçerli: özgür fotoğrafı olmayan her kilit yetişkin için resmî yayımlanmış fotoğrafı bul ve FOTOLAR satırına yaz
 (Europol/Interpol, ulusal polis, bakanlık, savcılık, iade duyurusu); önemli söylentileri ve iddiaları etiketleyerek
 ("Rumor has it...", "According to one unconfirmed account...") anlat; son 3 Noxa senaryosunun kalıplarını tekrarlama.
+
+## Bölümler (Noxa'ya özel, 2 Aralık)
+Noxa videoları 4-6 BÖLÜM'e ayrılır: ilgili paragrafın önüne tek başına `[CHAPTER: Short Title]` satırı (2-4 kelime,
+İngilizce, merak uyandıran: "The Escape Artist", "Follow the Money", "The Takedown"). Video bu noktada 2,6 saniyelik
+tam ekran bölüm kartı gösterir (okunmaz). İlk bölüm kancadan ve tema paragrafından SONRA başlar. Bölüm adları her
+videoda farklı olsun; "Introduction/Conclusion" gibi sıradan adlar yok.

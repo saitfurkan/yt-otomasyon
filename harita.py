@@ -28,7 +28,14 @@ ALIAS = {
     "moskova": (55.75, 37.62), "roma": (41.90, 12.50), "napoli": (40.85, 14.27), "kalabriya": (38.91, 16.59),
     "sicilya": (37.60, 14.02), "palermo": (38.12, 13.36), "milano": (45.46, 9.19), "hong kong": (22.32, 114.17),
     "makao": (22.20, 113.55), "meksika": (23.6, -102.5), "kolombiya": (4.6, -74.1), "brezilya": (-14.2, -51.9),
-    "gioia tauro": (38.43, 15.90), "virjin adaları": (18.42, -64.64), "britanya virjin adaları": (18.42, -64.64), "panama": (8.98, -79.52),
+    "gioia tauro": (38.43, 15.90), "antwerp": (51.22, 4.40), "bremen": (53.08, 8.80), "durrës": (41.32, 19.45),
+    "durres": (41.32, 19.45), "vlorë": (40.47, 19.49), "vlore": (40.47, 19.49), "tirana": (41.33, 19.82),
+    "latacunga": (-0.93, -78.62), "sucumbíos": (0.09, -76.89), "le havre": (49.49, 0.11), "algeciras": (36.13, -5.45),
+    "valencia": (39.47, -0.38), "santos": (-23.96, -46.33), "callao": (-12.05, -77.15), "cartagena": (10.39, -75.51),
+    "buenaventura": (3.88, -77.03), "manzanillo": (19.05, -104.32), "lázaro cárdenas": (17.96, -102.20),
+    "michoacán": (19.57, -101.71), "culiacán": (24.80, -107.39), "sinaloa": (25.0, -107.5), "lagos": (6.52, 3.38),
+    "benin city": (6.34, 5.63), "yangon": (16.84, 96.17), "myawaddy": (16.69, 98.51), "sihanoukville": (10.63, 103.52),
+    "macau": (22.20, 113.55), "tokyo": (35.68, 139.69), "osaka": (34.69, 135.50), "manila": (14.60, 120.98), "virjin adaları": (18.42, -64.64), "britanya virjin adaları": (18.42, -64.64), "panama": (8.98, -79.52),
     "new york": (40.71, -74.01), "amsterdam": (52.37, 4.90), "rotterdam": (51.92, 4.48), "anvers": (51.22, 4.40),
     "hamburg": (53.55, 9.99), "berlin": (52.52, 13.40), "frankfurt": (50.11, 8.68), "brüksel": (50.85, 4.35),
     "batum": (41.64, 41.64), "tiflis": (41.72, 44.79), "bakü": (40.41, 49.87), "kiev": (50.45, 30.52),
@@ -92,9 +99,17 @@ def _merc(lat, lon):
     return lon, math.degrees(math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)))
 
 
+def _en():
+    import kanal
+    return kanal.LANG == "en"
+
+
 def _base(view, W, H, hot_pts):
     """view: (x0, y0, x1, y1) Mercator derece cinsinden; harita katmanını çizer."""
     countries, _ = _data()
+    SEA, LAND, LAND_HOT, BORDER = (globals()["SEA"], globals()["LAND"], globals()["LAND_HOT"], globals()["BORDER"])
+    if _en():                                   # NOXA: daha soğuk, nötr gri kara, koyu kırmızı vurgulu ülke
+        SEA, LAND, LAND_HOT, BORDER = (9, 9, 11), (30, 30, 35), (62, 16, 20), (54, 54, 60)
     x0, y0, x1, y1 = view
     img = Image.new("RGB", (W, H), SEA)
     d = ImageDraw.Draw(img)
@@ -185,9 +200,13 @@ def render_route(title, places, appear, dur, W, H, out):
     sp = [P(lo, la) for la, lo in pts]
     arcs = [_arc(sp[i - 1], sp[i]) for i in range(1, len(sp))]
     k = W / 1920
+    EN = _en()
     fl = ImageFont.truetype(FB, int(50 * k * S))
     fs = ImageFont.truetype(FS, int(24 * k * S))
     ft = ImageFont.truetype(FB, int(64 * k))
+    if EN:
+        fl = ImageFont.truetype(os.path.join(HERE, "fonts", "Montserrat-ExtraBold.ttf"), int(38 * k * S))
+        fs = ImageFont.truetype(os.path.join(HERE, "fonts", "NoxaMono.ttf"), int(20 * k * S))
     # etiket yerleri: yakın noktalarda yazılar üst üste binmesin (sağ-üst, sağ-alt, sol-üst, sol-alt dene)
     lpos, boxes = [], []
     for i, (x, y) in enumerate(sp):
@@ -220,7 +239,7 @@ def render_route(title, places, appear, dur, W, H, out):
                 continue
             a = arcs[i - 1]
             m = max(2, int(len(a) * prog))
-            d.line(a[:m], fill=RED + (255,), width=max(3, int(5 * k * S)), joint="curve")
+            d.line(a[:m], fill=((200, 22, 30) if EN else RED) + (255,), width=max(2, int((3 if EN else 5) * k * S)), joint="curve")
         for i, (x, y) in enumerate(sp):
             p = (t - appear[i]) / 0.35
             if p <= 0:
@@ -228,15 +247,22 @@ def render_route(title, places, appear, dur, W, H, out):
             r = (9 + 5 * (1 - _ease(p))) * k * S
             ring = ((t - appear[i]) % 1.6) / 1.6
             rr = r + ring * 46 * k * S
-            d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=RED + (int(200 * (1 - ring)),), width=max(2, int(3 * k * S)))
-            d.ellipse([x - r, y - r, x + r, y + r], fill=CREAM + (255,), outline=RED + (255,), width=max(2, int(4 * k * S)))
+            if EN:                                   # NOXA: kare işaret + kare dalga (logo ile aynı biçim)
+                d.rectangle([x - rr, y - rr, x + rr, y + rr], outline=(200, 22, 30, int(200 * (1 - ring))), width=max(1, int(2 * k * S)))
+                d.rectangle([x - r * 0.8, y - r * 0.8, x + r * 0.8, y + r * 0.8], fill=(200, 22, 30, 255), outline=(242, 242, 244, 255), width=max(1, int(2 * k * S)))
+            else:
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=RED + (int(200 * (1 - ring)),), width=max(2, int(3 * k * S)))
+                d.ellipse([x - r, y - r, x + r, y + r], fill=CREAM + (255,), outline=RED + (255,), width=max(2, int(4 * k * S)))
             al = int(255 * min(1.0, p))
             name, sub = labs[i]
             tx, ty = lpos[i]
+            if EN:
+                la, lo = pts[i]
+                sub = sub or f"{abs(la):.2f}°{'N' if la >= 0 else 'S'}  {abs(lo):.2f}°{'E' if lo >= 0 else 'W'}"
             d.text((tx + 3, ty + 3), _UP(name), font=fl, fill=(0, 0, 0, int(al * 0.8)))
-            d.text((tx, ty), _UP(name), font=fl, fill=CREAM + (al,))
+            d.text((tx, ty), _UP(name), font=fl, fill=((242, 242, 244) if EN else CREAM) + (al,))
             if sub:
-                d.text((tx, ty + 52 * k * S), sub, font=fs, fill=(235, 150, 140, al))
+                d.text((tx, ty + 52 * k * S), (sub.upper() if EN else sub), font=fs, fill=((150, 150, 158, al) if EN else (235, 150, 140, al)))
         # rota üstünde akan nokta (son yer belirdikten sonra)
         if t > appear[-1] + 0.3:
             u = ((t - appear[-1] - 0.3) / 1.1) % len(arcs)
@@ -244,13 +270,21 @@ def render_route(title, places, appear, dur, W, H, out):
             a = arcs[j]
             x, y = a[min(len(a) - 1, int(fr * (len(a) - 1)))]
             r = 8 * k * S
-            d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 210, 120, 255))
+            d.ellipse([x - r, y - r, x + r, y + r], fill=((242, 242, 244, 255) if EN else (255, 210, 120, 255)))
         # kamera: tüm süre boyunca S -> 1 yakınlaşma
         z = 1 + (S - 1) * (1 - _ease(t / max(1.0, dur * 0.85)))
         cw, ch = bw / z, bh / z
         crop = frame.crop((int((bw - cw) / 2), int((bh - ch) / 2), int((bw + cw) / 2), int((bh + ch) / 2))).resize((W, H), Image.BILINEAR)
         img = crop.convert("RGBA")
-        if title:
+        if title and EN:                             # NOXA: sol üst dosya başlığı (diğer grafiklerle aynı)
+            import noxa_grafik as _nx
+            dd = ImageDraw.Draw(img)
+            sh = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(sh).rectangle([0, 0, W * 0.6, 260 * k], fill=170)
+            img.alpha_composite(Image.merge("RGBA", (Image.new("L", (W, H), 8),) * 3 + (sh.filter(ImageFilter.GaussianBlur(70 * k)),)))
+            dd = ImageDraw.Draw(img)
+            _nx.header(dd, W, k, "ROUTE", title, t)
+        elif title:
             dd = ImageDraw.Draw(img)
             dd.rectangle([0, 0, W, 110 * k], fill=(0, 0, 0, 150))
             dd.text((W / 2, 56 * k), _UP(title), font=ft, fill=CREAM + (255,), anchor="mm")

@@ -1140,3 +1140,19 @@ def render_thing_sticker(photo, label, dur, W, H, out, side="right", seed=0):
     pipe.stdin.close()
     pipe.wait()
     return out
+
+
+# ------------------------------------------------------------------ NOXA: kendi görsel dili (noxa_grafik.py)
+if EN:
+    import noxa_grafik as _nx
+    render_counter = _nx.render_counter
+    render_stamp = _nx.render_stamp
+    render_flow = _nx.render_flow
+    render_board = _nx.render_board
+    render_document = _nx.render_document
+    render_timeline = _nx.render_timeline
+    render_quote = _nx.render_quote
+    render_person = _nx.render_person
+    render_person_sticker = _nx.render_person_sticker
+    render_thing_sticker = _nx.render_thing_sticker
+    render_chapter = _nx.render_chapter

@@ -189,6 +189,30 @@ def parse_diagrams(path):
     return out
 
 
+CHAPTER_RE = re.compile(r"\[\s*(?:BÖLÜM|BOLUM|CHAPTER)\s*:\s*([^\]]+)\]", re.I)
+
+
+def parse_chapters(path):
+    """[CHAPTER: Başlık] / [BÖLÜM: Başlık] işaretleri: [(paragraf_no, başlık)]; işaret, bağlı olduğu paragraf okunmaya
+    başlarken tam ekran bölüm kartı olarak görünür."""
+    txt = open(path, encoding="utf-8").read()
+    m = re.search(r"## OKUMA METNİ\s*\n(.*?)(?=\n## |\Z)", txt, re.S)
+    body = m.group(1) if m else txt
+    out, pending, n = [], [], 0
+    for p in [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]:
+        if p.startswith(("[SON TANIK", "[NOXA INTRO", "[MOB&COG")):
+            continue
+        tags = [t.strip() for t in CHAPTER_RE.findall(p)]
+        if not re.sub(r"\[[^\]]*\]", "", p).strip():
+            pending += tags
+            continue
+        for tt in pending + tags:
+            out.append((n, tt))
+        pending = []
+        n += 1
+    return out
+
+
 def parse_script(path, digits=False):
     txt = open(path, encoding="utf-8").read()
     # kanal adı değişti (1 Aralık 2026): sözlü imza yok, sonda yalnız siyahtan beliren MOB&COG yazısı
@@ -212,7 +236,7 @@ def parse_script(path, digits=False):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE|BÖLÜM|BOLUM|CHAPTER)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -883,6 +907,11 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
             "MarginL,MarginR,MarginV,Encoding\n"
             f"Style: Default,{FONT_SANS},{size},&H00FFFFFF,&H00A8A8A8,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,"
             f"5,2,2,60,60,{marg},1\n\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
+    if EN:   # NOXA altyazısı: Montserrat SemiBold, ince kontur + yumuşak gölge, okunmamış kelime koyu gri
+        size = 80 if vertical else 58
+        head = head.replace(f"Style: Default,{FONT_SANS},{92 if vertical else 68},&H00FFFFFF,&H00A8A8A8,&H00000000,&H64000000,1,",
+                            f"Style: Default,Montserrat SemiBold,{size},&H00F4F2F2,&H00808080,&H000E0C0C,&H96000000,0,")
+        head = head.replace(f"5,2,2,60,60,{marg},1", f"3,1,2,60,60,{marg - 10},1")
     # Kısa satırlar + kelime kelime yanma (karaoke): her kelime TAM söylendiği anda griden beyaza döner,
     # böylece altyazı ne önden ne geriden gelir; satır, ilk kelimesi söylenmeden hemen önce belirir.
     maxc = 17 if vertical else 40
@@ -891,7 +920,8 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
         head = head.replace(f"Default,{FONT_SANS},92,", f"Default,{FONT_SANS},{size},")
     try:
         from PIL import ImageFont as _IF
-        _sf = _IF.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
+        _sf = _IF.truetype(os.path.join(HERE, "fonts", "Montserrat-SemiBold.ttf") if EN else
+                           "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
     except Exception:
         _sf = None
     safe_w = (W - 2 * 90) / 1.12       # libass harfleri PIL'den biraz geniş çizer: pay bırak
@@ -1629,7 +1659,12 @@ def make_fact_card(text, dest, W=3840, H=2160):
     for i, l in enumerate(lines):
         d.text((W / 2, y0 + i * lh + lh / 2), l, font=font, fill=(240, 232, 218), anchor="mm")
     cy = y0 + lh * len(lines) + 50 * s_
-    d.rectangle([W / 2 - 150 * s_, cy, W / 2 + 150 * s_, cy + 3 * s_], fill=(201, 162, 75))
+    d.rectangle([W / 2 - 150 * s_, cy, W / 2 + 150 * s_, cy + 3 * s_], fill=((200, 22, 30) if EN else (201, 162, 75)))
+    if EN:                                 # NOXA: sol üstte dosya etiketi, nokta ızgarası
+        import noxa_grafik as _nx
+        dd = ImageDraw.Draw(img)
+        dd.rectangle([110 * s_, 96 * s_, 126 * s_, 112 * s_], fill=(200, 22, 30))
+        _nx.spaced(dd, (142 * s_, 92 * s_), "KEY POINT", _nx.M(22 * s_, True), (150, 150, 158), track=5 * s_)
     img.save(dest, quality=93)
     return dest
 
@@ -1741,8 +1776,8 @@ def make_document_card(title, quote, dest, W=3840, H=2160):
     belge kartıyla (grafik.render_document) aynı görünüm, tek kare."""
     import grafik
     tmp = dest + ".mov"
-    grafik.render_document(title, ["*" + quote], [0.0], 2.0, 1920, 1080, tmp)
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "1.35", "-i", tmp, "-frames:v", "1",
+    grafik.render_document(title, ["*" + quote], [0.0], 3.2 if EN else 2.0, 1920, 1080, tmp)
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "2.5" if EN else "1.35", "-i", tmp, "-frames:v", "1",
          "-vf", f"scale={W}:{H}:flags=lanczos", dest])
     os.remove(tmp)
     return dest
@@ -2433,7 +2468,92 @@ def make_thumbnail_alt(style, frame_png, text, out_jpg, people=None):
     return out_jpg
 
 
+def _thumb_noxa(frame_png, text, out_jpg, people=None):
+    """NOXA kapağı (MOB&COG'dan farklı): siyah-beyaz, sert kontrastlı zemin; sağda siyah-beyaz kesik kişiler ve
+    arkalarında kırmızı dikdörtgen blok; solda Montserrat ExtraBold beyaz başlık, son satır kırmızı kutu içinde;
+    sol üstte NOXA■ imzası."""
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+    import kisiler as _ks
+    W, H = 1280, 720
+    RED, WHITE = (200, 22, 30), (244, 244, 246)
+    if frame_png and os.path.exists(frame_png):
+        im = Image.open(frame_png).convert("RGB")
+        r = max(W / im.width, H / im.height)
+        im = im.resize((int(im.width * r + 1), int(im.height * r + 1)), Image.LANCZOS)
+        im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H))
+        im = ImageEnhance.Contrast(ImageOps.grayscale(im)).enhance(1.35).convert("RGB")
+        im = ImageEnhance.Brightness(im).enhance(0.62)
+    else:
+        im = Image.new("RGB", (W, H), (14, 14, 16))
+    im = im.convert("RGBA")
+    sh = Image.new("RGBA", (W, H))
+    sd = ImageDraw.Draw(sh)
+    for x in range(W):
+        sd.line([(x, 0), (x, H)], fill=(8, 8, 10, int(235 * max(0.0, 1 - x / (W * 0.66)) ** 1.3)))
+    im = Image.alpha_composite(im, sh)
+    d = ImageDraw.Draw(im)
+    people = [p for p in (people or []) if p][:3]
+    if people:
+        cuts = [_ks.cutout(p, os.path.join(GCACHE, "kesik")) for p in people]
+        d.rectangle([int(W * 0.60), int(H * 0.14), int(W * 0.94), H], fill=RED + (255,))
+        xs = {1: [0.77], 2: [0.69, 0.87], 3: [0.64, 0.79, 0.92]}[len(people)]
+        hs = {1: [0.96], 2: [0.90, 0.80], 3: [0.80, 0.92, 0.76]}[len(people)]
+        for i in sorted(range(len(people)), key=lambda i: hs[i]):
+            if cuts[i]:
+                pimg = Image.open(cuts[i]).convert("RGBA")
+                ph = int(H * hs[i])
+                pimg = pimg.resize((max(1, int(pimg.width * ph / pimg.height)), ph), Image.LANCZOS)
+                g = ImageEnhance.Contrast(ImageOps.grayscale(pimg.convert("RGB"))).enhance(1.25)
+                pimg = Image.merge("RGBA", (g, g, g, pimg.getchannel("A")))
+                x, y = int(W * xs[i] - pimg.width / 2), H - pimg.height + 4
+            else:
+                sz = int(H * 0.40)
+                src = Image.open(people[i]).convert("RGB")
+                s_ = min(src.size)
+                src = src.crop(((src.width - s_) // 2, 0, (src.width - s_) // 2 + s_, s_)).resize((sz, sz), Image.LANCZOS)
+                g = ImageEnhance.Contrast(ImageOps.grayscale(src)).enhance(1.25)
+                pimg = Image.new("RGBA", (sz + 12, sz + 12), WHITE + (255,))
+                pimg.paste(g.convert("RGB"), (6, 6))
+                x, y = int(W * xs[i] - pimg.width / 2), int(H * (0.24 + 0.22 * (i % 2)))
+            shd = Image.new("RGBA", pimg.size, (0, 0, 0, 0))
+            shd.putalpha(pimg.getchannel("A").filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.7)))
+            im.alpha_composite(shd, (x + 10, y + 6))
+            im.alpha_composite(pimg, (x, y))
+    d = ImageDraw.Draw(im)
+    fp = os.path.join(_FD, "Montserrat-ExtraBold.ttf")
+    words = text.upper().split()
+    size = 112
+    while True:
+        f = ImageFont.truetype(fp, size)
+        lines, cur = [], ""
+        for w in words:
+            if cur and f.getlength(cur + " " + w) > W * 0.54:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        lines.append(cur)
+        if len(lines) <= 3 or size <= 64:
+            break
+        size -= 8
+    lh = int(size * 1.08)
+    y = int(H * 0.56 - lh * len(lines) / 2)
+    for i, ln in enumerate(lines):
+        x = 64
+        if i == len(lines) - 1 and len(lines) > 1:
+            tw = f.getlength(ln)
+            d.rectangle([x - 14, y + 6, x + tw + 14, y + lh - 2], fill=RED + (255,))
+        d.text((x + 3, y + 4), ln, font=f, fill=(0, 0, 0, 160))
+        d.text((x, y), ln, font=f, fill=WHITE + (255,))
+        y += lh
+    _noxa_wordmark(d, 64 + 80, 58, 40)
+    im.convert("RGB").save(out_jpg, quality=94)
+    return out_jpg
+
+
 def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None):
+    if EN:
+        return _thumb_noxa(frame_png, text, out_jpg, people)
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
     (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
     okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
@@ -2950,6 +3070,18 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 sema_clips.append((gp, vmap(t0)))
                 spans.append((t0, t1))
                 log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")
+            # bölüm kartları ([CHAPTER: ...] / [BÖLÜM: ...]): paragraf başlarken 2,6 sn tam ekran
+            if hasattr(grafik, "render_chapter"):
+                for ci, (pi, ctitle) in enumerate(parse_chapters(script_path)):
+                    if pi >= len(ptimes) or pi < hook_n:
+                        continue
+                    c0 = max(t_hook + 0.5, ptimes[pi][0] - 0.25)
+                    gp = os.path.join(workdir, "grafik", f"bolum{ci}.mov")
+                    os.makedirs(os.path.dirname(gp), exist_ok=True)
+                    grafik.render_chapter(ci + 1, ctitle, 1920, 1080, gp, dur=2.6)
+                    sema_clips.append((gp, vmap(c0)))
+                    spans.append((c0, c0 + 2.6))
+                    log(f"Bölüm kartı: {ci + 1} '{ctitle}' @{c0:.0f}s")
             # kişi tanıtımları: özgür lisanslı (ya da Furkan'ın eklediği) fotoğraflar, kişinin adı ilk geçtiği anda 4 sn
             try:
                 import kisiler as _ks
@@ -3048,6 +3180,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     tail_v = max(0.0, duration(cat) - vid_len)            # sondaki sessizliğe iniş: son kare durur, yavaşça kararır
     endf = f",tpad=stop_mode=clone:stop_duration={tail_v + 0.1:.2f},fade=t=out:st={vid_len + 0.3:.2f}:d={max(0.5, tail_v - 0.4):.2f}" if tail_v > 0.5 else ""
     fc = ";".join(g_fc + [f"{g_last}ass='{ass_esc}'{endf}[vout]"])
+    if EN:
+        fdir = os.path.join(HERE, "fonts").replace("\\", "/").replace(":", "\\:")
+        fc = fc.replace(f"ass='{ass_esc}'", f"ass='{ass_esc}':fontsdir='{fdir}'")
+        # NOXA tonu: hafif soğutulmuş, doygunluğu kısılmış, siyahları derin, kenarları kararan, ince film greni
+        fc = ("[0:v]eq=saturation=0.82:contrast=1.06:brightness=-0.012,colorbalance=bs=0.025:bm=0.012:rh=-0.01,"
+              "vignette=angle=PI/5,noise=alls=3:allf=t[gb];" + fc.replace("[0:v]", "[gb]"))
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat] + g_ins + [
          "-filter_complex", fc, "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
          "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", final])
@@ -3167,7 +3305,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         out = os.path.join(outdir, f"short{n}.mp4")
         sa = sass.replace("\\", "/").replace(":", "\\:")
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", swav,
-             "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+             "-vf", (f"ass='{sa}'" + (":fontsdir='" + os.path.join(HERE, "fonts").replace(":", "\\:") + "'" if EN else "")), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
              "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
         src_p = paras_raw[a] if a < len(paras_raw) else paras[a]
@@ -3176,7 +3314,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         voiced = db >= -40 and short_has_voice(out, transcribe_fn)
         if not voiced:   # ses ya da konuşma yoksa: yalnızca konuşmayla yeniden birleştir
             log(f"   [short{n} sessiz ({db:.0f} dB), konuşma sesiyle onarılıyor]")
-            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", sdry, "-vf", f"ass='{sa}'", "-map", "0:v", "-map", "1:a",
+            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", sv, "-i", sdry, "-vf", (f"ass='{sa}'" + (":fontsdir='" + os.path.join(HERE, "fonts").replace(":", "\\:") + "'" if EN else "")), "-map", "0:v", "-map", "1:a",
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-af", SHORT_AF, "-ac", "2", "-ar", "48000",
                  "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
             db = mean_db(out)
