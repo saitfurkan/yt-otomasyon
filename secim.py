@@ -13,7 +13,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 API = f"https://api.telegram.org/bot{TOKEN}"
-KEYCAP = re.compile(r"^\s*([1-9])️?⃣\s*(.*)$")
+KEYCAP = re.compile(r"^\s*([1-9])(?:️?⃣|\.)\s+(.*)$")   # "1⃣ ..." ya da ana prompt biçimi "1. Ülke - Başlık: ..."
 PICK = re.compile(r"^\s*/?(?:konu\s*)?([1-9])\s*[.)]?\s*(?:numara|nolu|no)?\s*$", re.I)
 
 
