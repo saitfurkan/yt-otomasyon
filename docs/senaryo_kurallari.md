@@ -16,7 +16,7 @@ Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ü
 - Suçun mekanizması adım adım. Kilit kişilerin gerçek adları, geçmiş davaları, bugünkü durumları, gördükleri farklı muamele.
 - Süre EN AZ 7-8 dakika (okuma metni en az 7.000 karakter).
 - Kanca 10-45 saniye: ilk paragraf en fazla ~90 kelime, ilk cümlede yakalayan soru ya da çelişki.
-- Intro 3 saniye, seslendirmesiz: kancadan sonra intro işaret satırı (sistem MOB&COG intro'sunu koyar).
+- Intro 3 saniye, seslendirmesiz: kanca paragrafından sonra tek başına `[MOB&COG 3 SN PREMIUM INTRO]` satırı (okunmaz; sistem intro'yu buraya koyar). Eski `[SON TANIK AÇILIŞ SESİ...]` satırı ve "Artık son tanık sizsiniz." artık KULLANILMAZ.
 - Ana hikâye tarih, yer ve atmosferle açılır; sistemin kuruluşu, para/güç ağları ve çöküşü merak kancalarıyla bağlanır.
 - Abone çağrısı 4. dakika civarı (metnin yaklaşık %35-45'i), akışı bozmadan TEK cümle:
   "Buraya kadar geldiyseniz abone olup beğenirseniz destek olmuş olursunuz." Sona abone çağrısı YOK.

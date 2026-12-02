@@ -174,7 +174,7 @@ def parse_diagrams(path):
     body = m.group(1) if m else txt
     out, pending, n = [], [], 0
     for p in [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]:
-        if p.startswith(("[SON TANIK", "[NOXA INTRO")):
+        if p.startswith(("[SON TANIK", "[NOXA INTRO", "[MOB&COG")):
             continue
         tags = [grafik.parse_tag(k, b) for k, b in grafik.SEMA_RE.findall(p)]
         rest = re.sub(r"\[[^\]]*\]", "", p).strip()
@@ -208,7 +208,7 @@ def parse_script(path, digits=False):
     hook_n = 1
     clean = []
     for i, p in enumerate(paras):
-        if p.startswith(("[SON TANIK", "[NOXA INTRO")):
+        if p.startswith(("[SON TANIK", "[NOXA INTRO", "[MOB&COG")):
             hook_n = len(clean)
             continue
         p = re.sub(r"\[duraklama\]", "", p)
