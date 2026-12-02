@@ -133,6 +133,9 @@ def publish(chat, spath, info, shorts_only=False):
     except Exception as e:
         print("önizleme gönderilemedi:", e)
     import kanal
+    if os.environ.get("YUKLEME", "1") == "0":             # yalnız önizleme: YouTube'a yükleme yok
+        say(chat, kanal.ETIKET + "Bu bir önizleme üretimiydi; YouTube'a yüklenmedi.")
+        return
     os.makedirs(os.path.join(HERE, "assets"), exist_ok=True)
     open(kanal.BITENLER, "a").write(os.path.basename(spath)[:-3] + "\n")
     meta = info["meta"]

@@ -3,6 +3,10 @@ name: Otomatik video (klon ses)
 on:
   workflow_dispatch:
     inputs:
+      yukleme:
+        description: "1 = YouTube'a yukle, 0 = sadece onizleme (Telegram)"
+        required: false
+        default: "1"
       kanal:
         description: "mobcog (Turkce) ya da noxa (Ingilizce)"
         required: false
@@ -79,6 +83,7 @@ jobs:
         run: python otomatik.py
         env:
           KANAL: ${{ github.event.inputs.kanal }}
+          YUKLEME: ${{ github.event.inputs.yukleme }}
           ELEVENLABS_VOICE_ID_NOXA: ${{ secrets.ELEVENLABS_VOICE_ID_NOXA }}
           YT_REFRESH_TOKEN_NOXA: ${{ secrets.YT_REFRESH_TOKEN_NOXA }}
           SENARYO: ${{ github.event.inputs.senaryo }}
