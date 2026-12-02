@@ -144,7 +144,7 @@ def _norm(s):
 def _wikidata(name):
     import urllib.parse
     found = []
-    for lang in ("tr", "en", "it", "es", "pt"):
+    for lang in ("tr", "en", "it", "es", "pt", "fr", "de", "nl", "sq", "ru", "ja", "zh"):
         r = _json("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
             {"action": "wbsearchentities", "search": name, "language": lang, "format": "json", "type": "item", "limit": 5}))
         found += [x for x in r.get("search", []) if x["id"] not in {f["id"] for f in found}]

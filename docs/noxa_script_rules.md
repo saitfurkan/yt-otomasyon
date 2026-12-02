@@ -81,6 +81,10 @@ ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
   `[BELGE: Document | line | *highlighted line]`, `[ZAMAN: Title | 1987: event > 2004: event]`,
   `[BAĞ: Title | Name: role | Name - Name: relation]`, `[İFADE: who (role) | "short quote"]`. İçerikleri İngilizce.
   Haritada yer adları İngilizce (Naples, Bogotá, Rotterdam, Hong Kong).
+- KİŞİLER (Furkan, 2 Aralık: "anlattığın kişilerin görsellerini kapakta ve videonun içinde kullan"): hikâyede adı geçen
+  bütün kilit yetişkin kamu figürlerini yaz (lider, yöneticiler, savcı, hâkim, polis şefi, siyasetçi, iş insanı). Her
+  biri ilk anıldığında fotoğrafı ekrana çıkartma gibi gelir; ilk 2-3 kişi kapakta da yer alır. Bu yüzden en önemli
+  2-3 kişiyi metinde erken an ve KİŞİLER satırında ilk sıraya yaz. Adları kaynaktaki tam yazımıyla ver.
 - Başkasının sözü her zaman çift tırnak içinde: sistem tırnak içini farklı, tanınmayan bir sesle okur.
 - Uzunluk: okuma metni 8,000-11,000 karakter (yaklaşık 10-13 dakika), 16-24 paragraf; dolgu değil derinlik.
 - Dosya adı: `noxa/hazir/NN-short-slug.md` (NN = noxa/hazir içindeki en büyük numara + 1; ilk dosya 01).
