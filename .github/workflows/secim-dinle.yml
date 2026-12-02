@@ -1,0 +1,26 @@
+name: Konu secimini dinle (Telegram)
+# Liste Telegram'a gidince başlar ve ~5,5 saat boyunca 10 saniyede bir cevaba bakar:
+# numara yazıldığı anda seçim kaydedilir ve onay mesajı hemen gelir.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */5 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: secim-dinle
+  cancel-in-progress: true
+jobs:
+  dinle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - name: Cevabi bekle
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 secim.py --bekle 19800

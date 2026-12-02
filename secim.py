@@ -3,6 +3,7 @@ seçimi konular/secim/<liste>.json olarak kaydeder ve Telegram'dan onay verir. S
 yazar ve videoyu başlatır. Telegram güncellemeleri tüketilmez (offset ilerletilmez), sadece okunur."""
 import datetime
 import json
+import time
 import os
 import re
 import subprocess
@@ -101,7 +102,7 @@ PICK_NOXA = re.compile(r"^\s*/?n\s*[-#.]?\s*([1-9])\s*$", re.I)
 KANALLAR = [
     # (ad, gönderim kaydı, seçim klasörü, cevap kalıbı, onay metni)
     ("mobcog", os.path.join(HERE, "konular", "gonderim.json"), os.path.join(HERE, "konular", "secim"), PICK,
-     "Video hazırlanıp YouTube'da sıradaki boş güne zamanlanacak (Pazartesi, Çarşamba, Cuma 12:00, Türkiye saati)."),
+     "Video hazırlanıp YouTube'da sıradaki boş yayın gününe zamanlanacak."),
     ("noxa", os.path.join(HERE, "noxa", "konular", "gonderim.json"), os.path.join(HERE, "noxa", "konular", "secim"), PICK_NOXA,
      "Senaryo İngilizce yazılacak; video Noxa kanalında sıradaki boş güne zamanlanacak "
      "(Salı, Perşembe, Cumartesi 12:00 New York = 20:00 Türkiye saati)."),
@@ -111,13 +112,13 @@ KANALLAR = [
 def handle(cid, ups, ad, gp, sdir, pick_re, when_txt):
     if not os.path.exists(gp):
         print(f"seçim ({ad}): gönderilmiş liste yok")
-        return
+        return True
     g = json.load(open(gp))
     stem = os.path.basename(g["dosya"])[:-3]
     sp = os.path.join(sdir, stem + ".json")
     if os.path.exists(sp):
         print(f"seçim ({ad}): bu liste için seçim zaten var")
-        return
+        return True
     lst = topics(os.path.join(HERE, g["dosya"]))
     etiket = "[NOXA] " if ad == "noxa" else ""
     for u in ups:
@@ -142,8 +143,9 @@ def handle(cid, ups, ad, gp, sdir, pick_re, when_txt):
         say(cid, f"{etiket}✅ {n} numarayı seçtin: {lst[n]['baslik']}\n\nŞimdi araştırıp senaryosunu yazıyorum. "
                  f"{when_txt} Önizlemeler buraya gelecek. Başka bir şey yapmana gerek yok.")
         print("seçim kaydedildi:", rec)
-        return
+        return True
     print(f"seçim ({ad}): yeni cevap yok")
+    return False
 
 
 def main():
@@ -158,12 +160,25 @@ def main():
         print("seçim: sohbet yok")
         return
     cid = open(cidf).read().strip()
-    ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
-    for ad, gp, sdir, pick_re, when_txt in KANALLAR:
-        try:
-            handle(cid, ups, ad, gp, sdir, pick_re, when_txt)
-        except Exception as e:
-            print(f"seçim ({ad}) hatası:", e)
+    # --bekle N: liste gönderildikten sonra N saniye boyunca 10 sn'de bir Telegram'a bakar; numara gelir gelmez
+    # seçimi kaydedip hemen cevap verir (eski düzende cevap saatlerce gecikiyordu: GitHub'ın 10 dakikalık
+    # zamanlayıcısı pratikte 1-2 saatte bir çalışıyor, uzun video üretimi de onu kuyrukta bekletiyordu)
+    wait = int(sys.argv[sys.argv.index("--bekle") + 1]) if "--bekle" in sys.argv else 0
+    end = time.time() + wait
+    while True:
+        if wait:
+            subprocess.run("git pull -q --rebase", shell=True)
+        ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
+        done = True
+        for ad, gp, sdir, pick_re, when_txt in KANALLAR:
+            try:
+                done = bool(handle(cid, ups, ad, gp, sdir, pick_re, when_txt)) and done
+            except Exception as e:
+                print(f"seçim ({ad}) hatası:", e)
+                done = False
+        if not wait or done or time.time() > end:
+            return
+        time.sleep(10)
 
 
 if __name__ == "__main__":
