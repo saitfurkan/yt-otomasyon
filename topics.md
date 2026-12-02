@@ -1,89 +1,81 @@
-# Konu adayları (2026-11-26 09:11 UTC)
+# Konu adayları (2026-12-02 04:01 UTC)
 
-**SİSTEMİN SEÇTİĞİ KONU:** Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama
+**SİSTEMİN SEÇTİĞİ KONU:** 17 ilde siber suç operasyonu. 233 şüpheli tutuklandı
 
-## 1. Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama  (puan: 36)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
-- Kaynaklar: BBC Türkçe, BirGün, Cumhuriyet, Hürriyet, NTV, Sabah, Sözcü, TRT Haber
-- Puan nedenleri: suç:+22, güç:+6, gürültü:-4, rakam:+1
-- NTV: https://www.ntv.com.tr/turkiye/kepez-belediyesine-yolsuzluk-operasyonunda-21-tutuklama-1752671
-- BirGün: https://www.birgun.net/haber/kepez-belediyesi-operasyonu-21-kisi-tutuklandi-748535
-- TRT Haber: https://www.trthaber.com/haber/turkiye/kepez-belediyesine-rusvet-sorusturmasi-21-tutuklama-964497.html
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/kepez-belediyesi-ne-yonelik-operasyonda-yeni-gelisme-21-kisi-tutuklandi-2559533
-- BBC Türkçe: https://www.bbc.com/turkce/articles/c6y0xy47q4wpo?at_medium=RSS&at_campaign=rss
-- Hürriyet: https://www.hurriyet.com.tr/gundem/kepez-belediyesine-yonelik-rusvet-operasyonu-21-kisi-tutuklandi-43391409
+## 1. 17 ilde siber suç operasyonu. 233 şüpheli tutuklandı  (puan: 31)
+- Kaynaklar: Hürriyet, NTV, Sözcü
+- Puan nedenleri: suç:+12, para:+1, güç:+9, rakam:+1
+- NTV: https://www.ntv.com.tr/turkiye/17-ilde-siber-suc-operasyonu-233-supheli-tutuklandi-1753437
+- Hürriyet: https://www.hurriyet.com.tr/gundem/6-ilde-uyusturucu-operasyonu-26-supheli-gozaltina-alindi-43397154
+- Sözcü: https://www.sozcu.com.tr/mugla-da-uyusturucu-operasyonu-8-supheli-tutuklandi-p385981
+- Hürriyet: https://www.hurriyet.com.tr/gundem/siber-suclarla-mucadele-operasyonlari-368-supheli-yakalandi-43397027
 
-## 2. 12 ilde yasa dışı bahis operasyonu, 2,2 milyar liralık para hareketi tespit edildi  (puan: 33)
-- Kaynaklar: BirGün, CNN Türk, Hürriyet, NTV, Sabah, Sözcü, TRT Haber
-- Puan nedenleri: suç:+4, para:+11, güç:+6, rakam:+1
-- NTV: https://www.ntv.com.tr/turkiye/12-ilde-yasa-disi-bahis-operasyonu-22-milyar-liralik-para-hareketi-tespit-edildi-1752660
-- BirGün: https://www.birgun.net/haber/12-ilde-yasa-disi-bahis-operasyonu-25-gozalti-748558
-- TRT Haber: https://www.trthaber.com/haber/turkiye/yasa-disi-bahis-operasyonunda-22-milyar-liralik-hareketlilik-25-gozalti-964501.html
-- Hürriyet: https://www.hurriyet.com.tr/gundem/2-2-milyar-tllik-para-hareketliligi-12-ilde-dugmeye-basildi-yasa-disi-bahis-operasyonlarinda-25-gozalti-43391455
-- CNN Türk: https://www.cnnturk.com/yerel-haberler/antalya/kumluca/yasa-disi-bahis-ve-kumar-operasyonu-14-gozalti-3498471
-- Hürriyet: https://www.hurriyet.com.tr/gundem/1-5-milyar-liralik-yasa-disi-bahis-sorusturmasinda-33-supheli-adliyeye-cikarildi-43391419
+## 2. Gülistan Doku soruşturmasında Tuncay Sonel'in para trafiği dosyada  (puan: 29)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
+- Kaynaklar: NTV
+- Puan nedenleri: suç:+23, para:+3, güç:+6, merak:+3, gürültü:-8
+- NTV: https://www.ntv.com.tr/turkiye/galeri-gulistan-doku-sorusturmasinda-tuncay-sonelin-para-trafigi-dosyada-1753474
 
-## 3. Ünlülere uyuşturucu soruşturmasında Özcan Deniz, Deniz Çakır ve Burcu Özberk'in ifadesi ortaya çıktı  (puan: 32)
-- Kaynaklar: BirGün, Cumhuriyet, Hürriyet, NTV, Sözcü
-- Puan nedenleri: suç:+16, para:+2, güç:+5, merak:+2, gürültü:-4
-- NTV: https://www.ntv.com.tr/turkiye/galeri-unlulere-uyusturucu-sorusturmasinda-ozcan-deniz-deniz-cakir-ve-burcu-ozberk-serbest-birakildi-1752646
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/unlulere-yonelik-uyusturucu-sorusturmasi-ozcan-deniz-burcu-ozberk-ve-deniz-cakir-in-ifadeleri-ortaya-cikti-2559548
-- BirGün: https://www.birgun.net/haber/uyusturucu-sorusturmasi-burcu-ozberk-deniz-cakir-ve-ozcan-deniz-in-ifadeleri-ortaya-cikti-748545
-- Hürriyet: https://www.hurriyet.com.tr/gundem/unlulere-yonelik-uyusturucu-operasyonu-ozcan-deniz-deniz-cakir-burcu-ozberk-murat-basoglu-ve-ceylan-kaya-hakkinda-karar-verildi-43391427
-- Sözcü: https://www.sozcu.com.tr/ozcan-deniz-deniz-cakir-ve-burcu-ozberk-in-ifadeleri-ortaya-cikti-p384539
+## 3. Sahte yeşil pasaport operasyonu: 11 gözaltı  (puan: 25)
+- Kaynaklar: BirGün, Cumhuriyet, Habertürk, Hürriyet, Sözcü
+- Puan nedenleri: suç:+11, güç:+2, rakam:+1
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/sahte-yesil-pasaport-operasyonu-11-gozalti-2561165
+- BirGün: https://www.birgun.net/haber/ankarada-yesil-pasaport-operasyonu-11-kisi-gozaltina-alindi-749547
+- Hürriyet: https://www.hurriyet.com.tr/gundem/ankara-cumhuriyet-bassavciligi-duyurdu-sahte-yesil-pasaport-sorusturmasinda-11-supheli-gozaltinda-43397806
+- Sözcü: https://www.sozcu.com.tr/sahte-belgelerle-yesil-pasaport-aldilar-11-supheli-gozaltina-alindi-p385959
+- Habertürk: https://www.haberturk.com/gundem/ankara-da-sahte-belgelerle-yesil-pasaport-alinmasini-organize-eden-11-supheli-yakalandi-3931590
 
-## 4. Şahap Kavcıoğlu hakkında soruşturma izni verildi  (puan: 30)
-- Kaynaklar: BBC Türkçe, BirGün, Cumhuriyet, DW Türkçe, Euronews TR, Habertürk, Hürriyet, Medyascope, NTV, Sözcü, TRT Haber
-- Puan nedenleri: suç:+10, para:+3, güç:+5, merak:+1
-- NTV: https://www.ntv.com.tr/turkiye/sahap-kavcioglu-hakkinda-sorusturma-izni-verildi-1752640
-- BBC Türkçe: https://www.bbc.com/turkce/articles/ck1wre80j7ggo?at_medium=RSS&at_campaign=rss
-- BirGün: https://www.birgun.net/haber/fon-sorusturmasinda-yeni-gelisme-sahap-kavcioglu-hakkinda-sorusturma-izni-748533
-- Euronews TR: https://tr.euronews.com/2026/11/26/eski-bddk-baskani-sahap-kavcioglu-icin-sorusturma-izni-verildi
-- TRT Haber: https://www.trthaber.com/haber/gundem/bakan-simsek-eski-bddk-baskani-sahap-kavcioglu-hakkinda-sorusturma-izni-verdi-964495.html
-- DW Türkçe: https://www.dw.com/tr/şahap-kavcıoğlu-hakkında-soruşturma-izni-verildi/a-80056438?maca=tur-rss-tur-all-1495-rdf
+## 4. Fon soruşturması: 3 kişiye tutuklama talebi istendi  (puan: 23)
+- Kaynaklar: BirGün, Cumhuriyet, Habertürk, Hürriyet, TRT Haber
+- Puan nedenleri: suç:+6, para:+2, güç:+4
+- BirGün: https://www.birgun.net/haber/fon-sorusturmasi-3-kisiye-tutuklama-talebi-istendi-749469
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/fon-sorusturmasinda-gozaltina-alinan-13-supheliden-3-une-tutuklama-talebi-2561166
+- TRT Haber: https://www.trthaber.com/haber/turkiye/fon-sorusturmasinda-gozaltina-alinan-3-kisiye-tutuklama-talebi-965077.html
+- Habertürk: https://www.haberturk.com/gundem/fon-sorusturmasinda-3-tutuklama-talebi-3931589
+- Hürriyet: https://www.hurriyet.com.tr/gundem/sermaye-piyasasi-sorusturmasi-3-supheliye-tutuklama-talebi-43397249
 
-## 5. Malatya ve Eskişehir’deki helikopter kazalarıyla ilgili MSB'den açıklama  (puan: 29)
-- Kaynaklar: Milliyet, NTV, Sözcü, TRT Haber
-- Puan nedenleri: suç:+8, güç:+4, merak:+6
-- Milliyet: https://www.milliyet.com.tr/gundem/malatya-ve-eskisehirdeki-helikopter-kazalariyla-ilgili-msbden-aciklama-7708412
-- TRT Haber: https://www.trthaber.com/haber/gundem/msb-malatya-ve-eskisehirdeki-helikopter-kazalariyla-ilgili-adli-sorusturma-baslatildi-964523.html
-- NTV: https://www.ntv.com.tr/turkiye/msbden-helikopter-kazalarina-iliskin-aciklama-1752701
-- Sözcü: https://www.sozcu.com.tr/son-dakika-msb-den-helikopter-kazalari-ile-ilgili-aciklama-p384587
+## 5. Ankara'da 'kaçak botoks ürünü' operasyonunda 43 zanlı gözaltına alındı  (puan: 22)
+- Kaynaklar: BirGün, Cumhuriyet, Habertürk, Hürriyet
+- Puan nedenleri: suç:+8, güç:+2, rakam:+1
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/ankara-da-kacak-botoks-urunu-operasyonunda-43-zanli-gozaltina-alindi-2561168
+- BirGün: https://www.birgun.net/haber/ankara-bassavciligi-ndan-kacak-botoks-ve-estetik-operasyonu-43-gozalti-749539
+- Hürriyet: https://www.hurriyet.com.tr/gundem/13-ilde-kacak-kozmetik-urun-operasyonu-43-supheli-gozaltina-alindi-43397778
+- Habertürk: https://www.haberturk.com/gundem/ankara-merkezli-13-ilde-kacak-botoks-operasyonunda-43-gozalti-3931574
 
-## 6. DJ Burak Yeter uyuşturucu soruşturmasında gözaltına alındı  (puan: 28)
-- Kaynaklar: CNN Türk, Cumhuriyet, NTV, Sözcü
-- Puan nedenleri: suç:+13, güç:+4
-- NTV: https://www.ntv.com.tr/turkiye/dj-burak-yeter-uyusturucu-sorusturmasinda-gozaltina-alindi-1752682
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/unlulere-yonelik-uyusturucu-ve-fuhus-sorusturmasinda-dj-burak-yeter-gozaltina-alindi-2559544
-- CNN Türk: https://www.cnnturk.com/magazin/dj-burak-yeter-gozaltina-alindi-unlulere-yonelik-sorusturmada-yeni-gelisme-3498450
-- Sözcü: https://www.sozcu.com.tr/son-dakika-unlu-dj-burak-yeter-gozaltina-alindi-p384532
+## 6. Cumhuriyet Savcısı Ercan Kayhan'ın katiline müebbet hapis cezası  (puan: 19)
+- Kaynaklar: Hürriyet, NTV
+- Puan nedenleri: suç:+11, güç:+2, merak:+1
+- NTV: https://www.ntv.com.tr/turkiye/cumhuriyet-savcisi-ercan-kayhanin-katiline-muebbet-hapis-cezasi-1753469
+- Hürriyet: https://www.hurriyet.com.tr/gundem/savci-ercan-kayhan-davasinda-karar-muebbet-hapis-cezasina-aileden-tepki-43397260
 
-## 7. Güzellik merkezi cinayetinde kan donduran savunma: 'En sonunda beni vurdun ya'  (puan: 26)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
-- Kaynaklar: Milliyet
-- Puan nedenleri: suç:+16, para:+2, merak:+6
-- Milliyet: https://www.milliyet.com.tr/gundem/guzellik-merkezi-cinayetinde-kan-donduran-savunma-en-sonunda-beni-vurdun-ya-7708411
+## 7. ABD'de hırsızlık soruşturması: Şüpheli kendini GTA 6 karakteri olarak tanıttı  (puan: 17)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
+- Kaynaklar: BirGün, Milliyet
+- Puan nedenleri: suç:+12
+- BirGün: https://www.birgun.net/haber/abd-de-hirsizlik-sorusturmasi-supheli-kendini-gta-6-karakteri-olarak-tanitti-749608
+- Milliyet: https://www.milliyet.com.tr/dunya/araba-hirsizligi-ve-uyusturucu-suclarindan-tutuklandi-kendini-gta-6-karakteri-olarak-tanitti-7712140
 
-## 8. Çocuğunun boğazına bıçak dayayarak eşini tehdit etmişti. 8 yıl 3 aylık cezanın gerekçesi açıklandı  (puan: 25)
-- Kaynaklar: Habertürk, Hürriyet, NTV
-- Puan nedenleri: suç:+11, para:+2, güç:+3, merak:+1
-- NTV: https://www.ntv.com.tr/turkiye/cocugunun-bogazina-bicak-dayayarak-esini-tehdit-etmisti-8-yil-3-aylik-cezanin-gerekcesi-aciklandi-1752675
-- Hürriyet: https://www.hurriyet.com.tr/gundem/izmirde-cocugunun-bogazina-bicak-dayayan-saniga-verilen-cezanin-gerekceli-karari-aciklandi-43391523
-- Habertürk: https://www.haberturk.com/gundem/son-dakika-haber-cocugunun-bogazina-bicak-dayamisti-karar-aciklandi-izmir-haberleri-3930248
+## 8. Bakan Yumaklı: Son 24 yılın en yüksek tarımsal büyümesini yakaladık  (puan: 17)
+- Kaynaklar: Hürriyet, Milliyet, TRT Haber
+- Puan nedenleri: para:+5, güç:+1, merak:+2, rakam:+1
+- Milliyet: https://www.milliyet.com.tr/ekonomi/bakan-yumakli-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladik-7711890
+- Hürriyet: https://www.hurriyet.com.tr/gundem/tarim-ve-orman-bakani-yumakli-ulkemiz-ceyreklik-verilerde-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-43397918
+- TRT Haber: https://www.trthaber.com/haber/ekonomi/bakan-yumakli-turkiye-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-965069.html
 
-## 9. Ünlülere yönelik uyuşturucu operasyonu: 1 kişiye tutuklama 9 kişiye adli kontrol talebi  (puan: 24)
-- Kaynaklar: BirGün, Cumhuriyet, Sözcü, TRT Haber
-- Puan nedenleri: suç:+10, güç:+3
-- BirGün: https://www.birgun.net/haber/unlulere-yonelik-uyusturucu-operasyonu-1-kisiye-tutuklama-9-kisiye-adli-kontrol-talebi-748387
-- TRT Haber: https://www.trthaber.com/haber/turkiye/unlulere-yonelik-uyusturucu-sorusturmasi-1-supheli-tutuklandi-964509.html
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/aydin-da-uyusturucu-operasyonu-5-tutuklama-2559521
-- BirGün: https://www.birgun.net/haber/unlulere-yonelik-uyusturucu-operasyonu-1-kisi-tutuklandi-9-kisi-serbest-birakildi-748542
-- Sözcü: https://www.sozcu.com.tr/son-dakika-veya-unlulere-yonelik-uyusturucu-sorusturmasi-1-sarkici-tutuklandi-9-kisiye-adli-kontrol-p384519
+## 9. Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti  (puan: 16)
+- Kaynaklar: BBC Türkçe, Milliyet, TRT Haber
+- Puan nedenleri: para:+5, merak:+2, rakam:+1
+- Milliyet: https://www.milliyet.com.tr/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-7712299
+- TRT Haber: https://www.trthaber.com/haber/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-965108.html
+- BBC Türkçe: https://www.bbc.com/turkce/articles/c6q8ld54z7nqo?at_medium=RSS&at_campaign=rss
+- BBC Türkçe: https://www.bbc.com/turkce/articles/c6n83exgmxmlo?at_medium=RSS&at_campaign=rss
 
-## 10. Sümer Varlık'a TMSF kayyum olarak atandı  (puan: 22)
-- Kaynaklar: BirGün, Sözcü
-- Puan nedenleri: suç:+6, para:+8, güç:+3
-- BirGün: https://www.birgun.net/haber/sumer-varlik-a-tmsf-kayyum-olarak-atandi-748530
-- Sözcü: https://www.sozcu.com.tr/sumer-varlik-yonetim-e-tmsf-kayyum-olarak-atandi-p384406
+## 10. SPK, 26 fonu yeniden alım ve satım işlemlerine açtı  (puan: 16)
+- Kaynaklar: AA, Cumhuriyet, Habertürk, Hürriyet, TRT Haber
+- Puan nedenleri: para:+2, güç:+2, rakam:+1
+- AA: https://www.aa.com.tr/tr/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti/4144603
+- Hürriyet: https://www.hurriyet.com.tr/gundem/spk-26-yatirim-fonunun-yeniden-alim-ve-satima-acildigini-duyurdu-43397919
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/spk-26-fonu-yeniden-alim-ve-satima-acti-2561234
+- TRT Haber: https://www.trthaber.com/haber/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti-965088.html
+- Habertürk: https://www.haberturk.com/ekonomi/spk-26-fonu-yeniden-isleme-acti-3931625
 
 ## Çalışmayan kaynaklar
-- AA: Remote end closed connection without response
 - T24: syntax error: line 1, column 0

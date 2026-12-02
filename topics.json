@@ -1,198 +1,57 @@
 {
-  "generated": "2026-11-26 09:11 UTC",
+  "generated": "2026-12-02 04:01 UTC",
   "errors": [
-    "AA: Remote end closed connection without response",
     "T24: syntax error: line 1, column 0"
   ],
   "selected": {
-    "score": 36,
-    "title": "Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama",
+    "score": 31,
+    "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
     "sources": [
-      "BBC Türkçe",
-      "BirGün",
-      "Cumhuriyet",
       "Hürriyet",
       "NTV",
-      "Sabah",
-      "Sözcü",
-      "TRT Haber"
+      "Sözcü"
     ],
     "links": [
       {
         "source": "NTV",
-        "url": "https://www.ntv.com.tr/turkiye/kepez-belediyesine-yolsuzluk-operasyonunda-21-tutuklama-1752671",
-        "title": "Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama",
-        "summary": "Antalya'da Kepez Belediyesi'ne yönelik yolsuzluk soruşturmasında gözaltına alınan 21 şüpheli tutuklandı. Antalya'da Kepez Belediyesi'ne yönelik yolsuzluk soruşturmasında 21 şüpheli hakkında tutuklama kararı verildi. Antalya Cumhuriyet Başsavcılığınca yürütülen soruşturmada, 22 Kasım günü gözaltına alınan ve emniyetteki işlemlerin ardından adliyeye sevk edilen zanlıların savcılık sorguları geç saatlere kadar sürdü. Nöbetçi sulh ceza hakimliğine çıkarılan şüphelilerden İmar Müdürü E.K, Destek Hizm"
-      },
-      {
-        "source": "BirGün",
-        "url": "https://www.birgun.net/haber/kepez-belediyesi-operasyonu-21-kisi-tutuklandi-748535",
-        "title": "Kepez Belediyesi operasyonu: 21 kişi tutuklandı",
-        "summary": "Antalya'da Kepez Belediyesi'ne yönelik \"rüşvet\", \"ihaleye fesat karıştırma\" ve \"edimin ifasına fesat karıştırma\" iddialarıyla yürütülen soruşturmada 24 kişi gözaltına alındı. Adliyeye sevk edilen 21 kişi tutuklanırken, 3 kişi adli kontrol şartıyla serbest bırakıldı."
-      },
-      {
-        "source": "TRT Haber",
-        "url": "https://www.trthaber.com/haber/turkiye/kepez-belediyesine-rusvet-sorusturmasi-21-tutuklama-964497.html",
-        "title": "Kepez Belediyesi'ne rüşvet soruşturması: 21 tutuklama",
-        "summary": "Antalya'da, Kepez Belediyesine yönelik yürütülen soruşturma kapsamında \"rüşvet\", \"kamu kurum ve kuruluşlarının ihalesine fesat karıştırma\" ve \"edimin ifasına fesat karıştırma\" suçlarından gözaltına alınan 24 şüpheliden 21'i tutuklandı, 3'ü adli kontrol şartıyla serbest bırakıldı."
-      },
-      {
-        "source": "Cumhuriyet",
-        "url": "https://www.cumhuriyet.com.tr/turkiye/kepez-belediyesi-ne-yonelik-operasyonda-yeni-gelisme-21-kisi-tutuklandi-2559533",
-        "title": "Kepez Belediyesi'ne yönelik operasyonda yeni gelişme: 21 kişi tutuklandı",
-        "summary": "Antalya'da Kepez Belediyesi’ne yönelik 'rüşvet' operasyonunda gözaltına alınan 24 şüpheliden 21'i tutuklandı."
-      },
-      {
-        "source": "BBC Türkçe",
-        "url": "https://www.bbc.com/turkce/articles/c6y0xy47q4wpo?at_medium=RSS&at_campaign=rss",
-        "title": "Antalya Kepez Belediyesi'ne yönelik soruşturmada 21 kişi tutuklandı",
-        "summary": "Antalya Cumhuriyet Başsavcılığı tarafından Antalya Kepez Belediyesi hakkında yürütülen soruşturma kapsamında gözaltına alınan 24 kişiden 21'i tutuklandı. Tutuklananlar arasında eski belediye başkanı da var."
+        "url": "https://www.ntv.com.tr/turkiye/17-ilde-siber-suc-operasyonu-233-supheli-tutuklandi-1753437",
+        "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
+        "summary": "Siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüpheli yakalandı. Şüphelilerden 233'ü tutuklandı. İçişleri Bakanlığı, siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüphelinin yakalandığını açıkladı. Bakanlığın sosyal medya hesabından yapılan açıklamaya göre operasyonlar, Emniyet Genel Müdürlüğü Siber Suçlarla Mücadele Daire Başkanlığı, Mali Suçları Araştırma Kurulu (MASAK) ve Cumhuriyet başsavcılıkları"
       },
       {
         "source": "Hürriyet",
-        "url": "https://www.hurriyet.com.tr/gundem/kepez-belediyesine-yonelik-rusvet-operasyonu-21-kisi-tutuklandi-43391409",
-        "title": "Kepez Belediyesi'ne yönelik rüşvet operasyonu: 21 kişi tutuklandı",
+        "url": "https://www.hurriyet.com.tr/gundem/6-ilde-uyusturucu-operasyonu-26-supheli-gozaltina-alindi-43397154",
+        "title": "6 ilde uyuşturucu operasyonu: 26 şüpheli gözaltına alındı",
+        "summary": ""
+      },
+      {
+        "source": "Sözcü",
+        "url": "https://www.sozcu.com.tr/mugla-da-uyusturucu-operasyonu-8-supheli-tutuklandi-p385981",
+        "title": "Muğla’da uyuşturucu operasyonu: 8 şüpheli tutuklandı",
+        "summary": ""
+      },
+      {
+        "source": "Hürriyet",
+        "url": "https://www.hurriyet.com.tr/gundem/siber-suclarla-mucadele-operasyonlari-368-supheli-yakalandi-43397027",
+        "title": "Siber suçlarla mücadele operasyonları: 368 şüpheli yakalandı",
         "summary": ""
       }
     ],
     "reasons": [
-      "suç:+22",
-      "güç:+6",
-      "gürültü:-4",
+      "suç:+12",
+      "para:+1",
+      "güç:+9",
       "rakam:+1"
     ],
-    "sensitive": true,
+    "sensitive": false,
     "single_source": false,
-    "newest": "2026-11-26T10:16:51+03:00"
+    "newest": "2026-12-01T23:02:51+03:00"
   },
   "topics": [
     {
-      "score": 36,
-      "title": "Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama",
+      "score": 31,
+      "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
       "sources": [
-        "BBC Türkçe",
-        "BirGün",
-        "Cumhuriyet",
-        "Hürriyet",
-        "NTV",
-        "Sabah",
-        "Sözcü",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/kepez-belediyesine-yolsuzluk-operasyonunda-21-tutuklama-1752671",
-          "title": "Kepez Belediyesi'ne yolsuzluk operasyonunda 21 tutuklama",
-          "summary": "Antalya'da Kepez Belediyesi'ne yönelik yolsuzluk soruşturmasında gözaltına alınan 21 şüpheli tutuklandı. Antalya'da Kepez Belediyesi'ne yönelik yolsuzluk soruşturmasında 21 şüpheli hakkında tutuklama kararı verildi. Antalya Cumhuriyet Başsavcılığınca yürütülen soruşturmada, 22 Kasım günü gözaltına alınan ve emniyetteki işlemlerin ardından adliyeye sevk edilen zanlıların savcılık sorguları geç saatlere kadar sürdü. Nöbetçi sulh ceza hakimliğine çıkarılan şüphelilerden İmar Müdürü E.K, Destek Hizm"
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/kepez-belediyesi-operasyonu-21-kisi-tutuklandi-748535",
-          "title": "Kepez Belediyesi operasyonu: 21 kişi tutuklandı",
-          "summary": "Antalya'da Kepez Belediyesi'ne yönelik \"rüşvet\", \"ihaleye fesat karıştırma\" ve \"edimin ifasına fesat karıştırma\" iddialarıyla yürütülen soruşturmada 24 kişi gözaltına alındı. Adliyeye sevk edilen 21 kişi tutuklanırken, 3 kişi adli kontrol şartıyla serbest bırakıldı."
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/turkiye/kepez-belediyesine-rusvet-sorusturmasi-21-tutuklama-964497.html",
-          "title": "Kepez Belediyesi'ne rüşvet soruşturması: 21 tutuklama",
-          "summary": "Antalya'da, Kepez Belediyesine yönelik yürütülen soruşturma kapsamında \"rüşvet\", \"kamu kurum ve kuruluşlarının ihalesine fesat karıştırma\" ve \"edimin ifasına fesat karıştırma\" suçlarından gözaltına alınan 24 şüpheliden 21'i tutuklandı, 3'ü adli kontrol şartıyla serbest bırakıldı."
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/kepez-belediyesi-ne-yonelik-operasyonda-yeni-gelisme-21-kisi-tutuklandi-2559533",
-          "title": "Kepez Belediyesi'ne yönelik operasyonda yeni gelişme: 21 kişi tutuklandı",
-          "summary": "Antalya'da Kepez Belediyesi’ne yönelik 'rüşvet' operasyonunda gözaltına alınan 24 şüpheliden 21'i tutuklandı."
-        },
-        {
-          "source": "BBC Türkçe",
-          "url": "https://www.bbc.com/turkce/articles/c6y0xy47q4wpo?at_medium=RSS&at_campaign=rss",
-          "title": "Antalya Kepez Belediyesi'ne yönelik soruşturmada 21 kişi tutuklandı",
-          "summary": "Antalya Cumhuriyet Başsavcılığı tarafından Antalya Kepez Belediyesi hakkında yürütülen soruşturma kapsamında gözaltına alınan 24 kişiden 21'i tutuklandı. Tutuklananlar arasında eski belediye başkanı da var."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/kepez-belediyesine-yonelik-rusvet-operasyonu-21-kisi-tutuklandi-43391409",
-          "title": "Kepez Belediyesi'ne yönelik rüşvet operasyonu: 21 kişi tutuklandı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+22",
-        "güç:+6",
-        "gürültü:-4",
-        "rakam:+1"
-      ],
-      "sensitive": true,
-      "single_source": false,
-      "newest": "2026-11-26T10:16:51+03:00"
-    },
-    {
-      "score": 33,
-      "title": "12 ilde yasa dışı bahis operasyonu, 2,2 milyar liralık para hareketi tespit edildi",
-      "sources": [
-        "BirGün",
-        "CNN Türk",
-        "Hürriyet",
-        "NTV",
-        "Sabah",
-        "Sözcü",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/12-ilde-yasa-disi-bahis-operasyonu-22-milyar-liralik-para-hareketi-tespit-edildi-1752660",
-          "title": "12 ilde yasa dışı bahis operasyonu, 2,2 milyar liralık para hareketi tespit edildi",
-          "summary": "Ankara merkezli 12 ilde düzenlenen yasa dışı bahis operasyonlarında, hesaplarında 2 milyar 200 milyon liralık para hareketi tespit edilen 25 şüpheli yakalandı. İçişleri Bakanlığı, Ankara merkezli 12 ilde yasa dışı bahse yönelik düzenlenen operasyonlarda 25 şüphelinin yakalandığını duyurdu. Bakanlığın sosyal medya hesabından yapılan açıklamaya göre, Jandarma Genel Komutanlığı KOM ve Siber Suçlarla Mücadele Daire Başkanlığı, MASAK ve Ankara Cumhuriyet Başsavcılığı koordinesinde yürütülen çalışmala"
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/12-ilde-yasa-disi-bahis-operasyonu-25-gozalti-748558",
-          "title": "12 ilde 'yasa dışı bahis' operasyonu: 25 gözaltı",
-          "summary": "Ankara merkezli 12 ilde yürütülen yasa dışı bahis soruşturmasında 25 şüpheli yakalandı. İçişleri Bakanlığı, şüphelilerin hesaplarında 2 milyar 200 milyon liralık para hareketi tespit edildiğini açıkladı. Soruşturma kapsamında 1 şirket, 3 taşınmaz, 8 taşınır ile 1423 banka ve kripto varlık hesabına el konuldu."
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/turkiye/yasa-disi-bahis-operasyonunda-22-milyar-liralik-hareketlilik-25-gozalti-964501.html",
-          "title": "Yasa dışı bahis operasyonunda 2,2 milyar liralık hareketlilik: 25 gözaltı",
-          "summary": "Ankara merkezli 12 ilde \"yasa dışı bahis\" suçuna yönelik düzenlenen operasyonlarda, hesaplarında 2 milyar 200 milyon TL para hareketliliği tespit edilen 25 şüpheli yakalandı. Suçtan kaynaklanan mal varlığı değerlerinin aklanması suçu kapsamında şüphelilere ait; 1 şirket, 3 taşınmaz, 8 taşınır, 1.423 banka ve kripto varlık hesabına el konuldu."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/2-2-milyar-tllik-para-hareketliligi-12-ilde-dugmeye-basildi-yasa-disi-bahis-operasyonlarinda-25-gozalti-43391455",
-          "title": "2.2 milyar TL'lik para hareketliliği | 12 ilde düğmeye basıldı: Yasa dışı bahis operasyonlarında 25 gözaltı",
-          "summary": ""
-        },
-        {
-          "source": "CNN Türk",
-          "url": "https://www.cnnturk.com/yerel-haberler/antalya/kumluca/yasa-disi-bahis-ve-kumar-operasyonu-14-gozalti-3498471",
-          "title": "Yasa dışı bahis ve kumar operasyonu; 14 gözaltı",
-          "summary": "Yasa dışı bahis ve kumar operasyonu; 14 gözaltı"
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/1-5-milyar-liralik-yasa-disi-bahis-sorusturmasinda-33-supheli-adliyeye-cikarildi-43391419",
-          "title": "1,5 milyar liralık yasa dışı bahis soruşturmasında 33 şüpheli adliyeye çıkarıldı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+4",
-        "para:+11",
-        "güç:+6",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-11-26T11:34:10+00:00"
-    },
-    {
-      "score": 32,
-      "title": "Ünlülere uyuşturucu soruşturmasında Özcan Deniz, Deniz Çakır ve Burcu Özberk'in ifadesi ortaya çıktı",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet",
         "Hürriyet",
         "NTV",
         "Sözcü"
@@ -200,336 +59,399 @@
       "links": [
         {
           "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/galeri-unlulere-uyusturucu-sorusturmasinda-ozcan-deniz-deniz-cakir-ve-burcu-ozberk-serbest-birakildi-1752646",
-          "title": "Ünlülere uyuşturucu soruşturmasında Özcan Deniz, Deniz Çakır ve Burcu Özberk'in ifadesi ortaya çıktı",
-          "summary": "Ünlülere yönelik uyuşturucu soruşturmasında gözaltına alınan ve adli kontrol şartıyla serbest bırakılan oyuncu Burcu Özberk, Deniz Çakır ve şarkıcı Özcan Deniz'in ifadesi ortaya çıktı. İstanbul'da ünlülere yönelik uyuşturucu soruşturmasında dün yeni bir operasyon düzenlendi. İstanbul Cumhuriyet Başsavcılığı tarafından yürütülen dosyada 35 şüpheli hakkında gözaltı kararı verildi. Aralarında şarkıcı Özcan Deniz, oyuncu Deniz Çakır ve Burcu Özbek ile organizatör Erdal Bozkuş ve internet ünlülerinin"
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/unlulere-yonelik-uyusturucu-sorusturmasi-ozcan-deniz-burcu-ozberk-ve-deniz-cakir-in-ifadeleri-ortaya-cikti-2559548",
-          "title": "Ünlülere yönelik uyuşturucu soruşturması: Özcan Deniz, Burcu Özberk ve Deniz Çakır'ın ifadeleri ortaya çıktı",
-          "summary": "Ünlülere yönelik yürütülen uyuşturucu soruşturması kapsamında adli kontrol şartıyla serbest bırakılan Özcan Deniz, Burcu Özberk ve Deniz Çakır'ın savcılık ifadeleri ortaya çıktı. Üç isim de uyuşturucu madde kullanmadıklarını belirterek haklarındaki suçlamaları reddetti."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/uyusturucu-sorusturmasi-burcu-ozberk-deniz-cakir-ve-ozcan-deniz-in-ifadeleri-ortaya-cikti-748545",
-          "title": "Uyuşturucu soruşturması: Burcu Özberk, Deniz Çakır ve Özcan Deniz'in ifadeleri ortaya çıktı",
-          "summary": "Ünlülere yönelik yürütülen 'uyuşturucu' soruşturmasında adli kontrol şartıyla serbest bırakılan Burcu Özberk, Deniz Çakır ve Özcan Deniz'in savcılık ifadeleri ortaya çıktı. Üç isim de ifadelerinde uyuşturucu madde kullanmadıklarını söyleyerek suçlamaları reddetti."
+          "url": "https://www.ntv.com.tr/turkiye/17-ilde-siber-suc-operasyonu-233-supheli-tutuklandi-1753437",
+          "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
+          "summary": "Siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüpheli yakalandı. Şüphelilerden 233'ü tutuklandı. İçişleri Bakanlığı, siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüphelinin yakalandığını açıkladı. Bakanlığın sosyal medya hesabından yapılan açıklamaya göre operasyonlar, Emniyet Genel Müdürlüğü Siber Suçlarla Mücadele Daire Başkanlığı, Mali Suçları Araştırma Kurulu (MASAK) ve Cumhuriyet başsavcılıkları"
         },
         {
           "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/unlulere-yonelik-uyusturucu-operasyonu-ozcan-deniz-deniz-cakir-burcu-ozberk-murat-basoglu-ve-ceylan-kaya-hakkinda-karar-verildi-43391427",
-          "title": "Ünlülere uyuşturucu operasyonunda ifadeler ortaya çıktı! Burcu Özberk, Deniz Çakır ve Özcan Deniz aylık gelirini açıkladı",
+          "url": "https://www.hurriyet.com.tr/gundem/6-ilde-uyusturucu-operasyonu-26-supheli-gozaltina-alindi-43397154",
+          "title": "6 ilde uyuşturucu operasyonu: 26 şüpheli gözaltına alındı",
           "summary": ""
         },
         {
           "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/ozcan-deniz-deniz-cakir-ve-burcu-ozberk-in-ifadeleri-ortaya-cikti-p384539",
-          "title": "Özcan Deniz, Deniz Çakır ve Burcu Özberk'in ifadeleri ortaya çıktı",
+          "url": "https://www.sozcu.com.tr/mugla-da-uyusturucu-operasyonu-8-supheli-tutuklandi-p385981",
+          "title": "Muğla’da uyuşturucu operasyonu: 8 şüpheli tutuklandı",
+          "summary": ""
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/siber-suclarla-mucadele-operasyonlari-368-supheli-yakalandi-43397027",
+          "title": "Siber suçlarla mücadele operasyonları: 368 şüpheli yakalandı",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+16",
-        "para:+2",
-        "güç:+5",
-        "merak:+2",
-        "gürültü:-4"
+        "suç:+12",
+        "para:+1",
+        "güç:+9",
+        "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-11-26T10:22:00+03:00"
-    },
-    {
-      "score": 30,
-      "title": "Şahap Kavcıoğlu hakkında soruşturma izni verildi",
-      "sources": [
-        "BBC Türkçe",
-        "BirGün",
-        "Cumhuriyet",
-        "DW Türkçe",
-        "Euronews TR",
-        "Habertürk",
-        "Hürriyet",
-        "Medyascope",
-        "NTV",
-        "Sözcü",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/sahap-kavcioglu-hakkinda-sorusturma-izni-verildi-1752640",
-          "title": "Şahap Kavcıoğlu hakkında soruşturma izni verildi",
-          "summary": "Hazine ve Maliye Bakanı Mehmet Şimşek, Bakanlık Teftiş Başkanlığı tarafından yapılan ön inceleme sonucu, eski BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verdi. Hazine ve Maliye Bakanı Mehmet Şimşek, Bankacılık Düzenleme ve Denetleme Kurumu'nun (BDDK) eski başkanı Şahap Kavcıoğlu hakkında soruşturma izni verdi. İstanbul Cumhuriyet Başsavcılığı tarafından yürütülen fon soruşturmasında adı geçen Kavcıoğlu, 11 Kasım'da görevden affını istemişti . Şahap Kavcıoğlu, bu kararı \"kurumunun daha"
-        },
-        {
-          "source": "BBC Türkçe",
-          "url": "https://www.bbc.com/turkce/articles/ck1wre80j7ggo?at_medium=RSS&at_campaign=rss",
-          "title": "Eski BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni",
-          "summary": "Hazine ve Maliye Bakanı Mehmet Şimşek, fon soruşturması kapsamında, Bakanlık Teftiş Başkanlığının ön inceleme raporuna istinaden eski Bankacılık Düzenleme ve Denetleme Kurumu (BDDK) Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verdi."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/fon-sorusturmasinda-yeni-gelisme-sahap-kavcioglu-hakkinda-sorusturma-izni-748533",
-          "title": "Fon soruşturmasında yeni gelişme: Şahap Kavcıoğlu hakkında soruşturma izni",
-          "summary": "Hazine ve Maliye Bakanlığı Teftiş Başkanlığı'nın yürüttüğü ön incelemenin ardından eski BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verildi. Kararı Hazine ve Maliye Bakanı Mehmet Şimşek onayladı."
-        },
-        {
-          "source": "Euronews TR",
-          "url": "https://tr.euronews.com/2026/11/26/eski-bddk-baskani-sahap-kavcioglu-icin-sorusturma-izni-verildi",
-          "title": "Eski BDDK Başkanı Şahap Kavcıoğlu için soruşturma izni verildi",
-          "summary": "Fon soruşturması kapsamında, eski Bankacılık Düzenleme ve Denetleme Kurumu (BDDK) Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verildi."
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/gundem/bakan-simsek-eski-bddk-baskani-sahap-kavcioglu-hakkinda-sorusturma-izni-verdi-964495.html",
-          "title": "Bakan Şimşek, eski BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verdi",
-          "summary": "Hazine ve Maliye Bakanı Mehmet Şimşek, Bakanlık Teftiş Başkanlığının ön inceleme raporuna istinaden eski Bankacılık Düzenleme ve Denetleme Kurumu BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verdi."
-        },
-        {
-          "source": "DW Türkçe",
-          "url": "https://www.dw.com/tr/şahap-kavcıoğlu-hakkında-soruşturma-izni-verildi/a-80056438?maca=tur-rss-tur-all-1495-rdf",
-          "title": "Şahap Kavcıoğlu hakkında soruşturma izni verildi",
-          "summary": "Eski BDDK Başkanı Şahap Kavcıoğlu hakkında soruşturma izni verildi. Kavcıoğlu'na daha önce fon soruşturması kapsamında yurt dışına çıkış yasağı getirilmişti."
-        }
-      ],
-      "reasons": [
-        "suç:+10",
-        "para:+3",
-        "güç:+5",
-        "merak:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-11-26T09:42:15+01:00"
+      "newest": "2026-12-01T23:02:51+03:00"
     },
     {
       "score": 29,
-      "title": "Malatya ve Eskişehir’deki helikopter kazalarıyla ilgili MSB'den açıklama",
+      "title": "Gülistan Doku soruşturmasında Tuncay Sonel'in para trafiği dosyada",
       "sources": [
-        "Milliyet",
-        "NTV",
-        "Sözcü",
+        "NTV"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/galeri-gulistan-doku-sorusturmasinda-tuncay-sonelin-para-trafigi-dosyada-1753474",
+          "title": "Gülistan Doku soruşturmasında Tuncay Sonel'in para trafiği dosyada",
+          "summary": "Tunceli'de kaybolan üniversite öğrencisi Gülistan Doku ile ilgili soruşturmada dönemin valisi tutuklu Tuncay Sonel'in banka hesaplarında 62 milyon liralık işlem yapıldığı belirlendi. 21 yaşındaki Gülistan Doku'nun kayboluşuyla ilgili sır perdesi, altı yıl süren sessizliğin ardından aralanmaya başladı. Artık “cinayet” soruşturması olarak ele alınan dosyayla ilgili yeni gelişme yaşandı. PARA TRAFİĞİ DOSYADA Davanın tutuklanan sanıklarının mali hesapları incelendi. Mali Suçları Araştırma Kurulu (MA"
+        }
+      ],
+      "reasons": [
+        "suç:+23",
+        "para:+3",
+        "güç:+6",
+        "merak:+3",
+        "gürültü:-8"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-01T14:08:38+03:00"
+    },
+    {
+      "score": 25,
+      "title": "Sahte yeşil pasaport operasyonu: 11 gözaltı",
+      "sources": [
+        "BirGün",
+        "Cumhuriyet",
+        "Habertürk",
+        "Hürriyet",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/sahte-yesil-pasaport-operasyonu-11-gozalti-2561165",
+          "title": "Sahte yeşil pasaport operasyonu: 11 gözaltı",
+          "summary": "Ankara Cumhuriyet Başsavcılığınca, sahte belgelerle yeşil pasaport alındığının tespit edilmesi üzerine 40 kişi hakkında 'Resmi belgede sahtecilik' ve 'Nitelikli dolandırıcılık' suçlarından başlatılan soruşturma kapsamında, sahte belgelerin düzenlenmesi ve pasaport temin edilmesi sürecini organize ettikleri değerlendirilen 11 şüpheli gözaltına alındı."
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/ankarada-yesil-pasaport-operasyonu-11-kisi-gozaltina-alindi-749547",
+          "title": "Ankara’da yeşil pasaport' operasyonu: 11 kişi gözaltına alındı",
+          "summary": "Ankara Cumhuriyet Başsavcılığı tarafından yürütülen sahte belgeyle yeşil pasaport soruşturması kapsamında düzenlenen operasyonda 11 kişi gözaltına alındı."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/ankara-cumhuriyet-bassavciligi-duyurdu-sahte-yesil-pasaport-sorusturmasinda-11-supheli-gozaltinda-43397806",
+          "title": "Ankara’da 'sahte belgeyle yeşil pasaport' operasyonu: 11 şüpheli gözaltında",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/sahte-belgelerle-yesil-pasaport-aldilar-11-supheli-gozaltina-alindi-p385959",
+          "title": "Sahte belgelerle yeşil pasaport aldılar: 11 şüpheli gözaltına alındı",
+          "summary": ""
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/ankara-da-sahte-belgelerle-yesil-pasaport-alinmasini-organize-eden-11-supheli-yakalandi-3931590",
+          "title": "Sahte yeşil pasaport operasyonu",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+11",
+        "güç:+2",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-01T20:50:11+03:00"
+    },
+    {
+      "score": 23,
+      "title": "Fon soruşturması: 3 kişiye tutuklama talebi istendi",
+      "sources": [
+        "BirGün",
+        "Cumhuriyet",
+        "Habertürk",
+        "Hürriyet",
         "TRT Haber"
       ],
       "links": [
         {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/gundem/malatya-ve-eskisehirdeki-helikopter-kazalariyla-ilgili-msbden-aciklama-7708412",
-          "title": "Malatya ve Eskişehir’deki helikopter kazalarıyla ilgili MSB'den açıklama",
-          "summary": "Milli Savunma Bakanlığı (MSB) Haftalık Basın Bilgilendirme Toplantısı gerçekleştirildi. Toplantının ardından basın mensuplarının sorularını yanıtlayan Bakanlık kaynakları, Malatya ve Eskişehir’de kaza kırıma uğrayan helikopterlerimizle ilgili şu açıklamalarda bulundu: \"Türk Silahlı Kuvvetlerimize bağlı birlikler, harbe hazırlık seviyelerini yükseltmek ve muhafaza etmek amacıyla gece gündüz, her türlü hava ve arazi şartında eğitim faaliyetlerini sürdürmektedir. Eskişehir'de şehit olan 5 asker tör"
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/fon-sorusturmasi-3-kisiye-tutuklama-talebi-istendi-749469",
+          "title": "Fon soruşturması: 3 kişiye tutuklama talebi istendi",
+          "summary": "İstanbul Cumhuriyet Başsavcılığı tarafından sermaye piyasasına yönelik yürütülen fon soruşturma kapsamında gözaltına alınan 13 kişi adliyeye sevk edildi. Savcılıktaki ifade işlemleri tamamlanan şüphelilerden 3'ü tutuklama, 10'u ise adli kontrol talebiyle nöbetçi sulh ceza hakimliğine sevk edildi."
+        },
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/fon-sorusturmasinda-gozaltina-alinan-13-supheliden-3-une-tutuklama-talebi-2561166",
+          "title": "Fon soruşturmasında gözaltına alınan 13 şüpheliden 3'üne tutuklama talebi",
+          "summary": "Sermaye piyasalarındaki işlemlere ilişkin yürütülen fon soruşturmasında gözaltına alınan 13 şüphelinin emniyet işlemleri tamamlandı. Şüphelilerden 3'ü tutuklama, 10'u adli kontrol talebiyle hakimliğe sevk edildi."
         },
         {
           "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/gundem/msb-malatya-ve-eskisehirdeki-helikopter-kazalariyla-ilgili-adli-sorusturma-baslatildi-964523.html",
-          "title": "MSB: Malatya ve Eskişehirdeki helikopter kazalarıyla ilgili adli soruşturma başlatıldı",
-          "summary": "MSB, Malatya ve Eskişehirde kaza kırıma uğrayan helikopterlerimizle ilgili, \"Kazaların ardından derhal adli ve idari süreçler başlatılmıştır. Kaza nedenlerini belirlemek üzere görevlendirilen idari tahkikat heyetleri ile kaza kırım ekipleri, illerde inceleme ve araştırmalarını her türlü olasılığı dikkate alarak titizlikle sürdürmektedir\" dedi."
+          "url": "https://www.trthaber.com/haber/turkiye/fon-sorusturmasinda-gozaltina-alinan-3-kisiye-tutuklama-talebi-965077.html",
+          "title": "Fon soruşturmasında gözaltına alınan 3 kişiye tutuklama talebi",
+          "summary": "Sermaye piyasalarında gerçekleştirilen işlemlere ilişkin yürütülen fon soruşturması kapsamında gözaltına alınan 13 şüpheliden 3'ü tutuklama talebiyle sulh ceza hakimliğine sevk edildi."
         },
         {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/msbden-helikopter-kazalarina-iliskin-aciklama-1752701",
-          "title": "MSB'den helikopter kazalarına ilişkin açıklama",
-          "summary": "Milli Savunma Bakanlığı, Malatya ve Eskişehir'de meydana gelen helikopter kazalarına ilişkin araştırmaların sürdüğünü belirterek, her olasılığın dikkate alındığını bildirdi. Son dakika haberinin ayrıntıları birazdan ntv.com.tr'de…"
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/fon-sorusturmasinda-3-tutuklama-talebi-3931589",
+          "title": "Fon soruşturmasında 3 tutuklama talebi",
+          "summary": ""
         },
         {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/son-dakika-msb-den-helikopter-kazalari-ile-ilgili-aciklama-p384587",
-          "title": "Son dakika... MSB'den helikopter kazaları ile ilgili açıklama",
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/sermaye-piyasasi-sorusturmasi-3-supheliye-tutuklama-talebi-43397249",
+          "title": "Sermaye piyasası soruşturması: 3 şüpheliye tutuklama talebi",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+6",
+        "para:+2",
+        "güç:+4"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-01T16:25:31+00:00"
+    },
+    {
+      "score": 22,
+      "title": "Ankara'da 'kaçak botoks ürünü' operasyonunda 43 zanlı gözaltına alındı",
+      "sources": [
+        "BirGün",
+        "Cumhuriyet",
+        "Habertürk",
+        "Hürriyet"
+      ],
+      "links": [
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/ankara-da-kacak-botoks-urunu-operasyonunda-43-zanli-gozaltina-alindi-2561168",
+          "title": "Ankara'da 'kaçak botoks ürünü' operasyonunda 43 zanlı gözaltına alındı",
+          "summary": "Ankara Cumhuriyet Başsavcılığının yürüttüğü kaçak estetik ürünü soruşturmasında 13 ilde eş zamanlı operasyon düzenlendi. Aramalarda botoks ilaçları, dolgu malzemeleri ve tıbbi cihazlar ele geçirildi."
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/ankara-bassavciligi-ndan-kacak-botoks-ve-estetik-operasyonu-43-gozalti-749539",
+          "title": "Ankara Başsavcılığı'ndan kaçak botoks ve estetik operasyonu: 43 gözaltı",
+          "summary": "Ankara Cumhuriyet Başsavcılığı tarafından yürütülen kaçak botoks ve estetik ürünlerine yönelik soruşturma kapsamında düzenlenen operasyonda 43 kişi gözaltına alındı."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/13-ilde-kacak-kozmetik-urun-operasyonu-43-supheli-gozaltina-alindi-43397778",
+          "title": "13 ilde 'kaçak kozmetik' ürün operasyonu: 50 şüpheli gözaltına alındı",
+          "summary": ""
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/ankara-merkezli-13-ilde-kacak-botoks-operasyonunda-43-gozalti-3931574",
+          "title": "13 ilde kaçak botoks operasyonu",
           "summary": ""
         }
       ],
       "reasons": [
         "suç:+8",
-        "güç:+4",
-        "merak:+6"
+        "güç:+2",
+        "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-11-26T09:07:15+00:00"
+      "newest": "2026-12-01T17:52:16+00:00"
     },
     {
-      "score": 28,
-      "title": "DJ Burak Yeter uyuşturucu soruşturmasında gözaltına alındı",
+      "score": 19,
+      "title": "Cumhuriyet Savcısı Ercan Kayhan'ın katiline müebbet hapis cezası",
       "sources": [
-        "CNN Türk",
-        "Cumhuriyet",
-        "NTV",
-        "Sözcü"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/dj-burak-yeter-uyusturucu-sorusturmasinda-gozaltina-alindi-1752682",
-          "title": "DJ Burak Yeter uyuşturucu soruşturmasında gözaltına alındı",
-          "summary": "Ünlü DJ ve müzik yapımcısı Burak Yeter, uyuşturucu soruşturmasında gözaltına alındı. Ünlülere yönelik uyuşturucu soruşturması sürüyor. Son olarak DJ ve müzik yapımcısı Burak Yeter gözaltına alındı. İstanbul Cumhuriyet Başsavcılığı tarafından yürütülen dosyada dün de aralarında şarkıcı Özcan Deniz, oyuncular Deniz Çakır ve Burcu Özberk'in de aralarında bulunduğu 24 kişi gözaltına alınmıştı. Savcıya ifade veren Deniz, Çakır ve Özberk dahil dokuz kişi serbest bırakılmış; Ceylan Kaya isimli şüpheli "
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/unlulere-yonelik-uyusturucu-ve-fuhus-sorusturmasinda-dj-burak-yeter-gozaltina-alindi-2559544",
-          "title": "Ünlülere yönelik uyuşturucu ve fuhuş soruşturmasında DJ Burak Yeter gözaltına alındı",
-          "summary": "İstanbul Cumhuriyet Başsavcılığı tarafından ünlü isimlere yönelik yürütülen uyuşturucu ve fuhuş soruşturması kapsamında DJ ve müzik yapımcısı Burak Yeter gözaltına alındı. Yeter'in gözaltına alınmasıyla birlikte soruşturma dosyasında gözaltına alınan şüpheli sayısı 25'e çıktı."
-        },
-        {
-          "source": "CNN Türk",
-          "url": "https://www.cnnturk.com/magazin/dj-burak-yeter-gozaltina-alindi-unlulere-yonelik-sorusturmada-yeni-gelisme-3498450",
-          "title": "DJ Burak Yeter gözaltına alındı! Ünlülere yönelik soruşturmada yeni gelişme",
-          "summary": "İstanbul Cumhuriyet Başsavcılığı tarafından yürütülen uyuşturucu ve fuhuş soruşturmasında yeni bir gelişme yaşandı. DJ ve müzik yapımcısı Burak Yeter'in gözaltına alındığı bildirildi. Son gözaltıyla birlikte soruşturma kapsamında gözaltına alınan şüpheli sayısı 25'e yükseldi."
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/son-dakika-unlu-dj-burak-yeter-gozaltina-alindi-p384532",
-          "title": "Son dakika... Ünlü DJ Burak Yeter gözaltına alındı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+13",
-        "güç:+4"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-11-26T11:45:38+00:00"
-    },
-    {
-      "score": 26,
-      "title": "Güzellik merkezi cinayetinde kan donduran savunma: 'En sonunda beni vurdun ya'",
-      "sources": [
-        "Milliyet"
-      ],
-      "links": [
-        {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/gundem/guzellik-merkezi-cinayetinde-kan-donduran-savunma-en-sonunda-beni-vurdun-ya-7708411",
-          "title": "Güzellik merkezi cinayetinde kan donduran savunma: 'En sonunda beni vurdun ya'",
-          "summary": "Mart ayında Nilüfer ilçesi Konak Mahallesi Lefkoşa Caddesi'nde 7 katlı iş merkezinin 4'üncü katındaki güzellik merkezine gelen Halit Dertli, eski sevgilisi Nagihan Karadeniz'in iş yerindeki herkesi dışarı çıkarıp kapıyı kilitledi. Tartışmanın ardından içeriden silah sesleri duyuldu. İhbar üzerine adrese polis, sağlık ve itfaiye ekipleri sevk edildi. İş yerinin kapısını kırıp içeri giren ekipler, Nagihan Karadeniz ve Halit Dertli'yi yaralı halde buldu. Ambulansla hastaneye kaldırılan yaralılardan"
-        }
-      ],
-      "reasons": [
-        "suç:+16",
-        "para:+2",
-        "merak:+6"
-      ],
-      "sensitive": false,
-      "single_source": true,
-      "newest": "2026-11-26T09:02:43+00:00"
-    },
-    {
-      "score": 25,
-      "title": "Çocuğunun boğazına bıçak dayayarak eşini tehdit etmişti. 8 yıl 3 aylık cezanın gerekçesi açıklandı",
-      "sources": [
-        "Habertürk",
         "Hürriyet",
         "NTV"
       ],
       "links": [
         {
           "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/cocugunun-bogazina-bicak-dayayarak-esini-tehdit-etmisti-8-yil-3-aylik-cezanin-gerekcesi-aciklandi-1752675",
-          "title": "Çocuğunun boğazına bıçak dayayarak eşini tehdit etmişti. 8 yıl 3 aylık cezanın gerekçesi açıklandı",
-          "summary": "İzmir'de çocuğunun boğazına bıçak dayayarak boşanma aşamasındaki eşini tehdit eden sanığa verilen 8 yıl 3 aylık hapis cezasının gerekçesi açıklandı. İzmir'de boşanma aşamasında olduğu eşi Fatma C.'yi (27) görüntülü arayıp, çocuğunun boğazına bıçak dayayarak tehdit ettiği gerekçesiyle Şiyar Alpaslan'a (31) verilen indirimsiz toplam 8 yıl 3 ay hapis cezasının gerekçesi açıklandı. Kararda heyet; sanığın, mağdur çocuğu silahtan sayılan bıçakla yaraladığına dair delil bulunmadığına ve kendiliğinden s"
+          "url": "https://www.ntv.com.tr/turkiye/cumhuriyet-savcisi-ercan-kayhanin-katiline-muebbet-hapis-cezasi-1753469",
+          "title": "Cumhuriyet Savcısı Ercan Kayhan'ın katiline müebbet hapis cezası",
+          "summary": "İstanbul Çağlayan Adliyesi'nde görev yapan Cumhuriyet Savcısı Ercan Kayhan'ı bıçaklayarak öldüren Mustafa Can Gül'ün cezası belli oldu. İstanbul Adliyesi'nde görevli Cumhuriyet Savcısı Ercan Kayhan'ı, Çekmeköy'deki bir restoranda bıçaklayarak öldüren sanık \"kasten öldürme\" suçundan müebbet hapis cezasına çarptırıldı. Anadolu 25. Ağır Ceza Mahkemesi'ndeki karar duruşmasına, tutuklu sanık Mustafa Can Gül, Ses ve Görüntü Bilişim Sistemi (SEGBİS) ile bağlandı. Duruşmada, maktulün ailesi ve taraf avu"
         },
         {
           "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/izmirde-cocugunun-bogazina-bicak-dayayan-saniga-verilen-cezanin-gerekceli-karari-aciklandi-43391523",
-          "title": "İzmir’de çocuğunun boğazına bıçak dayayan sanığa verilen cezanın gerekçeli kararı açıklandı",
-          "summary": ""
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/son-dakika-haber-cocugunun-bogazina-bicak-dayamisti-karar-aciklandi-izmir-haberleri-3930248",
-          "title": "Çocuğunun boğazına bıçak dayamıştı! Karar açıklandı",
+          "url": "https://www.hurriyet.com.tr/gundem/savci-ercan-kayhan-davasinda-karar-muebbet-hapis-cezasina-aileden-tepki-43397260",
+          "title": "Savcı Ercan Kayhan davasında karar: Müebbet hapis cezasına aileden tepki",
           "summary": ""
         }
       ],
       "reasons": [
         "suç:+11",
-        "para:+2",
-        "güç:+3",
+        "güç:+2",
         "merak:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-11-26T08:13:58+00:00"
+      "newest": "2026-12-01T13:09:35+03:00"
     },
     {
-      "score": 24,
-      "title": "Ünlülere yönelik uyuşturucu operasyonu: 1 kişiye tutuklama 9 kişiye adli kontrol talebi",
+      "score": 17,
+      "title": "ABD'de hırsızlık soruşturması: Şüpheli kendini GTA 6 karakteri olarak tanıttı",
       "sources": [
         "BirGün",
-        "Cumhuriyet",
-        "Sözcü",
+        "Milliyet"
+      ],
+      "links": [
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/abd-de-hirsizlik-sorusturmasi-supheli-kendini-gta-6-karakteri-olarak-tanitti-749608",
+          "title": "ABD'de hırsızlık soruşturması: Şüpheli kendini GTA 6 karakteri olarak tanıttı",
+          "summary": "ABD'nin başkenti Washington'da araç gaspı ve ev soygunu gibi suçlamalarla gözaltına alınan 21 yaşındaki Dutch Dowdell tutuklandı. Polis kayıtlarına göre Dowdell, girdiği evlerden birinde kendisini GTA 6'nın ana karakterlerinden Jason Duval olarak tanıttı. Olay, oyunun piyasaya sürülmesinin ardından polis birimlerinin oyunlardaki suçların gerçek hayatta taklit edilmemesi yönündeki uyarılarını yeniden gündeme getirdi."
+        },
+        {
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/dunya/araba-hirsizligi-ve-uyusturucu-suclarindan-tutuklandi-kendini-gta-6-karakteri-olarak-tanitti-7712140",
+          "title": "Araba hırsızlığı ve uyuşturucu suçlarından tutuklandı! Kendini 'GTA 6' karakteri olarak tanıttı",
+          "summary": "Mahkeme dokümanlarına göre, Washington Metropolitan Polis Departmanı, 26 Kasım'da bir araba hırsızlığı ihbarı üzerine çalışma başlattı. İlginizi Çekebilir Ekipler, hırsızlık ve uyuşturucu madde taşıma gibi birçok suça bulaşan söz konusu kişinin 21 yaşındaki Dutch Dowdell olduğunu belirledi. Gözaltına alınan Dowdell, işlemlerinin ardından tutuklandı. Polis, Dowdell'in kendisini video oyunu GTA 6'nın bir karakteri olarak tanıttığını belirtti. GTA 6'nın piyasaya sürülmesinin ardından ABD'nin çeşitl"
+        }
+      ],
+      "reasons": [
+        "suç:+12"
+      ],
+      "sensitive": true,
+      "single_source": false,
+      "newest": "2026-12-02T04:14:00+03:00"
+    },
+    {
+      "score": 17,
+      "title": "Bakan Yumaklı: Son 24 yılın en yüksek tarımsal büyümesini yakaladık",
+      "sources": [
+        "Hürriyet",
+        "Milliyet",
         "TRT Haber"
       ],
       "links": [
         {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/unlulere-yonelik-uyusturucu-operasyonu-1-kisiye-tutuklama-9-kisiye-adli-kontrol-talebi-748387",
-          "title": "Ünlülere yönelik uyuşturucu operasyonu: 1 kişiye tutuklama 9 kişiye adli kontrol talebi",
-          "summary": "Ünlülere yönelik soruşturma kapsamında yapılan operasyon sonucu gözaltına alınan 24 kişiden 10'unun savcılıkta ifadesi alındı. 14 kişi ise ek ifadesinin alınması için yeniden emniyete götürüldü. Savcılık, Ceylan Kaya'yı tutuklama, Deniz Sözen, Murat Ceylan, Deniz Çakır Baykal, İbrahim Yılmaz, Özcan Deniz, Burcu Özberk, Murat Başoğlu, Ufuk Gündoğdu ve Onur Yüksel'i ise adli kontrol istemiyle sulh ceza hakimliğine sevk etti."
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/ekonomi/bakan-yumakli-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladik-7711890",
+          "title": "Bakan Yumaklı: Son 24 yılın en yüksek tarımsal büyümesini yakaladık",
+          "summary": "Tarım ve Orman Bakanı İbrahim Yumaklı, tarım sektörü açısından yılın üçüncü çeyreğine ilişkin Gayri Safi Yurt İçi Hasıla (GSYH) verilerini değerlendirdi. Sektördeki olumlu gelişmelerin büyüme rakamlarına da yansıdığını bildiren Yumaklı, şöyle devam etti: \"Ülkemiz, çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladı. Geçtiğimiz yıl zirai don ve kuraklık sebebiyle ciddi bir küçülme yaşamıştık. Orada altını çizerek özellikle şunu ifade etmiştik. Türkiye'nin tarımsal üretimi yapı"
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/tarim-ve-orman-bakani-yumakli-ulkemiz-ceyreklik-verilerde-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-43397918",
+          "title": "Tarım ve Orman Bakanı Yumaklı: Ülkemiz, çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladı",
+          "summary": ""
         },
         {
           "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/turkiye/unlulere-yonelik-uyusturucu-sorusturmasi-1-supheli-tutuklandi-964509.html",
-          "title": "Ünlülere yönelik uyuşturucu soruşturması: 1 şüpheli tutuklandı",
-          "summary": "İstanbul'da ünlülere yönelik yürütülen uyuşturucu soruşturmasında gözaltına alınan şüphelilerden 1'i tutuklandı, 9'u hakkında adli kontrol tedbiri uygulandı."
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/aydin-da-uyusturucu-operasyonu-5-tutuklama-2559521",
-          "title": "Aydın’da uyuşturucu operasyonu: 5 tutuklama",
-          "summary": "Aydın'ın Nazilli ilçesinde polis ekiplerinin düzenlediği operasyonunda satışa hazır halde çeşitli uyuşturucu maddeler ve suçtan elde edildiği değerlendirilen 100 bin TL ele geçirildi. Gözaltına alınan 5 şüpheli tutuklandı."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/unlulere-yonelik-uyusturucu-operasyonu-1-kisi-tutuklandi-9-kisi-serbest-birakildi-748542",
-          "title": "Ünlülere yönelik uyuşturucu operasyonu: 1 kişi tutuklandı, 9 kişi serbest bırakıldı",
-          "summary": "Uyuşturucu soruşturması kapsamında şarkıcı Ceylan Kaya tutuklandı. Özcan Deniz ve Burcu Özberk'in de aralarında bulunduğu 9 kişi ise adli kontrol şartıyla serbest bırakıldı."
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/son-dakika-veya-unlulere-yonelik-uyusturucu-sorusturmasi-1-sarkici-tutuklandi-9-kisiye-adli-kontrol-p384519",
-          "title": "SON DAKİKA | Ünlülere yönelik uyuşturucu soruşturması: 1 şarkıcı tutuklandı, 9 kişiye adli kontrol",
-          "summary": ""
+          "url": "https://www.trthaber.com/haber/ekonomi/bakan-yumakli-turkiye-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-965069.html",
+          "title": "Bakan Yumaklı: Türkiye son 24 yılın en yüksek tarımsal büyümesini yakaladı",
+          "summary": "Tarım ve Orman Bakanı İbrahim Yumaklı, Türkiye'nin çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladığını belirterek, \"Yüzde 19'luk büyüme tarım sektörünün yapısal olarak ne kadar güçlü olduğunu da gösteriyor.\" dedi."
         }
       ],
       "reasons": [
-        "suç:+10",
-        "güç:+3"
+        "para:+5",
+        "güç:+1",
+        "merak:+2",
+        "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-11-26T10:27:00+03:00"
+      "newest": "2026-12-01T19:49:18+00:00"
     },
     {
-      "score": 22,
-      "title": "Sümer Varlık'a TMSF kayyum olarak atandı",
+      "score": 16,
+      "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
       "sources": [
-        "BirGün",
-        "Sözcü"
+        "BBC Türkçe",
+        "Milliyet",
+        "TRT Haber"
       ],
       "links": [
         {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/sumer-varlik-a-tmsf-kayyum-olarak-atandi-748530",
-          "title": "Sümer Varlık'a TMSF kayyum olarak atandı",
-          "summary": "Fon vurgunu soruşturması kapsamında Altınbaş Holding'in ardından, aileye ait ASV Holding bünyesindeki Sümer Varlık Yönetim AŞ'ye de kayyum atandı."
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-7712299",
+          "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
+          "summary": "ABD merkezli holding şirketi Berkshire Hathaway'den yapılan açıklamada, Buffett'ın 1 Aralık'ta hayatını kaybettiği bildirildi. Açıklamada görüşlerine yer verilen Berkshire Hathaway Yönetim Kurulu Başkanı Howard Buffett, \"Bugün ailemiz, rehberliği, mizah anlayışı ve güven veren varlığıyla hayatlarımızı, kamusal başarılarının çok ötesinde bir biçimde şekillendiren bir babayı ve büyükbabayı kaybetti.\" ifadelerini kullandı. Berkshire Hathaway'in ve dünyanın, pek çok insan için büyük anlam taşıyan bi"
         },
         {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/sumer-varlik-yonetim-e-tmsf-kayyum-olarak-atandi-p384406",
-          "title": "Sümer Varlık Yönetim'e TMSF kayyum olarak atandı",
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-965108.html",
+          "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
+          "summary": "Berkshire Hathaway şirketinden yapılan açıklamaya göre, şirketi dünyanın en büyük holdinglerinden biri haline getiren milyarder yatırımcı Warren Buffett salı günü 96 yaşında huzur içinde hayatını kaybetti. Açıklamada Buffett'ın ölüm nedenine ilişkin bilgi paylaşılmadı."
+        },
+        {
+          "source": "BBC Türkçe",
+          "url": "https://www.bbc.com/turkce/articles/c6q8ld54z7nqo?at_medium=RSS&at_campaign=rss",
+          "title": "ABD'li milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
+          "summary": "ABD'li milyarder iş insanı ve hayırsever Warren Buffett, 96 yaşında hayatını kaybetti. Buffet kimilerince tüm zamanların en başarılı yatırımcısı olarak gösteriliyordu ve dünyanın en zengin insanlarından biriydi."
+        },
+        {
+          "source": "BBC Türkçe",
+          "url": "https://www.bbc.com/turkce/articles/c6n83exgmxmlo?at_medium=RSS&at_campaign=rss",
+          "title": "Michael Caine 93 yaşında hayatını kaybetti",
+          "summary": "The Italian Job, Alfie ve Batman dahil olmak üzere 100'den fazla filmde rol alan İngiliz aktör Michael Caine 93 yaşında hayatını kaybetti."
+        }
+      ],
+      "reasons": [
+        "para:+5",
+        "merak:+2",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-02T06:29:00+03:00"
+    },
+    {
+      "score": 16,
+      "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
+      "sources": [
+        "AA",
+        "Cumhuriyet",
+        "Habertürk",
+        "Hürriyet",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "AA",
+          "url": "https://www.aa.com.tr/tr/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti/4144603",
+          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
+          "summary": "Sermaye Piyasası Kurulu (SPK), A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 fonun alım ve satım işlemlerine yeniden açıldığını duyurdu."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/spk-26-yatirim-fonunun-yeniden-alim-ve-satima-acildigini-duyurdu-43397919",
+          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
+          "summary": ""
+        },
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/spk-26-fonu-yeniden-alim-ve-satima-acti-2561234",
+          "title": "SPK, 26 fonu yeniden alım ve satıma açtı",
+          "summary": "Sermaye Piyasası Kurulu (SPK), A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 yatırım fonunun yeniden alım ve satım işlemlerine açıldığını açıkladı."
+        },
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti-965088.html",
+          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
+          "summary": "Sermaye Piyasası Kurulu SPK, A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 fonun alım ve satım işlemlerine yeniden açıldığını duyurdu."
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/ekonomi/spk-26-fonu-yeniden-isleme-acti-3931625",
+          "title": "SPK, 26 fonu yeniden işleme açtı",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+6",
-        "para:+8",
-        "güç:+3"
+        "para:+2",
+        "güç:+2",
+        "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-11-26T07:58:00+03:00"
+      "newest": "2026-12-01T20:17:24+00:00"
     }
   ]
 }
