@@ -164,3 +164,8 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
   tüm yetişkinleri yaz.
 - Sistem adı ilk geçtiği anda o görseli görüntünün üstüne çıkartma olarak (beyaz kenarlı, hafif eğik, altında adı)
   3-4 sn gösterir; kişilerde arka planı silinmiş fotoğraf kullanılır.
+
+## A/B testi (Furkan, 2 Aralık 2026)
+- META'ya iki seçenek daha ekle: "BAŞLIK B:" ve "BAŞLIK C:" (asıl başlıktan farklı açıdan, ör. biri kişi/isim odaklı,
+  biri soru/merak odaklı), "KAPAK B:" ve "KAPAK C:" (2-4 kelime). Sistem yayından sonra 3 gün boyunca bunları 6 saatlik
+  dilimlerle sırayla dener, en çok izlenme getireni kalıcı yapar.

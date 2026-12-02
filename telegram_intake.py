@@ -173,6 +173,14 @@ def publish(chat, spath, info, shorts_only=False):
                     plan = yu.slots(len(info["shorts"]))      # 2 günde 1: son zamanlanmış videodan 2 gün sonra
                 vid = yu.upload(info["video"], title, desc, tags, publish_at=plan[0], thumb=info["thumbnail"])
                 lines.append(f"Ana video yüklendi (zamanlandı): https://youtu.be/{vid}")
+                try:                                        # A/B testi kaydı (ab_test.py yayından sonra döndürür)
+                    import ab_test
+                    meta_ = info.get("meta") or {}
+                    titles = [title] + [x for x in (meta_.get("BAŞLIK B"), meta_.get("BAŞLIK C")) if x]
+                    ab_test.register(vid, titles, info.get("ab_thumbs") or [info["thumbnail"]], plan[0])
+                    lines.append("A/B testi hazır: 3 kapak" + (f", {len(titles)} başlık" if len(titles) > 1 else "") + " yayından sonra 3 gün sırayla denenecek.")
+                except Exception as e:
+                    print("A/B kaydı:", e)
                 lines.append("Kapak: " + ("YÜKLENEMEDİ (" + yu.THUMB_ERR["msg"] + ")" if yu.THUMB_ERR["msg"] else "yüklendi"))
             for n, s in enumerate(info["shorts"], 1):
                 if s.get("db", 0) < -40:

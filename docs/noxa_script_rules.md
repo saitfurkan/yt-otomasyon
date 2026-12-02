@@ -108,3 +108,7 @@ tekrar karşılaştır. Sesli okunduğunda dil sürçtüren cümleleri böl.
   ("Gioia Tauro=Gioia Tauro port; Telegram=Telegram app logo"), and every named adult in the PEOPLE line.
 - The system shows it as a sticker over the footage the moment it is first named (white border, slight tilt, name tag,
   3-4 s); people get a background-removed cutout.
+
+## A/B test (Furkan, Dec 2 2026)
+- Add two alternatives to META (keys stay as in the template): "BAŞLIK B:" / "BAŞLIK C:" (different angle: one
+  name/person-led, one curiosity/question-led) and "KAPAK B:" / "KAPAK C:" (2-4 words). The system rotates them for 3 days after publishing and keeps the winner.

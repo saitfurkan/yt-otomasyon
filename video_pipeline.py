@@ -2979,6 +2979,23 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     except Exception:
         kapak_kisi = []
     thumb = make_thumbnail(tpath, cover_text, os.path.join(outdir, "kapak.jpg"), people=kapak_kisi)
+    # A/B testi için 2 farklı kapak daha (Furkan, 2 Aralık): B = videonun içinden gerçek bir kare + farklı yazı,
+    # C = kişisiz, yalnız güçlü yazı. Başlıklar META'daki BAŞLIK B / BAŞLIK C'den.
+    ab_thumbs = [thumb]
+    try:
+        real = [p for p in CREDITS if os.path.exists(p) and p.lower().endswith((".jpg", ".jpeg", ".png"))]
+        fb = os.path.join(workdir, "ab_b.png")
+        if real:
+            shutil.copy(real[len(real) // 3], fb)
+        else:
+            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{duration(final) * 0.4:.1f}", "-i", final,
+                 "-vframes", "1", fb])
+        tb = meta.get("KAPAK B") or (meta["BAŞLIK"].split(":")[-1].strip() if ":" in meta["BAŞLIK"] else cover_text)
+        tc_ = meta.get("KAPAK C") or cover_text
+        ab_thumbs.append(make_thumbnail(fb, tb, os.path.join(outdir, "kapak_b.jpg"), people=kapak_kisi[:1]))
+        ab_thumbs.append(make_thumbnail(tpath, tc_, os.path.join(outdir, "kapak_c.jpg"), people=None))
+    except Exception as e:
+        log(f"A/B kapakları üretilemedi: {str(e)[:100]}")
 
     # shorts
     shorts = []
@@ -3061,6 +3078,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         shorts.append({"file": out, "from": round(t0, 1), "to": round(t1, 1), "hint": first, "db": round(db, 1)})
         log(f"   short{n}: {t1 - t0:.0f} sn, ses {db:.1f} dB, süre farkı {abs(duration(out) - (t1 - t0)):.2f} sn")
     info = {"credits": music_credits + sorted(set(CREDITS.values())), "video": final, "thumbnail": thumb, "shorts": shorts, "meta": meta,
+            "ab_thumbs": ab_thumbs if "ab_thumbs" in dir() else [thumb],
             "minutes": round(duration(final) / 60, 1), "kontrol": "\n".join(kontrol), "qa": qa_res}
     json.dump(info, open(os.path.join(outdir, "info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return info

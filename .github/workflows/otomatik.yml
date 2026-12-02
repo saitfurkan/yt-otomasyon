@@ -118,5 +118,5 @@ jobs:
         continue-on-error: true
         run: |
           git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
-          git add assets/bitenler.txt assets/noxa_bitenler.txt 2>/dev/null || true
+          git add assets/bitenler.txt assets/noxa_bitenler.txt ab 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "bitenler" && git pull --rebase && git push)
