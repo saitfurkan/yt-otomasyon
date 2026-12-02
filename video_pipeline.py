@@ -2333,6 +2333,106 @@ def _thumb_people(im, people):
     return im
 
 
+def make_thumbnail_alt(style, frame_png, text, out_jpg, people=None):
+    """A/B testi için A'dan bambaşka görünen kapaklar.
+    'serit': tam ekran canlı renkli fotoğraf, çapraz sarı polis şeridi, ortada altta kalın beyaz-siyah konturlu yazı,
+             solda büyük kesik kişi.
+    'cerceve': simsiyah zemin, sağda kırmızı çerçeveli kare fotoğraf (kişi ya da yer), solda alt alta dev yazı,
+             tek kelime kırmızı; minimal."""
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+    import kisiler as _ks
+    W, H = 1280, 720
+    RED, WHITE, YEL = (226, 38, 38), (250, 247, 240), (247, 205, 40)
+    FB = os.path.join(_FD, "BebasNeue-Regular.ttf")
+    words = text.replace("i", "İ").upper().split()
+
+    def photo(path, w, h):
+        im = Image.open(path).convert("RGB")
+        r = max(w / im.width, h / im.height)
+        im = im.resize((int(im.width * r + 1), int(im.height * r + 1)), Image.LANCZOS)
+        return im.crop(((im.width - w) // 2, (im.height - h) // 2, (im.width - w) // 2 + w, (im.height - h) // 2 + h))
+
+    def outlined(d, xy, s, font, fill, stroke=8, anchor="mm"):
+        d.text(xy, s, font=font, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=(0, 0, 0))
+
+    if style == "serit":
+        base = photo(frame_png, W, H) if frame_png and os.path.exists(frame_png) else Image.new("RGB", (W, H), (40, 30, 30))
+        base = ImageEnhance.Color(base).enhance(1.35)
+        base = ImageEnhance.Contrast(base).enhance(1.2)
+        im = base.convert("RGBA")
+        dark = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(dark)
+        for y in range(H // 2, H):
+            dd.line([(0, y), (W, y)], fill=(0, 0, 0, int(200 * (y - H / 2) / (H / 2))))
+        im.alpha_composite(dark)
+        if people:
+            cp = _ks.cutout(people[0], os.path.join(GCACHE, "kesik"))
+            if cp:
+                p = Image.open(cp).convert("RGBA")
+                ph = int(H * 1.0)
+                p = p.resize((int(p.width * ph / p.height), ph), Image.LANCZOS)
+                st = p.getchannel("A").filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MaxFilter(9))
+                card = Image.new("RGBA", p.size, (0, 0, 0, 0))
+                card.paste((255, 255, 255, 255), (0, 0), st)
+                card.alpha_composite(p)
+                im.alpha_composite(card, (-20, H - card.height + 30))
+        # çapraz polis şeridi
+        tape = Image.new("RGBA", (int(W * 1.6), 70), YEL + (255,))
+        td = ImageDraw.Draw(tape)
+        ft = ImageFont.truetype(FB, 46)
+        x = 10
+        while x < tape.width:
+            td.text((x, 35), "SUÇ MAHALLİ  •  GİRİLMEZ  •", font=ft, fill=(15, 15, 15), anchor="lm")
+            x += int(td.textlength("SUÇ MAHALLİ  •  GİRİLMEZ  •  ", font=ft))
+        tape = tape.rotate(-14, expand=True, resample=Image.BICUBIC)
+        sh = Image.new("RGBA", tape.size, (0, 0, 0, 0))
+        sh.putalpha(tape.getchannel("A").filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * 0.6)))
+        im.alpha_composite(sh, (-200 + 6, -60 + 10))
+        im.alpha_composite(tape, (-200, -60))
+        d = ImageDraw.Draw(im)
+        lines, cur = [], ""
+        f = ImageFont.truetype(FB, 150)
+        for w in words:
+            if f.getlength((cur + " " + w).strip()) > W * 0.62 and cur:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        lines.append(cur)
+        y = H - 40 - 135 * (len(lines) - 1)
+        for i, l in enumerate(lines[-3:]):
+            outlined(d, (W * 0.64, y + i * 135), l, f, YEL if i == len(lines[-3:]) - 1 else WHITE, stroke=9, anchor="ms")
+    else:  # cerceve
+        im = Image.new("RGBA", (W, H), (8, 8, 9, 255))
+        sq = 520
+        src = people[0] if people else frame_png
+        if src and os.path.exists(src):
+            ph_ = photo(src, sq, sq)
+            ph_ = ImageOps.grayscale(ph_).convert("RGB")
+            ph_ = ImageEnhance.Contrast(ph_).enhance(1.25)
+            fr = Image.new("RGBA", (sq + 24, sq + 24), RED + (255,))
+            fr.paste(ph_, (12, 12))
+            fr = fr.rotate(3, expand=True, resample=Image.BICUBIC)
+            im.alpha_composite(fr, (W - fr.width - 50, (H - fr.height) // 2))
+        d = ImageDraw.Draw(im)
+        f = ImageFont.truetype(FB, 170)
+        lines, cur = [], ""
+        for w in words:
+            if f.getlength((cur + " " + w).strip()) > W * 0.5 and cur:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        lines.append(cur)
+        lines = lines[:3]
+        y0 = H / 2 - (len(lines) * 150) / 2 + 75
+        for i, l in enumerate(lines):
+            d.text((60, y0 + i * 150), l, font=f, fill=RED if i == len(lines) - 1 else WHITE, anchor="lm")
+        d.rectangle([60, y0 + len(lines) * 150 - 40, 200, y0 + len(lines) * 150 - 32], fill=WHITE)
+    im.convert("RGB").save(out_jpg, quality=93)
+    return out_jpg
+
+
 def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None):
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
     (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
@@ -2992,8 +3092,9 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                  "-vframes", "1", fb])
         tb = meta.get("KAPAK B") or (meta["BAŞLIK"].split(":")[-1].strip() if ":" in meta["BAŞLIK"] else cover_text)
         tc_ = meta.get("KAPAK C") or cover_text
-        ab_thumbs.append(make_thumbnail(fb, tb, os.path.join(outdir, "kapak_b.jpg"), people=kapak_kisi[:1]))
-        ab_thumbs.append(make_thumbnail(tpath, tc_, os.path.join(outdir, "kapak_c.jpg"), people=None))
+        ab_thumbs.append(make_thumbnail_alt("serit", fb, tb, os.path.join(outdir, "kapak_b.jpg"), people=kapak_kisi[:1]))
+        ab_thumbs.append(make_thumbnail_alt("cerceve", fb if not kapak_kisi else tpath, tc_, os.path.join(outdir, "kapak_c.jpg"),
+                                            people=kapak_kisi[1:2] or kapak_kisi[:1]))
     except Exception as e:
         log(f"A/B kapakları üretilemedi: {str(e)[:100]}")
 
