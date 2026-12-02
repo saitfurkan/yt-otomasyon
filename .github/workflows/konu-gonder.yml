@@ -20,7 +20,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           DOSYA: ${{ inputs.dosya }}
         run: |
-          f="$DOSYA"; [ -z "$f" ] && f=$(ls konular/20*.md | sort | tail -1)
+          f="$DOSYA"; [ -z "$f" ] && f=$(ls konular/20*.md | sed 's/\.md$//' | sort | tail -1).md
           python3 - "$f" <<'PY'
           import sys, json, urllib.request, urllib.parse, os
           txt = open(sys.argv[1], encoding="utf-8").read()
