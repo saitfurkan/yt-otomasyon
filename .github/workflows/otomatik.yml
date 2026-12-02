@@ -27,6 +27,9 @@ on:
         description: "1 = kayitli sesi kullanma, metni yeniden seslendir"
         required: false
         default: "0"
+      ana_zaman:
+        description: "Ana videonun yayın zamanı (UTC, ör. 2026-12-02T12:00:00Z); boşsa takvimdeki sıradaki gün"
+        default: ""
       yeni_gorsel:
         description: "Havuz modunda en fazla kac yeni gorsel uretilsin"
         required: false
@@ -81,6 +84,7 @@ jobs:
           SENARYO: ${{ github.event.inputs.senaryo }}
           KREDISIZ: ${{ github.event.inputs.kredisiz }}
           HEMEN_YAYIN: ${{ github.event.inputs.hemen }}
+          ANA_ZAMAN: ${{ github.event.inputs.ana_zaman }}
           HAVUZ: ${{ github.event.inputs.havuz }}
           YENI_GORSEL: ${{ github.event.inputs.yeni_gorsel }}
           SES_YENILE: ${{ github.event.inputs.ses_yenile }}

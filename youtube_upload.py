@@ -169,6 +169,11 @@ def slots(n_shorts, tok=None):
             first = max(first, cand)
     except Exception as e:
         print("takvim okunamadı:", e)
+    if os.environ.get("ANA_ZAMAN", "").strip():          # elle verilen yayın zamanı (ISO, UTC); geçmişse hemen sonrası
+        try:
+            first = max(_dt(os.environ["ANA_ZAMAN"].strip()), now + datetime.timedelta(minutes=20))
+        except Exception as e:
+            print("ANA_ZAMAN okunamadı:", e)
     out = [first]
     for k in range(1, n_shorts + 1):
         if k == 1:

@@ -22,7 +22,8 @@ def main():
     hedef = []
     for v in vids:
         st = v["status"]
-        if st.get("privacyStatus") != "private" or not st.get("publishAt"):
+        yayinda_sil = os.environ.get("YAYINDAKI") == "1" and v["id"] in mains   # Furkan açıkça istediyse
+        if not yayinda_sil and (st.get("privacyStatus") != "private" or not st.get("publishAt")):
             continue                                   # yayında ya da zamanlanmamış: dokunma
         if v["id"] in mains or any(f"youtu.be/{m}" in v["snippet"].get("description", "") for m in mains):
             hedef.append((v["id"], v["snippet"]["title"]))

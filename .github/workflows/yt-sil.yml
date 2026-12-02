@@ -5,6 +5,9 @@ on:
       baslik:
         description: "Ana videonun tam basligi"
         required: true
+      yayindaki:
+        description: "1 = yayındaki ana video da silinir (yalnız Furkan açıkça isterse)"
+        default: "0"
 jobs:
   s:
     runs-on: ubuntu-latest
@@ -16,6 +19,7 @@ jobs:
           key: chat-id-v1
       - env:
           BASLIK: ${{ inputs.baslik }}
+          YAYINDAKI: ${{ inputs.yayindaki }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -25,5 +29,5 @@ jobs:
           python - <<'PY'
           import telegram_intake as ti
           s = open("silinenler.txt").read().strip()
-          ti.say(open(".chat/id").read().strip(), "Eski sürüm YouTube'dan silindi (yayınlanmamıştı):\n" + (s or "silinecek video bulunamadı") + "\nYeni sürüm hazırlanıyor.")
+          ti.say(open(".chat/id").read().strip(), "Eski sürüm YouTube'dan silindi :\n" + (s or "silinecek video bulunamadı") + "\nYeni sürüm hazırlanıyor.")
           PY
