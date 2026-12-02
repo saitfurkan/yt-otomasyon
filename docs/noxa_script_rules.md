@@ -10,7 +10,11 @@ izleyiciyi içeri çekme, taşınan benzetme, tema cümlesi, soru-cevap ritmi, m
 bu dosyadaki farkları uygula.
 
 ## İki format (haftalık döngü: 2 SİSTEM + 1 BÜYÜK HİKÂYE)
-1. CRIME SYSTEM: bir ülkedeki bir yeraltı ekonomisinin perde arkası (ör. "How the 'Ndrangheta moves cocaine through
+1. CRIME SYSTEM (Furkan, 2 Aralık: "suç sistemi anlatacağız, suç değil"): video tek bir olayı değil, SİSTEMİN NASIL
+   ÇALIŞTIĞINI anlatır: yapı ve hiyerarşi (kim kimden emir alır), roller (toplayıcı, kurye, muhasebeci, avukat, memur),
+   adam toplama, paranın yolu (nereden girer, nasıl aklanır, kime gider), koruma (rüşvet, şiddet, sessizlik), devletle ilişki,
+   neden çökmediği. Tek bir olay ya da kişi sadece GİRİŞ KAPISI ve örnek olarak kullanılır; videonun en az 2/3'ü düzenin
+   işleyişidir. Bir yeraltı ekonomisinin perde arkası (ör. "How the 'Ndrangheta moves cocaine through
    Gioia Tauro", "Inside Brazil's PCC: a prison gang that runs like a corporation", "Japan's yakuza and the front-company
    economy"). Gerçek kişiler adıyla, gerçek operasyonlar, davalar, rakamlar.
 2. BIG STORY: tek bir büyük figürün ya da olayın yükseliş-çöküş hikâyesi; Cem Uzan dosyası gibi (imparatorluk kuran,
