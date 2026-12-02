@@ -1164,7 +1164,7 @@ AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead"
 
 BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")                 # sadece kapak görseli (kalite önemli)
 BFL_SAHNE_MODEL = os.environ.get("BFL_SAHNE_MODEL", "flux-2-klein-9b")  # sahne görselleri: ~3 kat ucuz
-AYLIK_BUTCE = float(os.environ.get("BFL_AYLIK_BUTCE", "4"))            # ayda en fazla bu kadar $ harcanır
+AYLIK_BUTCE = float(os.environ.get("BFL_AYLIK_BUTCE", "10"))            # ayda en fazla bu kadar $ harcanır
 BUTCE_DOSYA = os.path.join(HERE, "assets", "bfl_harcama.json")         # harcama kaydı (iş akışı repoya işler)
 _BFL_FIYAT = {"flux-2-pro": (0.03, 0.015), "flux-2-max": (0.07, 0.03), "flux-2-flex": (0.05, 0.05),
               "flux-2-klein-9b": (0.015, 0.002), "flux-2-klein-4b": (0.014, 0.001)}   # ilk MP, sonraki her MP
