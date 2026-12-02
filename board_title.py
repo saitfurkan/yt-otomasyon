@@ -27,8 +27,12 @@ def _grunge(w, h, seed=11):
     return np.clip(m, 0, 1)
 
 
+TITLE = "MOB&COG"            # kanal adı (1 Aralık 2026; önceden SON TANIK)
+TITLE_RED = {4, 5, 6}        # COG kırmızı
+
+
 def title_layer(img, max_h=None, cy=None):
-    """Kanal kapağındaki yazı (tek satır, SON kırmızı, TANIK beyaz, sönük, eskitilmiş) ayrı RGBA katman olarak."""
+    """Kanal adı (tek satır, MOB&COG: MOB krem, COG kırmızı; sönük, eskitilmiş, panoya basılmış) ayrı RGBA katman olarak."""
     W, H = img.size
     bx, by = BOARD
     mask_son = Image.new("L", (W, H), 0)
@@ -40,15 +44,15 @@ def title_layer(img, max_h=None, cy=None):
     def width(sz):
         f = ImageFont.truetype(FB, sz)
         tr = sz * 0.06
-        return f, tr, sum(f.getlength(c) for c in "SON TANIK") + tr * 8
+        return f, tr, sum(f.getlength(c) for c in TITLE) + tr * (len(TITLE) - 1)
     f, tr, tw = width(size)
     while tw > BOARD_W * 0.84 or (max_h and size * 0.82 > max_h):
         size -= 6
         f, tr, tw = width(size)
     x = bx - tw / 2
     ds, dt = ImageDraw.Draw(mask_son), ImageDraw.Draw(mask_tan)
-    for i, c in enumerate("SON TANIK"):
-        (ds if i < 3 else dt).text((x, by), c, font=f, fill=255, anchor="lm")
+    for i, c in enumerate(TITLE):
+        (ds if i in TITLE_RED else dt).text((x, by), c, font=f, fill=255, anchor="lm")
         x += f.getlength(c) + tr
     g = _grunge(W, H)
     src = np.asarray(img, np.float32)

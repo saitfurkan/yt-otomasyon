@@ -478,7 +478,7 @@ def cark_frames():
     """brand/cark/anim.tgz içindeki saydam 3 boyutlu çark kareleri (cark3d.py, Blender). Yoksa eski damga kullanılır."""
     global CARK_BG
     tgz = os.path.join(HERE, "brand", "cark", "anim.tgz")
-    if os.environ.get("CARK", "1") != "1" or not os.path.exists(tgz):
+    if os.environ.get("CARK", "0") != "1" or not os.path.exists(tgz):
         return []
     d = os.path.join(WORK, "cark_anim")
     subprocess.run(["mkdir", "-p", d], check=True)
@@ -521,7 +521,7 @@ def main():
         out = render_wall(None, os.path.join(OUT, "intro2_H.mp4"))
         prev = os.path.join(WORK, "onizleme2_H.mp4")
         ti.make_preview(out, prev)
-        ti.send_video(cid, prev, "Yeni intro (3 sn): giriş aynı, sonda SON TANIK yerine 3 boyutlu çarklar; ortadaki kırmızı çark dönüyor. Beğenirsen Claude'a 'introyu onayla' yaz.")
+        ti.send_video(cid, prev, "Yeni intro (3 sn): giriş aynı, sonda panoya MOB&COG basılıyor.")
         return
     if "D" in sec and os.path.exists(WALL):
         out = render_wall(wav, os.path.join(OUT, "intro2_D.mp4"))
