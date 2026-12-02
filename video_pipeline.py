@@ -195,7 +195,7 @@ def parse_script(path, digits=False):
     txt = re.sub(r"(\s*\[duraklama\])?\s*(Artık son tanık sizsiniz\.|Çark dönmeye devam ediyor\.)", "", txt)
     txt = txt.replace("(Son Tanık)", "(MOB&COG)")
     meta = {}
-    for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "ARAMA", "KANCA", "MESAJ"):
+    for key in ("BAŞLIK", "KAPAK", "AÇIKLAMA", "ETİKETLER", "GÖRSELLER", "KİŞİLER", "FOTOLAR", "ARAMA", "KANCA", "MESAJ"):
         m = re.search(rf"^{key}:\s*(.+)$", txt, re.M)
         if m:
             meta[key] = m.group(1).strip()
@@ -2959,7 +2959,15 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         for nm, rl in grafik.parse_board(its)[0]:
                             roles[_ks.slug(nm)] = rl
                             _ks.auto(nm)
-                for nm in [x.strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
+                # senaryo yazarının araştırmada bulduğu resmî/basın fotoğrafları (polis, bakanlık, Europol, mahkeme)
+                for part in (meta.get("FOTOLAR") or "").split(";"):
+                    nm, _, rest = part.partition("=")
+                    url, _, src = rest.partition("|")
+                    if nm.strip() and url.strip().startswith("http"):
+                        _ks.from_url(nm.strip(), url.strip(), src.strip())
+                # KİŞİLER "Ad Soyad=Ad Soyad" biçiminde: aranacak ad '=' işaretinden önceki kısım (eskiden bütün satır
+                # aranıyordu, hiçbir fotoğraf bulunamıyordu)
+                for nm in [x.partition("=")[0].strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
                     _ks.auto(nm)
                 for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:14]):
                     blk = [b for a, b in spans if a - 1 <= tm <= b + 1]

@@ -215,3 +215,26 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - META'ya iki seçenek daha ekle: "BAŞLIK B:" ve "BAŞLIK C:" (asıl başlıktan farklı açıdan, ör. biri kişi/isim odaklı,
   biri soru/merak odaklı), "KAPAK B:" ve "KAPAK C:" (2-4 kelime). Sistem yayından sonra 3 gün boyunca bunları 6 saatlik
   dilimlerle sırayla dener, en çok izlenme getireni kalıcı yapar.
+
+## FURKAN, 2 ARALIK: KİŞİ FOTOĞRAFLARI, KULAKTAN DOLMA BİLGİLER, TEKRAR YOK (iki kanal için)
+1. KİŞİ FOTOĞRAFLARI ZORUNLU: Hikâyede adı geçen kilit kişilerin (lider, yöneticiler, sanıklar, hükümlüler, savcı,
+   bakan, polis şefi) fotoğrafı videoda ve kapakta görünmeli. Sistem özgür lisanslı fotoğrafı (Wikidata/Commons/FBI)
+   kendisi arar; çoğu sanığın özgür lisanslı fotoğrafı YOKTUR. Bu yüzden araştırma sırasında, özgür fotoğrafı olmayan her
+   kilit yetişkin için RESMÎ olarak yayımlanmış bir fotoğraf bul: emniyet/jandarma/polis basın açıklaması, İçişleri
+   Bakanlığı ya da bakanın resmî hesabı, savcılık/mahkeme açıklaması, Europol/Interpol/ulusal "en çok arananlar" listesi,
+   iade/yakalama duyurusu. Doğrudan resim adresini (.jpg/.png/.webp ile biten ya da resmi açan adres) meta bölümüne yaz:
+   `FOTOLAR: Ad Soyad=https://...jpg | Kaynak kurum, tarih; Ad Soyad=https://... | Kaynak`
+   Kurallar: yalnız yetişkinler; mağdurların, çocukların, sıradan özel kişilerin ve kişisel sosyal medya hesaplarından
+   fotoğraf YOK; haber ajansı/fotoğrafçı imzalı (Getty, AP, Reuters, AA foto) görselleri kullanma, resmî kurum yayınını
+   tercih et. Ad, KİŞİLER satırındakiyle aynı yazılsın.
+2. KULAKTAN DOLMA ÖNEMLİ BİLGİLER: Resmî kayıtların yanında, konu hakkında dolaşan önemli söylentileri, iddiaları,
+   tanık anlatımlarını, gazetecilerin "kulis" bilgilerini, itirafçı/eski üye anlatımlarını da araştır. Hikâyeyi
+   değiştiren ya da merak uyandıran önemli olanları videoya koy, ama HER ZAMAN etiketleyerek ve kim söylediğiyle:
+   "İddiaya göre...", "Kulislerde konuşulan...", "Doğrulanmamış bir söylentiye göre...", "Bir itirafçının anlattığına
+   göre..." (İngilizce: "Rumor has it", "According to one unconfirmed account", "Some insiders claim"). Varsa yalanlamayı
+   da söyle. Asla gerçekmiş gibi sunma; özel kişiler hakkında kaynaksız karalayıcı söylenti kullanma.
+3. TEKRAR YOK: Her video bir öncekinden farklı olmalı. Yazmadan önce aynı kanaldaki son 3 senaryoyu oku; onların açılış
+   kalıbını, kanca yapısını, taşınan benzetmesini, geçiş cümlelerini, abone çağrısının cümlesini, kapanış sorusunu ve
+   sık kullanılan kelimelerini TEKRARLAMA. Görsel işaretlerin türünü, sırasını ve sayısını da değiştir (her videoda
+   aynı "harita > şema > pano > belge > zaman" dizisi olmasın). Anlatım yapısını da çeşitlendir: bazen kronolojik, bazen
+   sondan başa, bazen "3 kural", bazen bir kişinin gözünden, bazen bir nesnenin (konteyner, telefon, para) yolculuğu.

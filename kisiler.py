@@ -204,6 +204,38 @@ def _openverse(name):
     return None
 
 
+def from_url(name, url, source=""):
+    """Senaryo yazarının bulduğu resmî/basın fotoğrafı (ör. polisin yayımladığı fotoğraf, bakanlık açıklaması).
+    Özgür lisanslı fotoğraf yoksa kullanılır; kaynak açıklamaya yazılır."""
+    import urllib.request
+    clean = re.sub(r"\(.*?\)", "", name).strip()
+    sl = slug(clean)
+    if not sl or find(name):
+        return find(name)
+    os.makedirs(OTO, exist_ok=True)
+    dst = os.path.join(OTO, sl + ".jpg")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 " + UA})
+        open(dst, "wb").write(urllib.request.urlopen(req, timeout=60).read())
+        from PIL import Image
+        im = Image.open(dst).convert("RGB")
+        if min(im.size) < 160:
+            raise ValueError("fotoğraf çok küçük")
+        im.save(dst, quality=92)
+    except Exception as e:
+        print(f"Resmî fotoğraf indirilemedi ({clean}): {e}")
+        try:
+            os.remove(dst)
+        except OSError:
+            pass
+        return None
+    lak = [x.strip() for x in re.findall(r"\((.*?)\)", name) if x.strip()]
+    json.dump({"ad": clean, "lakap": lak, "kaynak": source or url, "oto": "senaryo"},
+              open(os.path.join(OTO, sl + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"Kişi fotoğrafı (resmî/basın kaynağı): {clean} — {source[:80]}")
+    return dst
+
+
 def auto(name):
     """Kişinin özgür lisanslı fotoğrafını bul ve önbelleğe kaydet. Bulunamazsa 'yok' işareti bırakılır (tekrar aranmaz)."""
     import urllib.request

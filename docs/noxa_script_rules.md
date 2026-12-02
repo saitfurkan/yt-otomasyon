@@ -57,7 +57,8 @@ BAŞLIK: <YouTube title in English, max 70 characters, curiosity-driven, no clic
 KAPAK: <thumbnail text, 2-4 words, UPPERCASE English>
 AÇIKLAMA: <3-5 sentence English YouTube description; ends with "This video is based on ..." listing main sources>
 GÖRSELLER: <Key=English or local-language Commons search; ...> 15-20 entries
-KİŞİLER: <Full Name=Full Name; ...> public adult figures only
+KİŞİLER: <Full Name=Full Name; ...> all key adults named in the story
+FOTOLAR: <Full Name=https://direct-image-url | Source agency, date; ...> official photos for key people without a free photo
 KANCA: <key word of the hook>
 ARAMA: <6-8 English stock searches; ; separated>
 ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
@@ -114,3 +115,9 @@ tekrar karşılaştır. Sesli okunduğunda dil sürçtüren cümleleri böl.
 ## A/B test (Furkan, Dec 2 2026)
 - Add two alternatives to META (keys stay as in the template): "BAŞLIK B:" / "BAŞLIK C:" (different angle: one
   name/person-led, one curiosity/question-led) and "KAPAK B:" / "KAPAK C:" (2-4 words). The system rotates them for 3 days after publishing and keeps the winner.
+
+## Furkan, 2 Aralık (iki kanal için ortak kurallar)
+`docs/senaryo_kurallari.md` sonundaki "KİŞİ FOTOĞRAFLARI, KULAKTAN DOLMA BİLGİLER, TEKRAR YOK" bölümü burada da AYNEN
+geçerli: özgür fotoğrafı olmayan her kilit yetişkin için resmî yayımlanmış fotoğrafı bul ve FOTOLAR satırına yaz
+(Europol/Interpol, ulusal polis, bakanlık, savcılık, iade duyurusu); önemli söylentileri ve iddiaları etiketleyerek
+("Rumor has it...", "According to one unconfirmed account...") anlat; son 3 Noxa senaryosunun kalıplarını tekrarlama.
