@@ -3168,6 +3168,29 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                    if t >= t_hook + 1.0 and not any(a - 2 <= t <= b + 2 for a, b in spans)]
             gclips = sema_clips + grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
             vw, vh = probe_size(video_full)
+            # çok sayıda bindirme tek ffmpeg komutunda bellek taşırıyor (2 Aralık: 28 bindirmede iş öldü):
+            # 10'luk gruplar halinde ara dosyaya bindir, son grup aşağıdaki son birleştirmede eklenir
+            first_pass = True
+            comp_src = video_full
+            while len(gclips) > 10:
+                chunk, gclips = gclips[:10], gclips[10:]
+                ins_, fc_, last_ = [], [], "[0:v]"
+                if EN and first_pass:
+                    fc_.append("[0:v]eq=saturation=0.82:contrast=1.06:brightness=-0.012,"
+                               "colorbalance=bs=0.025:bm=0.012:rh=-0.01,vignette=angle=PI/5[gb]")
+                    last_ = "[gb]"
+                for i, (gp, gt) in enumerate(chunk, start=1):
+                    ins_ += ["-i", gp]
+                    fc_.append(f"[{i}:v]scale={vw}:{vh},setpts=PTS-STARTPTS+{gt:.3f}/TB[s{i}];"
+                               f"{last_}[s{i}]overlay=0:0:eof_action=pass[g{i}]")
+                    last_ = f"[g{i}]"
+                mid = os.path.join(workdir, f"bindirme_{len(gclips)}.mp4")
+                run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", comp_src] + ins_ +
+                    ["-filter_complex", ";".join(fc_), "-map", last_, "-an", "-c:v", "libx264", "-preset", "veryfast",
+                     "-crf", "14", "-pix_fmt", "yuv420p", mid])
+                comp_src = mid                      # Short'lar temiz video_full'dan kesilmeye devam eder
+                first_pass = False
+            graded = not first_pass
             for i, (gp, gt) in enumerate(gclips, start=2):
                 g_ins += ["-i", gp]
                 g_fc.append(f"[{i}:v]scale={vw}:{vh},setpts=PTS-STARTPTS+{gt:.3f}/TB[s{i}];"
@@ -3183,10 +3206,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     if EN:
         fdir = os.path.join(HERE, "fonts").replace("\\", "/").replace(":", "\\:")
         fc = fc.replace(f"ass='{ass_esc}'", f"ass='{ass_esc}':fontsdir='{fdir}'")
-        # NOXA tonu: hafif soğutulmuş, doygunluğu kısılmış, siyahları derin, kenarları kararan, ince film greni
-        fc = ("[0:v]eq=saturation=0.82:contrast=1.06:brightness=-0.012,colorbalance=bs=0.025:bm=0.012:rh=-0.01,"
-              "vignette=angle=PI/5,noise=alls=3:allf=t[gb];" + fc.replace("[0:v]", "[gb]"))
-    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video_full, "-i", cat] + g_ins + [
+        # NOXA tonu: hafif soğutulmuş, doygunluğu kısılmış, siyahları derin, kenarları kararan (ara geçişte
+        # uygulandıysa tekrar uygulanmaz)
+        if not locals().get("graded"):
+            fc = ("[0:v]eq=saturation=0.82:contrast=1.06:brightness=-0.012,colorbalance=bs=0.025:bm=0.012:rh=-0.01,"
+                  "vignette=angle=PI/5[gb];" + fc.replace("[0:v]", "[gb]"))
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", locals().get("comp_src") or video_full, "-i", cat] + g_ins + [
          "-filter_complex", fc, "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
          "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", final])
     try:                                                   # kapanış: siyahtan yavaşça beliren MOB&COG

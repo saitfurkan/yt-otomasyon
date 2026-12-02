@@ -215,7 +215,11 @@ def from_url(name, url, source=""):
     os.makedirs(OTO, exist_ok=True)
     dst = os.path.join(OTO, sl + ".jpg")
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 " + UA})
+        import urllib.parse
+        u = urllib.parse.urlparse(url)
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
+            "Referer": f"{u.scheme}://{u.netloc}/", "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"})
         open(dst, "wb").write(urllib.request.urlopen(req, timeout=60).read())
         from PIL import Image
         im = Image.open(dst).convert("RGB")
