@@ -2864,8 +2864,8 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:14]):
                     blk = [b for a, b in spans if a - 1 <= tm <= b + 1]
                     if blk:                        # o an bir şema ekrandaysa, şema biter bitmez göster
-                        tm2 = max(blk) + 0.4
-                        tm0 = min(a for a, b in spans if a - 1 <= tm <= b + 1) - 4.4   # ya da şemadan hemen önce
+                        tm2 = max(blk) + 1.3
+                        tm0 = min(a for a, b in spans if a - 1 <= tm <= b + 1) - 5.2   # ya da şemadan hemen önce
                         free = lambda x: x > t_hook + 1 and x < vid_len - 6 and not any(a - 1 <= x <= b + 1 or a - 1 <= x + 4 <= b + 1 for a, b in spans)
                         if free(tm0) and tm - tm0 <= 45:
                             tm = tm0
