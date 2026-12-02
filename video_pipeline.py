@@ -2888,6 +2888,42 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     log(f"Kişi {'tanıtımı' if sira == 0 else 'çıkartması'}: {nm} @{tm:.0f}s ({'arka plan silindi' if cp else 'kart'})")
             except Exception as e:
                 log(f"Kişi tanıtımı atlandı: {e}")
+            # anlatılan şeyler (yer, kurum, nesne, marka): adı geçtiği anda gerçek fotoğrafı çıkartma olarak (Furkan, 2 Aralık)
+            try:
+                import kisiler as _ks
+                toks = [_ks.slug(w) for w in disp_words]
+                tt = [x[0] if isinstance(x, (tuple, list)) else x for x in disp_times]
+                n_st, last_t = 0, -99.0
+                cands = []
+                for key, items in photo_map.items():
+                    if key in person_keys or not items:
+                        continue
+                    photos_ = [it for it in items if not it.get("video")]
+                    if not photos_:
+                        continue
+                    parts = [p for p in _ks.slug(key).split("-") if len(p) >= 4][:2]
+                    if not parts:
+                        continue
+                    hit = next((tt[i] for i in range(len(toks)) if toks[i].startswith(parts[0][:6]) and tt[i] > t_hook + 2), None)
+                    if hit is not None:
+                        cands.append((hit, key, photos_[-1]))
+                for tm, key, it in sorted(cands):
+                    if n_st >= 12 or tm - last_t < 14 or tm > vid_len - 8:
+                        continue
+                    if any(a - 1 <= tm <= b + 1 or a - 1 <= tm + 3.6 <= b + 1 for a, b in spans):
+                        continue
+                    gp = os.path.join(workdir, "grafik", f"sey{n_st}.mov")
+                    os.makedirs(os.path.dirname(gp), exist_ok=True)
+                    grafik.render_thing_sticker(it["path"], key, 3.6, 1920, 1080, gp,
+                                                side="right" if n_st % 2 == 0 else "left", seed=n_st)
+                    CREDITS.setdefault(it["path"], it["credit"])
+                    sema_clips.append((gp, vmap(tm - 0.1)))
+                    spans.append((tm - 0.1, tm + 3.5))
+                    n_st += 1
+                    last_t = tm
+                    log(f"Çıkartma: {key} @{tm:.0f}s")
+            except Exception as e:
+                log(f"Çıkartmalar atlandı: {str(e)[:120]}")
             gev = [(k, vmap(t), d) for k, t, d in grafik.detect(disp_words, disp_times)
                    if t >= t_hook + 1.0 and not any(a - 2 <= t <= b + 2 for a, b in spans)]
             gclips = sema_clips + grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))

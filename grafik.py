@@ -7,7 +7,7 @@ import os
 import re
 import subprocess
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageEnhance, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import sys as _sys
@@ -1049,6 +1049,56 @@ def render_person_sticker(photo, cut, name, dur, W, H, out):
         d.rectangle([tx, ty, tx + tag_w, ty + int(64 * k)], fill=(12, 12, 14, int(A * 0.92)))
         d.rectangle([tx, ty, tx + int(6 * k), ty + int(64 * k)], fill=RED + (A,))
         d.text((tx + tag_w / 2 + 3 * k, ty + 32 * k), _up(name), font=fn, fill=CREAM + (A,), anchor="mm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+def render_thing_sticker(photo, label, dur, W, H, out, side="right", seed=0):
+    """Anlatılan şeyin (yer, kurum, nesne, marka) gerçek fotoğrafı: renkli, kalın beyaz kenarlı, hafif eğik
+    polaroid çıkartma, görüntünün üstüne yandan kayarak gelir; altında adı yazan koyu etiket. Arka plan saydam."""
+    import random
+    import numpy as np
+    k = W / 1920
+    rnd = random.Random(seed)
+    im = Image.open(photo).convert("RGB")
+    tw_, th_ = int(560 * k), int(400 * k)
+    r = max(tw_ / im.width, th_ / im.height)
+    im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
+    im = im.crop(((im.width - tw_) // 2, (im.height - th_) // 2, (im.width - tw_) // 2 + tw_, (im.height - th_) // 2 + th_))
+    im = ImageEnhance.Color(im).enhance(0.85)
+    b = int(16 * k)
+    card = Image.new("RGBA", (tw_ + 2 * b, th_ + 2 * b + int(10 * k)), (244, 241, 234, 255))
+    card.paste(im, (b, b))
+    m = Image.new("L", card.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, card.width - 1, card.height - 1], radius=int(14 * k), fill=255)
+    card.putalpha(m)
+    card = card.rotate(rnd.uniform(-5, 5), expand=True, resample=Image.BICUBIC)
+    sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
+    sh.putalpha(card.getchannel("A").filter(ImageFilter.GaussianBlur(16 * k)).point(lambda v: int(v * 0.8)))
+    fn = ImageFont.truetype(FB, int(44 * k))
+    lab = _up(label)[:28]
+    tag_w = int(ImageDraw.Draw(card).textlength(lab, font=fn) + 50 * k)
+    pipe = _pipe(W, H, out)
+    sgn = 1 if side == "right" else -1
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        e_in = _ease(t / 0.45)
+        e_out = _ease((t - (dur - 0.45)) / 0.45) if t > dur - 0.45 else 0.0
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        home = W - card.width - int(80 * k) if sgn > 0 else int(80 * k)
+        off = (1 - e_in + e_out) * (card.width + 140 * k)
+        x = int(home + sgn * off)
+        y = int(H * 0.5 - card.height / 2 - 40 * k)
+        img.alpha_composite(sh, (x + int(14 * k), y + int(18 * k)))
+        img.alpha_composite(card, (x, y))
+        d = ImageDraw.Draw(img)
+        tx, ty = x + card.width // 2 - tag_w // 2, y + card.height - int(14 * k)
+        A = int(255 * min(1.0, max(0.0, (t - 0.3) / 0.3)) * (1 - e_out))
+        d.rectangle([tx, ty, tx + tag_w, ty + int(62 * k)], fill=(12, 12, 14, int(A * 0.92)))
+        d.rectangle([tx, ty, tx + int(6 * k), ty + int(62 * k)], fill=RED + (A,))
+        d.text((tx + tag_w / 2 + 3 * k, ty + 31 * k), lab, font=fn, fill=CREAM + (A,), anchor="mm")
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()

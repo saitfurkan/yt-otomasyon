@@ -92,3 +92,11 @@ ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
 Yazdıktan sonra metni baştan sona bir Amerikalı editör gibi oku: dilbilgisi, yazım, doğal söyleyiş, deyimler, Türkçeden
 çeviri kokan yapı, tekrar eden kelimeler, yabancı isimlerin doğru yazımı, "allegedly" dili. Her rakamı ve adı kaynağıyla
 tekrar karşılaştır. Sesli okunduğunda dil sürçtüren cümleleri böl.
+
+## Show a real visual for everything you name (Furkan, Dec 2 2026 — MOST IMPORTANT RULE)
+- Every person, organization, company, brand, place, building, vehicle or object named in the narration gets a real
+  visual. A person gets their photo; a thing gets a photo of that thing (e.g. an app -> the app, a port -> that port).
+- List every named thing in the VISUALS line with a key that starts with the exact word spoken in the script
+  ("Gioia Tauro=Gioia Tauro port; Telegram=Telegram app logo"), and every named adult in the PEOPLE line.
+- The system shows it as a sticker over the footage the moment it is first named (white border, slight tilt, name tag,
+  3-4 s); people get a background-removed cutout.

@@ -154,3 +154,13 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işar
 - Başkalarının ağzından söylenen her söz (mesaj, ifade, tehdit, konuşma) çift tırnak içinde yazılır: "İstanbul'a gel, sana iş de bulurum."
 - Sistem tırnak içini otomatik olarak kalın, tanınmayan "anonim tanık" sesine çevirir. Tırnağı yalnız başkasının sözü için kullan;
   vurgu ya da lakap için tırnak kullanma (lakapları tırnaksız yaz: Hamuş kod adlı İsmail Atız).
+
+## Bahsedilen her şeyin görseli (Furkan, 2 Aralık 2026 — EN ÖNEMLİ KURAL)
+- Videoda adı geçen HER kişi, kurum, şirket, marka, yer, bina, araç ve nesne için gerçek görsel gösterilir. Kişi ise
+  kişinin fotoğrafı; şey ise o şeyin fotoğrafı (ör. bir uygulamadan bahsediliyorsa uygulamanın görseli, bir limandan
+  bahsediliyorsa o liman).
+- Bunun için GÖRSELLER satırına adı geçen her şeyi, metinde SÖYLENDİĞİ KELİMEYLE başlayan anahtar ile yaz:
+  "Silivri=Silivri prison; Telegram=Telegram app logo; Gioia Tauro=Gioia Tauro port". KİŞİLER satırına adı geçen
+  tüm yetişkinleri yaz.
+- Sistem adı ilk geçtiği anda o görseli görüntünün üstüne çıkartma olarak (beyaz kenarlı, hafif eğik, altında adı)
+  3-4 sn gösterir; kişilerde arka planı silinmiş fotoğraf kullanılır.
