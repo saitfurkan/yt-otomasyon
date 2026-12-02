@@ -150,6 +150,19 @@ def _iso(d):
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def jit(dt, kind="ana"):
+    """Yayın saatini her gün farklı yap (Furkan, 2 Aralık: hep 12:00 olmasın, ör. 11:00, 11:30, 12:05, 13:10).
+    Tarihe göre sabit (yeniden hesaplanınca aynı çıkar) rastgele kayma: ana video -60/+75 dk, Short'lar -40/+50 dk."""
+    import datetime
+    import random
+    r = random.Random(f"{kanal.KANAL}-{dt.date().isoformat()}-{kind}")
+    lo, hi = (-60, 75) if kind == "ana" else (-40, 50)
+    m = r.randint(lo, hi)
+    if m % 15 == 0:
+        m += r.choice((-3, 4, 7))
+    return dt + datetime.timedelta(minutes=m)
+
+
 def slots(n_shorts, tok=None):
     """Yeni video için takvim: son zamanlanmış ana videodan sonraki ilk yayın günü (Pzt/Çar/Cum) 12:00 TR (en erken: 1 saat sonrası).
     Dönüş: [ana, short1, short2, ...] ISO zamanları."""
@@ -174,12 +187,12 @@ def slots(n_shorts, tok=None):
             first = max(_dt(os.environ["ANA_ZAMAN"].strip()), now + datetime.timedelta(minutes=20))
         except Exception as e:
             print("ANA_ZAMAN okunamadı:", e)
-    out = [first]
+    out = [first if os.environ.get("ANA_ZAMAN", "").strip() else jit(first, "ana")]
     for k in range(1, n_shorts + 1):
         if k == 1:
-            out.append(first.replace(hour=S1_H, minute=S1_M))
+            out.append(jit(first.replace(hour=S1_H, minute=S1_M), f"s{k}"))
         else:
-            out.append((first + datetime.timedelta(days=k - 1)).replace(hour=SN_H, minute=SN_M))
+            out.append(jit((first + datetime.timedelta(days=k - 1)).replace(hour=SN_H, minute=SN_M), f"s{k}"))
     return [_iso(x) for x in out]
 
 
@@ -210,11 +223,11 @@ def reschedule_all():
     d0 = None
     for k, (vid, title, _, _) in enumerate(mains):
         d0 = first if d0 is None else datetime.datetime.combine(next_day(d0.date()), first.time())
-        plan.append((vid, title, _iso(d0)))
+        plan.append((vid, title, _iso(max(jit(d0, "ana"), now + datetime.timedelta(minutes=30)))))
         shorts = sorted([x for x in sch if f"youtu.be/{vid}" in x[2]], key=lambda x: x[3])
         for j, (sid, st, _, _) in enumerate(shorts):
             t = d0.replace(hour=S1_H, minute=S1_M) if j == 0 else (d0 + datetime.timedelta(days=j)).replace(hour=SN_H, minute=SN_M)
-            plan.append((sid, st, _iso(t)))
+            plan.append((sid, st, _iso(jit(t, f"s{j + 1}"))))
     for vid, title, when in plan:
         set_publish(tok, vid, when)
         print(when, vid, title)
