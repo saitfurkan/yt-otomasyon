@@ -1162,21 +1162,75 @@ def _cf_flux(prompt, orientation, dest):
 AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead": False}
 
 
-BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")
+BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")                 # sadece kapak görseli (kalite önemli)
+BFL_SAHNE_MODEL = os.environ.get("BFL_SAHNE_MODEL", "flux-2-klein-9b")  # sahne görselleri: ~3 kat ucuz
+AYLIK_BUTCE = float(os.environ.get("BFL_AYLIK_BUTCE", "4"))            # ayda en fazla bu kadar $ harcanır
+BUTCE_DOSYA = os.path.join(HERE, "assets", "bfl_harcama.json")         # harcama kaydı (iş akışı repoya işler)
+_BFL_FIYAT = {"flux-2-pro": (0.03, 0.015), "flux-2-max": (0.07, 0.03), "flux-2-flex": (0.05, 0.05),
+              "flux-2-klein-9b": (0.015, 0.002), "flux-2-klein-4b": (0.014, 0.001)}   # ilk MP, sonraki her MP
 
 
-def _bfl_image(prompt, orientation, dest, style=None, size=None):
-    """Black Forest Labs (FLUX'ın üreticisi) FLUX.2 [pro]. BFL_API_KEY varsa. Görsel başına ~0,03 $.
+def _bfl_fiyat(model, w, h):
+    ilk, ek = _BFL_FIYAT.get(model, (0.05, 0.05))      # bilinmeyen model: temkinli (pahalı) tahmin
+    return ilk + ek * max(0.0, math.ceil(w * h / 1e6) - 1)
+
+
+def _harcama():
+    ay = time.strftime("%Y-%m")
+    try:
+        d = json.load(open(BUTCE_DOSYA))
+    except Exception:
+        d = {}
+    return d, ay
+
+
+def _harcama_ekle(tutar):
+    d, ay = _harcama()
+    d[ay] = round(d.get(ay, 0.0) + tutar, 4)
+    os.makedirs(os.path.dirname(BUTCE_DOSYA), exist_ok=True)
+    json.dump(d, open(BUTCE_DOSYA, "w"), indent=1)
+
+
+def _tg_uyari(anahtar, metin):
+    """Bütçe/kredi uyarısını Telegram'dan bir kez gönderir (aynı çalışmada tekrar etmez)."""
+    if AI_PROV.get("uyari_" + anahtar):
+        return
+    AI_PROV["uyari_" + anahtar] = True
+    log("   [UYARI] " + metin)
+    try:
+        import urllib.parse
+        tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+        cid_f = os.path.join(HERE, ".chat", "id")
+        if tok and os.path.exists(cid_f):
+            data = urllib.parse.urlencode({"chat_id": open(cid_f).read().strip(), "text": metin}).encode()
+            urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data), timeout=30).read()
+    except Exception as e:
+        log(f"   [Telegram uyarısı gönderilemedi] {str(e)[:80]}")
+
+
+def _bfl_image(prompt, orientation, dest, style=None, size=None, model=None):
+    """Black Forest Labs FLUX.2. BFL_API_KEY varsa. Sahneler ucuz modelle (klein), kapak pro ile.
+    Video başına sayı sınırı (PAID_MAX) + aylık $ bütçesi (AYLIK_BUTCE) aşılmaz; aşılırsa ücretsiz servislere geçilir.
     İstek gönderilir, polling_url ile hazır olana kadar beklenir, imzalı adres 10 dk içinde indirilir."""
     key = os.environ.get("BFL_API_KEY", "").strip()
-    if not key or AI_PROV.get("bfl_dead") or AI_PROV.get("paid_used", 0) >= PAID_MAX:
+    if not key or AI_PROV.get("bfl_dead") or AI_PROV.get("butce_doldu"):
+        return None
+    if not model and AI_PROV.get("paid_used", 0) >= PAID_MAX:     # sahne sınırı; kapak (model verilen) her zaman hakkını alır
         return None
     w, h = size or ((1920, 1088) if orientation == "landscape" else (1088, 1920))      # tam HD, daha çok detay
+    mdl = model or (BFL_MODEL if AI_PROV.get("klein_yok") else BFL_SAHNE_MODEL)
+    fiyat = _bfl_fiyat(mdl, w, h)
+    d, ay = _harcama()
+    if d.get(ay, 0.0) + fiyat > AYLIK_BUTCE:
+        AI_PROV["butce_doldu"] = True
+        _tg_uyari("butce", f"Görsel bütçesi doldu: bu ay {d.get(ay, 0.0):.2f} $ harcandı (sınır {AYLIK_BUTCE:.2f} $). "
+                           "Ücretli görsel üretimi durdu, videolar ücretsiz görsellerle devam ediyor.")
+        return None
     body = {"prompt": (prompt + ", " + (style or STYLE))[:1800], "width": w, "height": h, "output_format": "jpeg"}
     hdr = {"x-key": key, "accept": "application/json", "Content-Type": "application/json", "User-Agent": UA}
     for attempt in range(4):
         try:
-            req = urllib.request.Request(f"https://api.bfl.ai/v1/{BFL_MODEL}", data=json.dumps(body).encode(), method="POST", headers=hdr)
+            req = urllib.request.Request(f"https://api.bfl.ai/v1/{mdl}", data=json.dumps(body).encode(), method="POST", headers=hdr)
             with urllib.request.urlopen(req, timeout=60) as r:
                 job = json.load(r)
             poll = job.get("polling_url") or f"https://api.bfl.ai/v1/get_result?id={job['id']}"
@@ -1192,6 +1246,7 @@ def _bfl_image(prompt, orientation, dest, style=None, size=None):
                     with open(dest, "wb") as f:
                         f.write(data)
                     AI_PROV["paid_used"] = AI_PROV.get("paid_used", 0) + 1
+                    _harcama_ekle(fiyat)
                     return dest
                 if st in ("Error", "Failed") or "Moderated" in str(st) or st == "Content Moderated":
                     log(f"   [BFL görsel reddedildi] {st}")
@@ -1203,10 +1258,14 @@ def _bfl_image(prompt, orientation, dest, style=None, size=None):
                 time.sleep(8 * (attempt + 1))
                 continue
             log(f"   [BFL hata] {e.code} {msg[:150]}")
+            if e.code == 404 and mdl == BFL_SAHNE_MODEL and not model and not AI_PROV.get("klein_yok"):
+                AI_PROV["klein_yok"] = True                  # ucuz model adı bulunamadı: pro ile devam
+                return _bfl_image(prompt, orientation, dest, style, size)
             if e.code in (401, 402, 403):
                 AI_PROV["bfl_dead"] = True
                 if e.code == 402:
-                    log("   [BFL kredisi bitti: ücretsiz servislere geçiliyor]")
+                    _tg_uyari("kredi", "Black Forest Labs kredisi bitti. Videolar ücretsiz görsellerle devam ediyor; "
+                                       "kredi yüklersen ücretli görsellere kendiliğinden geri döner.")
             return None
         except Exception as e:
             log(f"   [BFL hata] {str(e)[:100]}")
@@ -1215,7 +1274,7 @@ def _bfl_image(prompt, orientation, dest, style=None, size=None):
 
 
 TOGETHER_MODEL = os.environ.get("TOGETHER_MODEL", "black-forest-labs/FLUX.2-pro")
-PAID_MAX = int(os.environ.get("AI_PAID_MAX", "60"))          # video başına üst sınır (~0,03 $ x 130 = ~4 $)
+PAID_MAX = int(os.environ.get("AI_PAID_MAX", "15"))          # video başına en fazla 15 ücretli görsel (~0,30 $)
 
 
 def _together_image(prompt, orientation, dest):
@@ -3237,7 +3296,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         if os.path.exists(tc):
             shutil.copy(tc, tp)
         elif not KREDISIZ:
-            tp = _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088))
+            tp = _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088), model=BFL_MODEL)
             if tp:
                 shutil.copy(tp, tc)
         if tp:
