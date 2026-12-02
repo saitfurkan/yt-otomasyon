@@ -11,7 +11,15 @@
   "ab/9tnPpxdi30g/c.jpg"
  ],
  "start": "2026-12-02T11:39:14Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 3,
+   "t": "2026-12-02T12:16:09Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog"
 }
