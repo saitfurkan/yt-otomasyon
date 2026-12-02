@@ -2510,20 +2510,26 @@ def make_thumbnail_alt(style, frame_png, text, out_jpg, people=None):
             fr = fr.rotate(3, expand=True, resample=Image.BICUBIC)
             im.alpha_composite(fr, (W - fr.width - 50, (H - fr.height) // 2))
         d = ImageDraw.Draw(im)
-        f = ImageFont.truetype(FB, 170)
-        lines, cur = [], ""
-        for w in words:
-            if f.getlength((cur + " " + w).strip()) > W * 0.5 and cur:
-                lines.append(cur)
-                cur = w
-            else:
-                cur = (cur + " " + w).strip()
-        lines.append(cur)
-        lines = lines[:3]
-        y0 = H / 2 - (len(lines) * 150) / 2 + 75
+        fs = 170
+        while True:                       # uzun tek kelime fotoğraf çerçevesine taşmasın: sığana kadar küçült
+            f = ImageFont.truetype(FB, fs)
+            lines, cur = [], ""
+            for w in words:
+                if f.getlength((cur + " " + w).strip()) > W * 0.46 and cur:
+                    lines.append(cur)
+                    cur = w
+                else:
+                    cur = (cur + " " + w).strip()
+            lines.append(cur)
+            lines = lines[:3]
+            if max(f.getlength(l) for l in lines) <= W * 0.46 or fs <= 90:
+                break
+            fs -= 8
+        lh = int(fs * 0.88)
+        y0 = H / 2 - (len(lines) * lh) / 2 + lh / 2
         for i, l in enumerate(lines):
-            d.text((60, y0 + i * 150), l, font=f, fill=RED if i == len(lines) - 1 else WHITE, anchor="lm")
-        d.rectangle([60, y0 + len(lines) * 150 - 40, 200, y0 + len(lines) * 150 - 32], fill=WHITE)
+            d.text((60, y0 + i * lh), l, font=f, fill=RED if i == len(lines) - 1 else WHITE, anchor="lm")
+        d.rectangle([60, y0 + len(lines) * lh - 40, 200, y0 + len(lines) * lh - 32], fill=WHITE)
     im.convert("RGB").save(out_jpg, quality=93)
     return out_jpg
 
