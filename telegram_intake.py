@@ -52,6 +52,18 @@ def say(chat, text):
         print("mesaj gönderilemedi:", e)
 
 
+def send_audio(chat, path, caption=""):
+    """Kısa ses dosyasını Telegram'a gönder (ör. ücretsiz klon ses örneği)."""
+    import subprocess
+    try:
+        r = subprocess.run(["curl", "-s", "-m", "120", "-F", f"chat_id={chat}", "-F", f"audio=@{path}",
+                            "-F", f"caption={caption[:900]}", f"{API}/sendAudio"], capture_output=True, text=True)
+        return '"ok":true' in r.stdout
+    except Exception as e:
+        print("ses gönderilemedi:", e)
+        return False
+
+
 def send_video(chat, path, caption=""):
     """Dosyayı Telegram'a video olarak gönder (50 MB altı). Hata olursa sessizce geç."""
     import subprocess
