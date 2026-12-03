@@ -4,8 +4,8 @@
   "SİSTEM",
   "BÜYÜK HİKÂYE"
  ],
- "dongu_sira": 1,
- "sonraki": "SİSTEM",
+ "dongu_sira": 2,
+ "sonraki": "BÜYÜK HİKÂYE",
  "ulke_sirasi": [
   "İtalya",
   "Brezilya",
@@ -20,7 +20,7 @@
   "Güney Afrika",
   "Fransa"
  ],
- "son_ulke": "Brezilya, Meksika, Nijerya, Arnavutluk",
+ "son_ulke": "Fransa, Güney Afrika, Kanada, Makao",
  "islenenler": [],
  "not": "Furkan 1 Aralık 2026: NOXA, İngilizce, ABD izleyicisi, ABD dışı konular. Haftada 2 SİSTEM (bir ülkedeki suç sisteminin perde arkası) + 1 BÜYÜK HİKÂYE (Cem Uzan dosyası gibi büyük bir figürün/olayın yükseliş-çöküş hikâyesi, dünyanın her yerinden, ABD dışı). Liste 4 seçenekli, 4'ü de aynı türden. Seçim Telegram'da 'N' + numara (ör. N2). Yayın: Salı, Perşembe, Cumartesi 12:00 New York (20:00 TR). Furkan 2 Aralık: ülkeler karışık, her listede en az 3 farklı ülke (İtalya, Brezilya, Türkiye vb.); ulke_sirasi sadece fikir listesi, zorunlu sıra değil."
 }
