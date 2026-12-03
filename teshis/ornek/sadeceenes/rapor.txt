@@ -1,9 +1,7 @@
-KANAL: Sadece ENES | abone 1360000 | video 1543
-EN ÇOK İZLENEN UZUN VİDEOLAR:
-  btk-5VqViJw | 5,161,551 izlenme | 8 dk | RUHİ ÇENET'İN VİDEOSU ABD'Yİ KARIŞTIRDI!
-  SeT1mwHqPRA | 1,616,165 izlenme | 9 dk | AYNEN KANKA HERKESİ DÖVERSİN 😁
-  l_UUVlXm42A | 2,326,684 izlenme | 8 dk | BU KADIN ARTIK DURDURULMALI!
-  yY3sO2Q7RZo | 1,691,167 izlenme | 8 dk | ''KUMARLA YAŞIYORUM'' YALANI!
-  X1w6ObqKUC4 | 1,360,892 izlenme | 8 dk | KUZEY KORELİLER BUNU İZLEMESİN
-  WbBYfzUx5qI | 1,952,373 izlenme | 8 dk | TÜRKİYE ÇETELERE SAVAŞ AÇTI!
-  NNp3889M4B4 | 1,212,510 izlenme | 8 dk | OLSUN ÇOCUKLAR VİLLALARI ALDINIZ
+KANAL: sadeceenes (API'siz, 3 video)
+btk-5VqViJw: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+WbBYfzUx5qI: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+yY3sO2Q7RZo: İNDİRİLEMEDİ: from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
