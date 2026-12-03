@@ -14,7 +14,8 @@ HANDLE = os.environ.get("KANAL", "").strip().lstrip("@")
 N = int(os.environ.get("ADET", "3"))
 OUT = f"teshis/ornek/{HANDLE or 'video'}"
 os.makedirs(OUT, exist_ok=True)
-tok = yu.access_token()
+VIDEOLAR = [x.strip() for x in os.environ.get("VIDEOLAR", "").replace(",", " ").split() if x.strip()]
+tok = None if VIDEOLAR else yu.access_token()
 
 
 def get(path, **q):
@@ -27,25 +28,29 @@ def dur_s(iso):
     return sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1)))
 
 
-ch = get("channels", part="snippet,statistics,contentDetails", forHandle=HANDLE)["items"][0]
-cid = ch["id"]
-rapor = [f"KANAL: {ch['snippet']['title']} | abone {ch['statistics'].get('subscriberCount')} | video {ch['statistics'].get('videoCount')}"]
-ids = [i["id"]["videoId"] for i in get("search", part="id", channelId=cid, order="viewCount", type="video", maxResults=25)["items"]]
-vids = get("videos", part="snippet,statistics,contentDetails", id=",".join(ids))["items"]
-vids = [v for v in vids if dur_s(v["contentDetails"]["duration"]) > 300]
-rapor.append("EN ÇOK İZLENEN UZUN VİDEOLAR:")
-for v in vids[:12]:
-    try:
-        th = v["snippet"]["thumbnails"]
-        urllib.request.urlretrieve((th.get("maxres") or th["high"])["url"], os.path.join(OUT, f"kapak_{v['id']}.jpg"))
-    except Exception:
-        pass
-    rapor.append(f"  {v['id']} | {int(v['statistics'].get('viewCount', 0)):,} izlenme | {dur_s(v['contentDetails']['duration'])//60} dk | {v['snippet']['title'][:90]}")
-# son yüklenenlerden de 1 tane (güncel tarz)
-up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-recent = [i["snippet"]["resourceId"]["videoId"] for i in get("playlistItems", part="snippet", playlistId=up, maxResults=10)["items"]]
-rv = [v for v in get("videos", part="snippet,contentDetails,statistics", id=",".join(recent))["items"] if dur_s(v["contentDetails"]["duration"]) > 300]
-secim = vids[:N - 1] + [v for v in rv if v["id"] not in [x["id"] for x in vids[:N - 1]]][:1]
+if VIDEOLAR:                      # API'siz: video kimlikleri doğrudan verildi (YouTube API izni gerekmez)
+    rapor = [f"KANAL: {HANDLE} (API'siz, {len(VIDEOLAR)} video)"]
+    secim = [{"id": v, "snippet": {"title": v}} for v in VIDEOLAR]
+else:
+    ch = get("channels", part="snippet,statistics,contentDetails", forHandle=HANDLE)["items"][0]
+    cid = ch["id"]
+    rapor = [f"KANAL: {ch['snippet']['title']} | abone {ch['statistics'].get('subscriberCount')} | video {ch['statistics'].get('videoCount')}"]
+    ids = [i["id"]["videoId"] for i in get("search", part="id", channelId=cid, order="viewCount", type="video", maxResults=25)["items"]]
+    vids = get("videos", part="snippet,statistics,contentDetails", id=",".join(ids))["items"]
+    vids = [v for v in vids if dur_s(v["contentDetails"]["duration"]) > 300]
+    rapor.append("EN ÇOK İZLENEN UZUN VİDEOLAR:")
+    for v in vids[:12]:
+        try:
+            th = v["snippet"]["thumbnails"]
+            urllib.request.urlretrieve((th.get("maxres") or th["high"])["url"], os.path.join(OUT, f"kapak_{v['id']}.jpg"))
+        except Exception:
+            pass
+        rapor.append(f"  {v['id']} | {int(v['statistics'].get('viewCount', 0)):,} izlenme | {dur_s(v['contentDetails']['duration'])//60} dk | {v['snippet']['title'][:90]}")
+    # son yüklenenlerden de 1 tane (güncel tarz)
+    up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    recent = [i["snippet"]["resourceId"]["videoId"] for i in get("playlistItems", part="snippet", playlistId=up, maxResults=10)["items"]]
+    rv = [v for v in get("videos", part="snippet,contentDetails,statistics", id=",".join(recent))["items"] if dur_s(v["contentDetails"]["duration"]) > 300]
+    secim = vids[:N - 1] + [v for v in rv if v["id"] not in [x["id"] for x in vids[:N - 1]]][:1]
 for v in (secim if os.environ.get("INDIR", "1") == "1" else []):
     vid = v["id"]
     d = os.path.join(OUT, vid)

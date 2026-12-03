@@ -11,6 +11,9 @@ on:
       indir:
         description: "1 = videoları da indirip kare/tempo analizi yap"
         default: "0"
+      videolar:
+        description: "API'siz: virgülle video kimlikleri (doluysa kanal araması yapılmaz)"
+        default: ""
 jobs:
   a:
     runs-on: ubuntu-latest
@@ -28,6 +31,7 @@ jobs:
           KANAL: ${{ inputs.kanal }}
           ADET: ${{ inputs.adet }}
           INDIR: ${{ inputs.indir }}
+          VIDEOLAR: ${{ inputs.videolar }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
