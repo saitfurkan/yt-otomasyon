@@ -40,7 +40,8 @@ Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ü
 - Tablo, okuma metnindeki işaretlerle (GÖRSELLER, KİŞİLER, [ŞEMA], [HARİTA], [BELGE], [BAĞ], [ZAMAN], [İFADE]) birebir tutarlı olmalı: videoyu bu işaretler üretir, tablo kurgunun saniye saniye planıdır ve Furkan'ın kontrolü içindir.
 
 **Modül 4, yayın paketi:**
-- META'da `BAŞLIK`, `BAŞLIK B`, `BAŞLIK C` (3 başlık, A/B testi) ve `KAPAK`, `KAPAK B` (en fazla 3 kelime, tek tip font). Kapakta konunun 2-3 kilit figürü.
+- META'da `BAŞLIK`, `BAŞLIK B`, `BAŞLIK C` (3 başlık, A/B testi) ve `KAPAK`, `KAPAK B`. Kapakta konunun 1-2 kilit figürü.
+- KAPAK (A) yazısı 1, en fazla 2 kelime: tek bir duygusal, şok edici kelime (Furkan, 3 Aralık; Sadece ENES kapak formülü: BİTİYOR, REZİLLİK, ŞEYTANİ). Bu kelime kapakta bütün genişliği kaplayan dev kırmızı harflerle yazılır, kilit kişinin kesik fotoğrafı yazının ÖNÜNDE durur. Kelime başlığı tekrar etmez, duyguyu verir (ör. başlık "Kasadaki 2 milyon nereye gitti?" → KAPAK: İHANET). Kesik kişi fotoğrafı yoksa sistem eski düzene geçer. KAPAK B ve KAPAK C 2-4 kelime kalabilir.
 - Dosyanın sonunda `## SHORTS` bölümü: ana videonun en vurucu 3 anı, 45-60 saniyelik aralıklar (ek görsel yok). Sistem Shorts'ları
   45-60 saniye keser ve sonuna "Hikâyenin tamamı profildeki uzun videoda" yazar.
 
@@ -90,7 +91,7 @@ Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ü
 # Senaryo: <kısa başlık> (MOB&COG)
 
 BAŞLIK: <YouTube başlığı, 70 karakteri geçmesin>
-KAPAK: <kapak yazısı, 2-4 kelime, BÜYÜK HARF>
+KAPAK: <kapak yazısı, 1 (en fazla 2) duygusal kelime, BÜYÜK HARF>
 AÇIKLAMA: <3-5 cümle YouTube açıklaması; sonunda "Videodaki bilgiler ... dayanır.">
 GÖRSELLER: <Anahtar=İngilizce arama; ...> (gerçek yer/kurum görselleri için)
 KANCA: <hikâyenin anahtar kelimesi>

@@ -2617,9 +2617,125 @@ def _thumb_noxa(frame_png, text, out_jpg, people=None):
     return out_jpg
 
 
+def _thumb_dev(frame_png, text, out_jpg, people):
+    """"Dev kelime" kapağı (Furkan, 3 Aralık: Sadece ENES kanalının kapak formülü): konuyla ilgili fotoğraf koyu ve tek renge
+    (kırmızı) boyanmış zemin; üstte bütün genişliği kaplayan 1-2 kelimelik dev yazı; kişi(ler) büyük, renkli ve kesik olarak
+    yazının ÖNÜNDE durur (yazının alt kısmını kapatır). Kesik kişi yoksa None döner (eski düzene geçilir)."""
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+    import numpy as np
+    import kisiler as _ks
+    W, H = 1280, 720
+    RED, WHITE = (226, 38, 38), (250, 247, 240)
+    cuts = []
+    for p_ in (people or [])[:2]:
+        c = _ks.cutout(p_, os.path.join(GCACHE, "kesik"))
+        if c:
+            cuts.append(c)
+    if not cuts:
+        return None
+    # zemin: konu görseli, hafif bulanık, koyu, kırmızıya boyanmış, kenarları kararmış
+    if frame_png and os.path.exists(frame_png):
+        bg = Image.open(frame_png).convert("RGB")
+        r = max(W / bg.width, H / bg.height)
+        bg = bg.resize((int(bg.width * r + 1), int(bg.height * r + 1)), Image.LANCZOS)
+        x0, y0 = (bg.width - W) // 2, (bg.height - H) // 2
+        bg = bg.crop((x0, y0, x0 + W, y0 + H)).filter(ImageFilter.GaussianBlur(2.5))
+    else:
+        bg = Image.new("RGB", (W, H), (30, 10, 10))
+    a = np.asarray(bg).astype(np.float32) / 255
+    lum = (a @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
+    tint = np.array([0.95, 0.16, 0.14], np.float32)
+    a = (lum * 0.55) * tint + (lum * 0.25)               # tek renk (kırmızı) ton, koyu
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    v = np.clip(1 - (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.55) / (H * 0.8)) ** 2), 0.15, 1)[..., None]
+    im = Image.fromarray((np.clip(a * v * 1.15, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
+    # dev yazı: 1 kelime tek satır kırmızı, ortada; 2+ kelime iki satır (üst beyaz, alt kırmızı), solda, kişi sağda
+    words = (text.upper() if EN else text.replace("i", "İ").replace("ı", "I").upper()).split()
+    one = len(words) <= 1 or (len(" ".join(words)) <= 9 and len(cuts) == 1)
+    lines = [" ".join(words)] if one else \
+        [" ".join(words[:max(1, len(words) // 2)]), " ".join(words[max(1, len(words) // 2):])]
+    side = (not one) and len(cuts) == 1                    # iki satır + tek kişi: yazı solda, kişi sağda
+    fpath = os.path.join(_FD, "Anton-Regular.ttf")
+    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt)
+    y = 18
+    maxw = (W * 0.64) if side else (W - 60)
+    cap = 290 if one else 210
+    top = None
+    for i, ln in enumerate(lines):
+        size = cap
+        font = ImageFont.truetype(fpath, size)
+        while td.textlength(ln, font=font) > maxw and size > 60:
+            size -= 4
+            font = ImageFont.truetype(fpath, size)
+        x = 40 if side else W / 2
+        anc = "lt" if side else "mt"
+        bb = td.textbbox((x, y), ln, font=font, anchor=anc)
+        col = RED if (len(lines) == 1 or i == len(lines) - 1) else WHITE
+        td.text((x, y - (bb[1] - y)), ln, font=font, fill=col + (255,), anchor=anc)
+        top = y if top is None else top
+        y += (bb[3] - bb[1]) + 18
+    text_bottom = y - 18
+    # yazıya hafif doku (eskimiş baskı) ve koyu gölge
+    al = np.asarray(txt.getchannel("A")).astype(np.float32)
+    rng = np.random.default_rng(3)
+    noise = Image.fromarray((rng.random((H // 4, W // 4)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+    tex = np.asarray(noise).astype(np.float32) / 255
+    al = al * (0.82 + 0.18 * tex)
+    txt.putalpha(Image.fromarray(al.clip(0, 255).astype(np.uint8)))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh.putalpha(txt.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda q: int(q * 0.9)))
+    im.alpha_composite(sh, (6, 10))
+    im.alpha_composite(txt)
+    # kişiler: yazının önünde; baş, yazının alt yarısına biner (yazı okunur kalır)
+    n = len(cuts)
+    if side:
+        xs, tops = [0.78], [top + 10]
+    elif n == 1:
+        xs, tops = [0.5], [top + (text_bottom - top) * 0.55]
+    else:
+        xs, tops = [0.18, 0.82], [top + (text_bottom - top) * 0.25] * 2
+    for i, c in enumerate(cuts):
+        p = Image.open(c).convert("RGBA")
+        ph = int(H - tops[i])
+        p = p.resize((max(1, int(p.width * ph / p.height)), ph), Image.LANCZOS)
+        lim = W * (0.48 if n == 1 else 0.36)
+        if p.width > lim:
+            s_ = lim / p.width
+            p = p.resize((int(p.width * s_), int(p.height * s_)), Image.LANCZOS)
+        rgb = ImageEnhance.Sharpness(ImageEnhance.Contrast(ImageEnhance.Color(p.convert("RGB")).enhance(1.15)).enhance(1.12)).enhance(1.3)
+        p = Image.merge("RGBA", rgb.split() + (p.getchannel("A"),))
+        x, y = int(W * xs[i] - p.width / 2), H - p.height
+        x = min(max(x, -int(p.width * 0.1)), W - int(p.width * 0.9))
+        glow = Image.new("RGBA", p.size, (255, 80, 60, 0))
+        glow.putalpha(p.getchannel("A").filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(24)).point(lambda q: int(q * 0.8)))
+        im.alpha_composite(glow, (x, y))
+        rim = Image.new("RGBA", p.size, (255, 240, 230, 0))
+        rim.putalpha(p.getchannel("A").filter(ImageFilter.MaxFilter(3)).point(lambda q: int(q * 0.55)))
+        im.alpha_composite(rim, (x, y))
+        im.alpha_composite(p, (x, y))
+    # küçük imza: sol alt
+    d = ImageDraw.Draw(im)
+    fs = ImageFont.truetype(os.path.join(_FD, "BebasNeue-Regular.ttf"), 40)
+    x0 = 26
+    for part, col in (("MOB", WHITE), ("&", (170, 160, 150)), ("COG", RED)):
+        d.text((x0 + 2, H - 58), part, font=fs, fill=(0, 0, 0))
+        d.text((x0, H - 60), part, font=fs, fill=col)
+        x0 += d.textlength(part, font=fs) + 2
+    im.convert("RGB").save(out_jpg, quality=94)
+    return out_jpg
+
+
 def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=None, style=None):
     if EN and style != "klasik":     # style="klasik": MOB&COG düzeni (renkli fotoğraf + kesik kişi), NOXA imzasıyla
         return _thumb_noxa(frame_png, text, out_jpg, people)
+    if not EN and style is None and people and os.environ.get("KAPAK_STIL", "dev") == "dev":
+        try:                         # Furkan, 3 Aralık: dev kelime + önünde büyük kişi (Sadece ENES formülü)
+            r_ = _thumb_dev(frame_png, text, out_jpg, people)
+            if r_:
+                return r_
+        except Exception as e:
+            log(f"   [dev kelime kapağı olmadı, klasik düzen] {str(e)[:100]}")
     """Kanalın sabit kapak stili (intro ile aynı): konuya özel gerçekçi görsel; solda kalın modern başlık
     (Bebas Neue, son satır kırmızı), altında kırmızı çizgi; sol üstte çark ikonu + 'MOB&COG' imzası. Siyah kutu yok:
     okunurluk yalnızca soldan sağa yumuşak gölge ve yazı gölgesiyle sağlanır."""
