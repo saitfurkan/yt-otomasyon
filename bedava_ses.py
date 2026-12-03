@@ -46,6 +46,12 @@ def reference(workdir):
     """Örnek ses: Furkan'ın kendi kaydı varsa o; yoksa önbellekteki en yeni ElevenLabs çıktısından 15 sn."""
     out = os.path.join(workdir, "referans.wav")
     own = os.path.join(CACHE, "referans.wav")
+    oto = os.path.join(CACHE, "referans_oto.wav")      # ilk seçilen örnek sabit kalsın (sonraki ücretsiz çıktılar örnek olmasın)
+    if not os.path.exists(own) and os.path.exists(oto):
+        import shutil
+        shutil.copy(oto, out)
+        log("örnek ses: kayıtlı referans_oto.wav")
+        return out
     cands = [own] if os.path.exists(own) else []
     cands += sorted(glob.glob(os.path.join(CACHE, "ses_*_0.mp3")) + glob.glob(os.path.join(CACHE, "*.mp3")),
                     key=os.path.getmtime, reverse=True)
@@ -61,6 +67,9 @@ def reference(workdir):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(max(0, start)), "-t", "15", "-i", src,
                         "-ac", "1", "-ar", "24000", "-af", "loudnorm=I=-18:TP=-2", out], check=True)
         log("örnek ses:", os.path.basename(src), f"({d:.0f} sn kaynaktan 15 sn)")
+        if src != own:
+            import shutil
+            shutil.copy(out, oto)
         return out
     raise RuntimeError("Klon için örnek ses bulunamadı (.tts önbelleği boş). Telegram'dan 20-30 sn ses kaydı gönder.")
 
@@ -102,7 +111,8 @@ for i, (txt, out) in enumerate(job["items"]):
         if ok:
             break
         print(f"  tekrar ({k + 1}): {dur:.1f} sn / {len(txt)} karakter", flush=True)
-    ta.save(out, best, m.sr)
+    ta.save(out + ".tmp.wav", best, m.sr)
+    __import__("os").replace(out + ".tmp.wav", out)   # yarım dosya önbelleğe girmesin
     print(f"{i + 1}/{len(job['items'])} {dur:.1f} sn", flush=True)
 '''
 
@@ -114,23 +124,29 @@ def synth_all(paras, workdir):
     ref = reference(workdir)
     parts = os.path.join(workdir, "bedava")
     os.makedirs(parts, exist_ok=True)
+    keep = os.path.join(CACHE, "bedava")             # okunan parçalar kalıcı önbellekte: iş yarıda kalırsa baştan okunmaz
+    os.makedirs(keep, exist_ok=True)
+    import hashlib
+    exag, cfg = float(os.environ.get("CB_EXAG", "0.45")), float(os.environ.get("CB_CFG", "0.4"))
+    refkey = hashlib.sha1(open(ref, "rb").read()).hexdigest()[:10]
     items, plan = [], []
     for pi, p in enumerate(paras):
         p = re.sub(r"\[[^\]]*\]", " ", p)                # duygu etiketleri / işaretler okunmasın
         p = re.sub(r"\s+", " ", p).strip()
         names = []
         for ci, c in enumerate(chunks(p)):
-            f = os.path.join(parts, f"p{pi:03d}_{ci:02d}.wav")
-            items.append([c, f])
+            f = os.path.join(keep, hashlib.sha1(f"{refkey}|{exag}|{cfg}|{c}".encode()).hexdigest()[:20] + ".wav")
+            if not os.path.exists(f):
+                items.append([c, f])
             names.append(f)
         plan.append(names)
     job = os.path.join(workdir, "bedava_is.json")
-    json.dump({"ref": ref, "items": items, "exag": float(os.environ.get("CB_EXAG", "0.45")),
-               "cfg": float(os.environ.get("CB_CFG", "0.4"))}, open(job, "w"), ensure_ascii=False)
+    json.dump({"ref": ref, "items": items, "exag": exag, "cfg": cfg}, open(job, "w"), ensure_ascii=False)
     wk = os.path.join(workdir, "bedava_worker.py")
     open(wk, "w").write(WORKER)
-    log(f"{len(items)} parça seslendiriliyor (CPU, ücretsiz)")
-    subprocess.run([PY, wk, job], check=True)
+    log(f"{len(items)} parça seslendiriliyor (CPU, ücretsiz; {sum(len(x) for x in plan) - len(items)} parça önbellekten)")
+    if items:
+        subprocess.run([PY, wk, job], check=True)
     files = []
     for pi, names in enumerate(plan):
         lst = os.path.join(parts, f"p{pi:03d}.txt")
