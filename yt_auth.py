@@ -4,9 +4,11 @@ import json, os, time, urllib.error, urllib.parse, urllib.request
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 CID, CSEC = os.environ["YT_CLIENT_ID"].strip(), os.environ["YT_CLIENT_SECRET"].strip()
-NOXA = os.environ.get("KANAL", "").strip().lower() == "noxa"
-SECRET = "YT_REFRESH_TOKEN_NOXA" if NOXA else "YT_REFRESH_TOKEN"
-KANAL_AD = "NOXA" if NOXA else "MOB&COG"
+_K = os.environ.get("KANAL", "").strip().lower()
+NOXA = _K == "noxa"
+NOPO = _K in ("noponoxen", "nopenoxen")
+SECRET = "YT_REFRESH_TOKEN_NOXA" if NOXA else ("YT_REFRESH_TOKEN_NOPONOXEN" if NOPO else "YT_REFRESH_TOKEN")
+KANAL_AD = "NOXA" if NOXA else ("NOPENOXEN" if NOPO else "MOB&COG")
 
 
 def tg(method, **p):
@@ -51,7 +53,7 @@ while time.time() < end:
         except Exception:
             ad = "?"
         tg("sendMessage", chat_id=chat, text=f"İzin verilen kanal: {ad}\n"
-           + ("" if ad.strip().upper().startswith(KANAL_AD.split("&")[0]) else
+           + ("" if ad.strip().upper().replace("NOPON", "NOPEN").startswith(KANAL_AD.split("&")[0][:4]) else
               f"DİKKAT: Bu {KANAL_AD} değil gibi görünüyor. Yanlış kanalsa bu kodu kaydetme, işi tekrar çalıştır.\n")
            + f"Bu kodu GitHub'da {SECRET} adıyla secret olarak ekle:")
         tg("sendMessage", chat_id=chat, text=r["refresh_token"])
