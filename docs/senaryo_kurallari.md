@@ -131,16 +131,17 @@ Bir sistemi, para ya da mal akışını, bir rotayı anlatan paragrafa işaret k
   Örnek: `[HARİTA: Paranın kaçış rotası | İzmir: finans ofisi > Malta: ödeme şirketi > Kıbrıs > Dubai: patronlar]`
 - PİRAMİT KULLANMA (Furkan istemedi).
 - Kurallar: 2-7 öğe; öğe adı kısa (1-3 kelime). Öğe adlarını paragrafta SÖYLEDİĞİN sırayla ve aynı kelimelerle kullan. İşaret paragrafın sonuna, [duraklama]'dan önce yazılır. O paragrafta öğeleri tek tek, sakin anlat ki çizim anlatımla birlikte ilerlesin.
-- Her videoda 1-2 tane: SİSTEM videolarında bir akış şeması + yer değişiyorsa bir harita; TEK DOSYA videolarında olay birden fazla şehir/ülkeye uzanıyorsa harita, yoksa akış şeması.
+- Her videoda EN AZ 2 akış şeması ve (olay bir yerden başka yere uzanıyorsa) EN AZ 1-2 harita (Furkan, 3 Aralık: "oklarla çıkarılmış hareketler, haritalar, kişiler; kesinlikle kullan, millet nasıl yapıyorsa öyle yap"). Harita kamerası rotayı ayak ayak takip eder: her ayak çizilirken o iki yere yakınlaşır, ok başı rota boyunca ilerler, sonda bütün rotaya açılır.
+- KONUM HARİTASI (işaret gerekmez, kendiliğinden): anlatımda bir şehir ya da ülke adı geçtiği anda harita geniş açıdan o yere uçarak yakınlaşır, ülke kırmızıya boyanır, iğne düşer, ad ve koordinat yazılır (videoda en fazla 6). Bunun çalışması için yerleri GERÇEK ve BELİRLİ adlarıyla söyle ("İzmir'de", "Gioia Tauro limanında", "Dubai'ye"); "bir Ege kentinde", "yurt dışında" gibi belirsiz ifadeler harita çıkarmaz. Türkiye adı tek başına harita çıkarmaz, şehir adı kullan.
 
 ## Büyük belgesel kanallarının görsel dili (Furkan: "sade görselleri bırak, büyük kanallardan ilham al")
-Örnek alınan tarz: Johnny Harris / Vox (animasyonlu harita), Coffeezilla / MagnatesMedia (belge ve kanıt gösterimi, fosforlu kalem), suç belgeselleri (zaman çizelgesi, dosya estetiği). Her videoda bu araçlardan EN AZ 3 farklısı olsun, toplam 4-6 işaret; aynı türü üst üste kullanma:
+Örnek alınan tarz: Johnny Harris / Vox (animasyonlu harita), Coffeezilla / MagnatesMedia (belge ve kanıt gösterimi, fosforlu kalem), suç belgeselleri (zaman çizelgesi, dosya estetiği). Her videoda bu araçlardan EN AZ 5 farklısı olsun, toplam 8-11 işaret (en az 2 ŞEMA, en az 1 HARİTA, 1 BAĞ, 1 ZAMAN, 1 BELGE, 1-2 İFADE); izleyici ekranda her 20-30 saniyede bir hareket eden bir grafik görsün. Aynı türü üst üste kullanma:
 - `[ŞEMA: Başlık | A > B > C]` akış (para/mal/emir zinciri)
 - `[HARİTA: Başlık | Şehir > Ülke > Şehir]` rota
 - `[BELGE: Belge adı | satır | *vurgulanacak satır | satır]` iddianame, rapor, mahkeme kararı, resmi açıklama. Satırlar senin ÖZETİNDİR (kaynaktan birebir uzun alıntı yapma), en önemli 1-2 satırın başına * koy: o satır söylendiği anda fosforlu kalemle çizilir. Kaynağı belge adında söyle (ör. "İddianame, Temmuz 2026").
 - `[ZAMAN: Başlık | 2019: kısa olay > 2022: kısa olay > Ekim 2026: kısa olay]` yıllara yayılan hikâyeler. Tarihleri paragrafta aynı biçimde söyle.
 - Rakam sayacı ve tarih-yer damgası kendiliğinden çıkar (kalıplara uy).
-Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; işaretler birbirinden en az 2 paragraf uzakta olsun.
+Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; iki işaret arasında en az 1 işaretsiz paragraf olsun.
 
 ## Gerçek fotoğraflar (Furkan: "ücretsiz stok videolar iş görmüyor, olayla bağlantılı gerçek görsel olsun")
 - Stok video (Pixabay) artık kullanılmıyor. Onun yerine olayın GERÇEK yer, bina, kurum ve nesnelerinin fotoğrafları Wikimedia Commons'tan otomatik çekiliyor (serbest lisanslı, videonun açıklamasına kaynak yazılıyor).

@@ -3104,35 +3104,39 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 os.makedirs(os.path.dirname(gp), exist_ok=True)
                 if kind == "piramit":
                     continue                          # Furkan piramidi istemedi
-                if kind == "harita":
-                    import harita
-                    harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
-                elif kind == "belge":
-                    grafik.render_document(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
-                elif kind == "ifade":
-                    # söz paragrafta geçtiği anda başlar; kart en fazla 12 sn
-                    words_q = " ".join(items).strip('"“” ').split()
-                    a0 = grafik.appear_times([" ".join(words_q[:2])], disp_words, disp_times, t0, t1, "akis")[0]
-                    t1 = min(t1, a0 + max(6.0, len(words_q) * 0.45 + 2.5))
-                    grafik.render_quote(title, items, [a0 - a0 + 0.3], t1 - a0 + 0.3, 1920, 1080, gp)
-                    t0 = a0 - 0.3
-                elif kind == "bag":
-                    people, _ = grafik.parse_board(items)
-                    app = grafik.appear_times([p_ for p_, _ in people], disp_words, disp_times, t0, t1, "akis")
-                    phs = {}
-                    import kisiler as _ks
-                    for nm, _ in people:                 # önce Furkan'ın eklediği fotoğraf, yoksa özgür lisanslı
-                        if _ks.find(nm):
-                            phs[nm] = _ks.find(nm)
-                            continue
-                        for key, lst in (photo_map or {}).items():
-                            if lst and key.lower() == nm.lower():
-                                phs[nm] = lst[0]["path"] if isinstance(lst[0], dict) else lst[0]
-                    grafik.render_board(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp, photos=phs)
-                elif kind == "zaman":
-                    grafik.render_timeline(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
-                else:
-                    grafik.render_flow(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                try:                                  # bir şema bozulursa yalnız o atlanır, diğer grafikler kalır
+                    if kind == "harita":
+                        import harita
+                        harita.render_route(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                    elif kind == "belge":
+                        grafik.render_document(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                    elif kind == "ifade":
+                        # söz paragrafta geçtiği anda başlar; kart en fazla 12 sn
+                        words_q = " ".join(items).strip('"“” ').split()
+                        a0 = grafik.appear_times([" ".join(words_q[:2])], disp_words, disp_times, t0, t1, "akis")[0]
+                        t1 = min(t1, a0 + max(6.0, len(words_q) * 0.45 + 2.5))
+                        grafik.render_quote(title, items, [a0 - a0 + 0.3], t1 - a0 + 0.3, 1920, 1080, gp)
+                        t0 = a0 - 0.3
+                    elif kind == "bag":
+                        people, _ = grafik.parse_board(items)
+                        app = grafik.appear_times([p_ for p_, _ in people], disp_words, disp_times, t0, t1, "akis")
+                        phs = {}
+                        import kisiler as _ks
+                        for nm, _ in people:                 # önce Furkan'ın eklediği fotoğraf, yoksa özgür lisanslı
+                            if _ks.find(nm):
+                                phs[nm] = _ks.find(nm)
+                                continue
+                            for key, lst in (photo_map or {}).items():
+                                if lst and key.lower() == nm.lower():
+                                    phs[nm] = lst[0]["path"] if isinstance(lst[0], dict) else lst[0]
+                        grafik.render_board(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp, photos=phs)
+                    elif kind == "zaman":
+                        grafik.render_timeline(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                    else:
+                        grafik.render_flow(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                except Exception as e_:
+                    log(f"Şema atlandı (hata): {kind} '{title}': {str(e_)[:120]}")
+                    continue
                 sema_clips.append((gp, vmap(t0)))
                 spans.append((t0, t1))
                 log(f"Şema çizildi: {kind} '{title}' {len(items)} öğe, {t0:.0f}-{t1:.0f} sn")
@@ -3194,6 +3198,35 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     log(f"Kişi {'tanıtımı' if sira == 0 else 'çıkartması'}: {nm} @{tm:.0f}s ({'arka plan silindi' if cp else 'kart'})")
             except Exception as e:
                 log(f"Kişi tanıtımı atlandı: {e}")
+            # konum haritaları: anlatımda bir şehir/ülke adı geçtiği anda harita o yere uçarak yakınlaşır, ülke boyanır,
+            # iğne düşer (Furkan, 3 Aralık: "haritalar, oklar, kişiler; millet nasıl yapıyorsa"). Senaryoda işaret gerekmez.
+            if os.environ.get("KONUM", "1") != "0":
+                try:
+                    import harita
+                    skip = set()
+                    for _, kd, _, its in parse_diagrams(script_path):
+                        if kd == "bag":
+                            for nm, _ in grafik.parse_board(its)[0]:
+                                skip.update(nm.split())
+                    for x in re.split(r"[;,=]", meta.get("KİŞİLER") or ""):
+                        skip.update(x.split())
+                    n_k = 0
+                    for tm, yer in harita.mentions(disp_words, disp_times, t_hook + 1.0, vid_len - 8, skip=skip,
+                                                   gap=22.0, limit=12):
+                        if n_k >= 6:
+                            break
+                        t0k = tm - 0.4
+                        if any(a - 1 <= t0k <= b + 1 or a - 1 <= t0k + 4.6 <= b + 1 for a, b in spans):
+                            continue
+                        gp = os.path.join(workdir, "grafik", f"konum{n_k}.mov")
+                        os.makedirs(os.path.dirname(gp), exist_ok=True)
+                        harita.render_pin(yer, 4.6, 1920, 1080, gp)
+                        sema_clips.append((gp, vmap(t0k)))
+                        spans.append((t0k, t0k + 4.6))
+                        n_k += 1
+                        log(f"Konum haritası: {yer} @{tm:.0f}s")
+                except Exception as e:
+                    log(f"Konum haritaları atlandı: {str(e)[:120]}")
             # anlatılan şeyler (yer, kurum, nesne, marka): adı geçtiği anda gerçek fotoğrafı çıkartma olarak (Furkan, 2 Aralık)
             try:
                 import kisiler as _ks

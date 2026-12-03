@@ -97,7 +97,10 @@ ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
   Agência Brasil, NARA, Prelinger), Openverse. Bu yüzden GÖRSELLER 15-20 dolu giriş, KİŞİLER tüm kilit kamu figürleri.
 - Gerçekçi yapay zeka fotoğrafı ÜRETİLMEZ. Gerçek görüntü bulunamayan yerde sistem yalnız mürekkep çizimi tarzında
   illüstrasyon çizer; ayrıca harita, akış şeması, belge, zaman çizelgesi ve bağlantı panosu gibi kendi grafiklerimiz devam eder.
-  Bu yüzden her videoda en az 5 işaret olsun (en az 4 farklı tür, en az 1 BAĞ, en az 1 HARİTA).
+  Bu yüzden her videoda 8-11 işaret olsun (en az 5 farklı tür, en az 2 ŞEMA, en az 1 BAĞ, en az 1 HARİTA; Furkan, 3 Aralık:
+  "oklarla hareketler, haritalar, kişiler kesinlikle olsun"). İki işaret arasında en az 1 işaretsiz paragraf.
+- KONUM HARİTASI kendiliğinden çıkar: bir şehir/ülke adı geçtiği anda harita o yere uçarak yakınlaşır, iğne düşer
+  (en fazla 6). Yerleri gerçek ve belirli adlarıyla yaz ("in Guayaquil", "at the port of Gioia Tauro"); "a European port" harita çıkarmaz.
 
 ## Dil kontrolü (zorunlu, Furkan İngilizceyi kontrol edemiyor)
 Yazdıktan sonra metni baştan sona bir Amerikalı editör gibi oku: dilbilgisi, yazım, doğal söyleyiş, deyimler, Türkçeden
