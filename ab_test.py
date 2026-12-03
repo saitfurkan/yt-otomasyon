@@ -37,6 +37,8 @@ def register(vid, titles, thumbs, publish_at):
     rec = {"vid": vid, "titles": (titles[:3] + [titles[0]] * 3)[:n], "thumbs": (paths + paths[:1] * 3)[:n],
            "start": publish_at or yu._iso(datetime.datetime.utcnow()), "slots": [], "done": False, "kanal": _kanal()}
     rec["a_sig"] = _sig(rec)                            # yüklemede bu kapak zaten kondu
+    if rec["kanal"] == "noxa":                          # Furkan 3 Aralık: Noxa'da tek kapak, A/B dönüşümü yok
+        rec.update(done=True, winner=0, note="Noxa: tek kapak")
     json.dump(rec, open(os.path.join(AB, vid + ".json"), "w"), ensure_ascii=False, indent=1)
     return rec
 
