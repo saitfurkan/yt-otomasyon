@@ -36,6 +36,7 @@ def register(vid, titles, thumbs, publish_at):
     n = max(len(paths), len(titles[:3]))
     rec = {"vid": vid, "titles": (titles[:3] + [titles[0]] * 3)[:n], "thumbs": (paths + paths[:1] * 3)[:n],
            "start": publish_at or yu._iso(datetime.datetime.utcnow()), "slots": [], "done": False, "kanal": _kanal()}
+    rec["a_sig"] = _sig(rec)                            # yüklemede bu kapak zaten kondu
     json.dump(rec, open(os.path.join(AB, vid + ".json"), "w"), ensure_ascii=False, indent=1)
     return rec
 
@@ -93,11 +94,33 @@ def _ensure_a(rec, tok):
         rec["thumbs"][0] = os.path.relpath(dst, HERE)
 
 
+def _sig(rec):
+    p = os.path.join(HERE, rec["thumbs"][0]) if rec.get("thumbs") else ""
+    if not (p and os.path.exists(p)):
+        return None
+    import hashlib
+    return hashlib.md5(open(p, "rb").read()).hexdigest() + "|" + (rec["titles"][0] if rec.get("titles") else "")
+
+
+def presync(rec, tok):
+    """Yayından ÖNCE: A kapağı/başlığı sonradan yenilendiyse (ab_kapak.py) YouTube'daki zamanlanmış videoya hemen uygula.
+    (3 Aralık: Noxa'nın ilk videosunda yeni kapaklar depoda kaldı, YouTube'da eski kapak duruyordu.)"""
+    sig = _sig(rec)
+    if not sig or rec.get("a_sig") == sig:
+        return False
+    _apply(tok, rec["vid"], rec["titles"][0], rec["thumbs"][0])
+    rec["a_sig"] = sig
+    print("A/B ön kapak uygulandı:", rec["vid"])
+    return True
+
+
 def step(rec, tok, say=None):
     now = datetime.datetime.utcnow()
     start = yu._dt(rec["start"])
-    if rec.get("done") or now < start + datetime.timedelta(minutes=10):
+    if rec.get("done"):
         return False
+    if now < start + datetime.timedelta(minutes=10):
+        return presync(rec, tok)
     _ensure_a(rec, tok)
     n = len(rec["titles"])
     if n < 2:
