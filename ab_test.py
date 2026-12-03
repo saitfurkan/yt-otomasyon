@@ -186,7 +186,12 @@ def main():
                 changed = True
                 print("A/B:", rec["vid"], "dilim", len(rec["slots"]), "bitti" if rec.get("done") else "")
         except Exception as e:
-            print("A/B hata:", rec.get("vid"), e)
+            body = ""
+            try:
+                body = e.read().decode()[:400]
+            except Exception:
+                pass
+            print("A/B hata:", rec.get("vid"), e, body)
     return changed
 
 
