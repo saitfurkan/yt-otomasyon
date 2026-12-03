@@ -241,3 +241,85 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; iki i
    sık kullanılan kelimelerini TEKRARLAMA. Görsel işaretlerin türünü, sırasını ve sayısını da değiştir (her videoda
    aynı "harita > şema > pano > belge > zaman" dizisi olmasın). Anlatım yapısını da çeşitlendir: bazen kronolojik, bazen
    sondan başa, bazen "3 kural", bazen bir kişinin gözünden, bazen bir nesnenin (konteyner, telefon, para) yolculuğu.
+
+## SADECE ENES TARZI (Furkan, 3 Aralık 2026: "Sadece ENES videolarını incele, kural olarak ekle")
+İncelenen 3 video (Downloads klasöründen, ffmpeg sahne tespiti + ses ölçümü + konuşma dökümü):
+"RUHİ ÇENET'İN VİDEOSU ABD'Yİ KARIŞTIRDI!" (8:34, 5,1 Mn izlenme), "TÜRKİYE - AZERBAYCAN KRİZ BÜYÜYOR!" (11:26),
+"TÜRKİYE ÇETELERE SAVAŞ AÇTI!" (8:38, 1,9 Mn izlenme). Bu bölüm MOB&COG için hem senaryo hem kurgu kuralıdır;
+yukarıdaki kurallarla çelişirse Furkan'ın kendi kuralları (abone çağrısı ortada, sözlü kanal kapanışı yok, sayılar rakamla) geçerli.
+
+### 1. Kurgu temposu (ölçülen)
+- Ortalama plan süresi 2,6-3,8 sn, medyan 2,5-3,1 sn. Videoda toplam 160-190 kesme. Kural: **her 2,5-3 sn'de bir görüntü değişsin**,
+  hiçbir plan 6 sn'yi geçmesin. Tek fotoğraf 3 sn'den uzun kalacaksa üstünde yavaş zoom/kaydırma (Ken Burns) olsun.
+- İlk 60 sn daha hızlı: 2,1-2,3 sn'de bir kesme. Gövdede tempo 3-4 sn'ye gevşeyebilir, bölüm sonlarına doğru yine sıklaşır.
+- Bölüm geçişleri: siyah ekran + müzik ~1 sn tamamen kesilir (videoda 2-3 kez). Bu "nefes" anı dışında ses hiç susmaz.
+- Konuşma hızı ~145 kelime/dk. 8-9 dk video = ~1.250 kelime, 11 dk = ~1.650 kelime. Senaryo uzunluğunu buna göre ayarla.
+
+### 2. Açılış ve kanca yapısı
+- **Soğuk açılış, selam yok.** İlk saniye doğrudan olayın en sert anı: ya olayın kendi görüntüsü (güvenlik kamerası, haber
+  bülteni kesitleri, olayı anlatan kişinin videosu) ya da tarih damgalı bir gerçek. Örnekler:
+  "14 yaşındaki tetikçi sokak ortasında silahını çıkardı." / "1991'de Azerbaycan bağımsızlığını ilan ettiğinde onu ilk tanıyan ülke Türkiye oldu."
+- **Kanca formülü (0-60 sn): Arka plan → Ters dönüş → Kanıt yağmuru → 3 soru.**
+  1) 15-30 sn boyunca hızlı, tarihli kısa cümlelerle "normal" tablo kurulur (1991... 2020... 2021... 2023...; her cümleye 1 görüntü).
+  2) Tek cümlelik dönüş: "Ancak son bir haftada bu tablo neredeyse tamamen tersine döndü."
+  3) Arka arkaya 3-4 somut kanıt cümlesi (kim, ne yaptı; her biri ayrı görüntü).
+  4) Üst üste 2-3 soru: "Peki neden...? Bu gerçekten ... yüzünden mi? Son günlerde neler yaşanıyor?"
+- Kanca 60-150 sn sürebilir; bittiği an kısa bir **marka geçişi** gelir (Enes'te kırmızı glitch'li logo, 1-2 sn).
+  MOB&COG'da bunun yerine kısa çark/logo geçişi kullan, sonra "Başlayalım." gibi tek kelimelik giriş. Uzun tanıtım yok.
+- Kancada her kanıt cümlesi bir sonraki soruya köprü olsun; izleyiciye "bugün görünmeyen tarafı konuşacağız" sözü verilsin.
+
+### 3. Anlatım dili
+- Kısa, bildirme kipinde cümleler; çoğu 5-12 kelime. Rakam bolca ve hep rakamla: "75 bin dolar", "%236,4", "13.000 km öteden".
+- Dönüş kelimeleri: "Fakat", "Ancak", "İşte", "Daha ilginç olanı", "Yani ortada çok basit bir hikâye var."
+- Gövde sonunda "iddia → gerçek" kontrolü: dolaşan iddiaları tek tek sayıp her birine "doğru / eksik / yanlış" der (ör. "İkinci iddia: X. Şirketin sponsor olduğu doğru. Ama bu videoda yok.").
+  MOB&COG'da kulaktan dolma bilgiler bölümüyle aynı mantık: etiketle, sonra doğrula.
+- Bitiş: tek cümlelik özet hüküm ("Yeni bir gerçeklik yaratmadı; yıllardır orada duran bir gerçekliği görünür kıldı.") + izleyiciye
+  tartışma sorusu ("Türkiye bu konuyu nasıl çözmeli? Yorumlarda tartışalım."). Enes "Yarın görüşmek üzere, hoşça kalın" ile kapatır;
+  **MOB&COG bunu almaz** (Furkan'ın kuralı: sözlü kapanış yok, abone çağrısı ortada, sonda MOB&COG yazısı siyahtan belirir).
+
+### 4. Ekrandaki yazı ve grafik dili
+- **Tek kelime/tek ibare altyazısı:** Ekranda tüm cümle değil, söylenen anahtar ibare çıkar ("bu tablo", "tersine döndü", "zorunlu değildi").
+  Beyaz, küçük-orta boy, kalın sans-serif, ekran ortasında; görüntü o an koyulaşır/bulanıklaşır. Alıntılarda vurgulanan kelime sarı:
+  "'İç işlerimize **karışmayın!**'"
+- **Sayı kartı:** koyu kırmızı-siyah geçişli, bulanık zemin; üstte küçük beyaz açıklama, altında dev sarı rakam
+  ("Gıda, sağlık, barınma, vergi destekleri / 100.000$"). Birden çok sayı yan yana sırayla düşer (%40+ ... %70), yanında küçük ikon (sepet, sağlık artısı).
+- **Kırmızı zemin üstünde yuvarlak köşeli video/fotoğraf kartı:** kaynak videodan alınan kesit, ekranın ortasında küçük pencere olarak durur;
+  zemin sabit koyu kırmızı (#3a0606 civarı) ve hareketli duman dokusu. Başkasının videosu/haber/tweet hep bu çerçevede gösterilir.
+- **Bölüm kartı:** tam siyah ekran, ortada küçük italik beyaz yazı, harfler karışık başlayıp çözülerek yazılır ("decode" efekti):
+  "Merkezi olmayan bir mafya", "İstatistik yalan söylemez: %236,4". 2-3 sn, müzik bu anda susar.
+- **Tarih yazısı:** gerçek arşiv fotoğrafının ortasında büyük beyaz kalın yıl ("1991", "2021"), fotoğraf hafif soluk/yaşlandırılmış.
+- **Kişi tanıtımı:** siyah zeminde küçük dikey fotoğraf kartı + altında beyaz ad (yan yana 2 kişi: "Ferhat Delen" | "Erdoğan Aykut").
+- **Haber sitesi ekran görüntüsü:** başlığın kritik kısmı sarı işaretleyiciyle boyanır.
+- Görüntü işleme: neredeyse her planda güçlü vinyet (kenarlar kararır), hafif bulanık kenar (tilt-shift), sıcak/soluk renk. Haber/kamera
+  kesitlerinde RGB kayması, glitch, VHS çizgisi, eski TV bozulması. Haritalar eski kâğıt atlas görünümünde, kamera üstünde gezinir.
+- Sağ üst köşede sürekli küçük beyaz filigran ("SADECE / ENES" iki satır). MOB&COG filigranı da aynı yerde, aynı küçüklükte kalsın.
+- Kaynak gösterimi: başkasının görüntüsünde sol altta çok küçük gri "Kaynak: ..." yazısı.
+- Görsel kaynağı: %80'den fazlası olayın GERÇEK görüntüsü (haber bültenleri, kurum videoları, kaynak belgesel kesitleri, resmî fotoğraflar).
+  Stok/yapay görüntü yalnız soyut cümlelerde (para, telefon klavyesi, gece şehir drone çekimi, bıçak/alet). Bu, "gerçek görüntü öncelikli" kuralımızla aynı.
+
+### 5. Ses ve müzik
+- Müzik yatağı videonun %99'unda kesintisiz (ölçülen toplam sessizlik 8-11 dk'da sadece ~3 sn). Karanlık, gergin, ritmik
+  ambient/trap altlık; ses seviyesi konuşmanın çok altında.
+- Toplam ses yüksekliği -17 ile -20 LUFS arası, dinamik aralık (LRA) 5-7 LU: yani konuşma hep öne çıkık, müzik sıkıştırılmış.
+  MOB&COG mix hedefi: -16/-18 LUFS, müzik konuşmanın 18-22 dB altında, konuşma yokken müzik 6 dB yükselir.
+- Müzik yalnız bölüm kartlarında ~1 sn tamamen kesilir (dramatik nefes), sonra yeni bölümle geri girer.
+- Kaynak videodaki asıl ses (yayıncının tepkisi, sunucunun cümlesi, kişinin kendi videosu) 3-8 sn'lik kesitler hâlinde araya girer;
+  yabancı dildeyse altyazılı. Bizde başkasının sözü yine "anonim tanık" sesiyle, gerçek kayıt varsa o kayıt.
+- Geçişlerde whoosh / glitch / kamera deklanşörü efekti; sert dönüş cümlelerinde kısa bas vuruşu (boom).
+
+### 6. Kapak formülü
+- **Dev kelime + büyük yüz(ler):** 1-2 kelimelik, ekranın genişliğini dolduran kalın, sıkışık, BÜYÜK HARF yazı ("ÇATLAK", "BİTİYOR", "ABD KARIŞTI!").
+  Renk: kırmızı (kriz/suç) ya da beyaz + sarı (ikinci satır sarı). Yazı hafif aşınmış/kirli dokulu.
+- Kişi(ler) belin üstünden kesik, büyük, keskin; yazının önünde durur ve harflerin bir kısmını kapatır. İki kişi varsa yüzler birbirine
+  ya da kameraya bakar, aralarında konuyu anlatan tek nesne (bayrak, sembol).
+- Zemin: konuyla ilgili sahne koyulaştırılmış ve tek tona çekilmiş (lacivert, gri-sepya ya da gece); kenarlarda kırık cam/çatlak dokusu
+  gibi tek bir gerilim detayı. 3'ten fazla öğe yok.
+- Kapaktaki kelime başlığın kelimesini TEKRAR ETMEZ, onu tamamlar (başlık "KRİZ BÜYÜYOR!" → kapak "ÇATLAK"; başlık "ÇETELERE SAVAŞ AÇTI!" → kapak "BİTİYOR").
+- Sistemdeki `_thumb_dev` (video_pipeline.py) bu formülü uygular; KAPAK satırına 1-2 kelime yaz.
+
+### 7. Başlık formülü
+- Tamamı BÜYÜK HARF, Türkçe karakterli, sonunda tek "!", 3-6 kelime.
+- Kalıp: **[Tanınan özne / ülke] + [güçlü fiil, geçmiş ya da şimdiki zaman]**: "TÜRKİYE ÇETELERE SAVAŞ AÇTI!", "RUHİ ÇENET'İN VİDEOSU ABD'Yİ KARIŞTIRDI!",
+  "TÜRKİYE - AZERBAYCAN KRİZ BÜYÜYOR!". Fiiller: karıştırdı, savaş açtı, büyüyor, bitiyor, patladı, durdurulmalı.
+- Özne mutlaka izleyicinin tanıdığı bir ad (ülke, ünlü, kurum); konu gündemden. Soru başlığı yerine olmuş-bitmiş gibi duran iddia.
+- MOB&COG uyarlaması: "BAŞLIK B/C" denemelerinden biri her zaman bu kalıpta olsun.
