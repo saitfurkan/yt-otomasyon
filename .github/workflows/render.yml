@@ -8,14 +8,15 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: render
-  cancel-in-progress: false
-
+# Not: 10 dakikada bir calisan bu is, "render" kuyruguna SADECE yapilacak is varsa girer.
+# Eskiden her calismada kuyruga girip bekleyen "Otomatik video" calismasini iptal ediyordu
+# (GitHub bir grupta tek bekleyen calisma tutar; 2 Aralik'ta Falyali videosu boyle dustu).
 jobs:
-  render:
+  kontrol:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 15
+    outputs:
+      go: ${{ steps.probe.outputs.go }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,13 +51,34 @@ jobs:
           PY
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+
+  render:
+    needs: kontrol
+    if: needs.kontrol.outputs.go == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    concurrency:
+      group: render
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ses
+          key: ses-yok
+          restore-keys: ses-
       - name: Araclari kur
-        if: steps.probe.outputs.go == '1'
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install -U faster-whisper pillow av
       - name: Uret ve yukle
-        if: steps.probe.outputs.go == '1'
         run: python telegram_intake.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -71,7 +93,6 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       - name: Ident'i kaydet
-        if: steps.probe.outputs.go == '1'
         run: |
           if [ -d assets ]; then
             git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
