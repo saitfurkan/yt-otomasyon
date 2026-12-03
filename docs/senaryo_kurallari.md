@@ -8,6 +8,7 @@ Ana prompt'un bu sisteme uyarlanmış hâli:
 **Modül 1, konu listesi (`konular/YYYY-AA-GG.md`, Telegram'a gider):** 5 konu, her satır
 `[Numara]. [Ülke] - [Çarpıcı Başlık]: [sistemin nasıl işlediğini ve neden şaşırtıcı olduğunu anlatan 2 cümle]`.
 Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ülke. Güncel haber yok, tekil cinayet/soygun yok, az bilinen suç SİSTEMLERİ.
+**GÜNCEL KONU (Furkan, 3 Aralık 2026; ana prompt'taki "güncel haber yok" kuralını bu ölçüde değiştirir):** Her 3 videodan 1'i güncel, gündemde ilgi çeken bir konu olabilir; yalnız yakalanma/iade haberi değil, gündemde ne varsa (operasyon, dava, iddianame, iade, çarpıcı bir suç olayı). Bu yüzden her konu listesinin 5 maddesinden en az 1'i son günlerin gündeminden olsun ve başlıkta "GÜNCEL" diye işaretlensin. Güncel konuda da sistemi anlat (olayın arkasındaki mekanizma, kişiler, bedel); kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle. Örnek: `hazir/12-seytan-onur-iadesi.md` (Alaettin Onur Çavuşoğlu'nun Sırbistan'dan iadesi).
 
 **Modül 2, senaryo (`hazir/NN-ad.md`, OKUMA METNİ):**
 - Yakın bir arkadaşa çok gizli bir sırrı anlatan, zeki, cesur ve akıcı konuşma dili. Ara sıra ince mizah ve keskin yorum.
