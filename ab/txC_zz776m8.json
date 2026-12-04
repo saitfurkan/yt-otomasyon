@@ -11,7 +11,15 @@
   "ab/txC_zz776m8/c.jpg"
  ],
  "start": "2026-12-04T09:06:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 2,
+   "t": "2026-12-04T09:39:04Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "bbc923969a1147da1fc78130f2136f2e|Patronu da Kasası da Öldürüldü: Falyalı'nın Bahis İmparatorluğu"
