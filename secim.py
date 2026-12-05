@@ -168,7 +168,11 @@ def main():
     while True:
         if wait:
             subprocess.run("git pull -q --rebase", shell=True)
-        ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
+        try:
+            ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
+        except Exception as e:
+            print("seçim: telegram getUpdates hatası (atlanıyor):", e)
+            ups = []
         done = True
         for ad, gp, sdir, pick_re, when_txt in KANALLAR:
             try:
