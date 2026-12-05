@@ -7,3 +7,4 @@ _t/
 .chat/
 .ses/
 intro_work/
+.env

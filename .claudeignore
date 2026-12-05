@@ -1,0 +1,14 @@
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.log
+_work/
+_out/
+_t/
+.chat/
+.ses/
