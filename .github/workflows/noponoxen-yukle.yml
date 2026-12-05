@@ -1,13 +1,17 @@
-name: noponoxen YouTube Shorts yükle
+name: noponoxen yükle (YouTube + Instagram)
+
 on:
   push:
-    branches: [noponoxen-kuyruk]
+    branches: [main]
     paths: ["noponoxen/kuyruk.json"]
-  workflow_dispatch:
-concurrency: noponoxen-yukle
+  workflow_dispatch: {}
+
+concurrency:
+  group: noponoxen-yukle
+  cancel-in-progress: false
+
 jobs:
   yukle:
-    if: github.ref == 'refs/heads/noponoxen-kuyruk'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -21,15 +25,20 @@ jobs:
         with:
           path: .chat
           key: chat-id-v1
-      - run: python noponoxen/yukle.py
+      - name: Yükle (YouTube + Instagram)
+        run: python noponoxen/yukle.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_NOPONOXEN: ${{ secrets.YT_REFRESH_TOKEN_NOPONOXEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
       - if: always()
         run: |
-          git config user.name "noponoxen-bot"; git config user.email "bot@users.noreply.github.com"
+          git config user.name "noponoxen-bot"
+          git config user.email "bot@users.noreply.github.com"
           git add noponoxen/sonuc.json 2>/dev/null || true
           git commit -m "noponoxen sonuç [skip ci]" || true
-          git push || true
+          git pull --rebase origin main || true
+          git push origin main || true
