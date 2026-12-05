@@ -1,0 +1,39 @@
+name: Senaryo pipeline (ücretsiz Nemotron)
+
+on:
+  push:
+    paths:
+      - "konular/secim/*.json"
+      - "noxa/konular/secim/*.json"
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: run-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Araclari kur
+        run: pip install pillow
+      - name: Git kullanici ayari
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+      - name: Pipeline'i calistir
+        run: python run_pipeline.py
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

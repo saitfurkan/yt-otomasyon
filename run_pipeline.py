@@ -2,15 +2,16 @@
 """Cowork / zamanlanmış görev koruması.
 
 Bu script, Claude kotası harcamadan "bekliyen bir senaryo var mı" kontrolü yapar.
-- konular/secim/ içinde "durum": "bekliyor" olan dosya YOKSA: hiçbir API/LLM çağrısı
-  yapmadan, hiçbir çıktı basmadan, hemen (exit 0) çıkar. Zamanlanmış görevler bu yüzden
-  yalnızca `python run_pipeline.py` çalıştırmalı; repoyu baştan taramaya, dosya dosya
-  okumaya gerek yok.
-- Bekleyen bir konu VARSA: durumunu "yaziliyor" yapar, docs/ana_prompt.md ve
-  docs/senaryo_kurallari.md kurallarına göre senaryoyu ÜCRETSİZ NVIDIA Nemotron 3 Ultra
-  ile (nvidia_llm.py) yazdırır, otomasyonun okuduğu kontrol komutuyla (video_pipeline +
-  harita) doğrular, geçerse hazir/NN-ad.md olarak kaydedip commit/push eder ve
-  otomatik.yml workflow'unu tetikler. Kontrolden geçmezse secim dosyasına "hata" yazar,
+- konular/secim/ (mobcog) ve noxa/konular/secim/ (noxa) içinde "durum": "bekliyor" olan
+  dosya YOKSA: hiçbir API/LLM çağrısı yapmadan, hiçbir çıktı basmadan, hemen (exit 0) çıkar.
+  Zamanlanmış görevler bu yüzden yalnızca `python run_pipeline.py` çalıştırmalı; repoyu
+  baştan taramaya, dosya dosya okumaya gerek yok.
+- Bekleyen bir konu VARSA: durumunu "yaziliyor" yapar, kanalına göre (mobcog: ana_prompt.md +
+  senaryo_kurallari.md / noxa: bunlara ek olarak docs/noxa_script_rules.md) kurallarına göre
+  senaryoyu ÜCRETSİZ NVIDIA Nemotron 3 Ultra ile (nvidia_llm.py) yazdırır, otomasyonun okuduğu
+  kontrol komutuyla (video_pipeline + harita) doğrular; geçmezse ücretsiz 1 otomatik düzeltme
+  denemesi daha yapar. Geçerse ilgili hazir/ klasörüne kaydedip commit/push eder ve otomatik.yml
+  workflow'unu kanal'ına göre tetikler. İki deneme de geçemezse secim dosyasına "hata" yazar,
   hiçbir şeyi otomasyona sokmaz.
 
 Mevcut Telegram/konu seçim akışını ya da otomatik.py/video_pipeline.py üretim hattını
@@ -25,26 +26,35 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-SECIM_DIR = os.path.join(HERE, "konular", "secim")
-HAZIR_DIR = os.path.join(HERE, "hazir")
+
+CHANNELS = {
+    "mobcog": {
+        "secim_dir": os.path.join(HERE, "konular", "secim"),
+        "hazir_dir": os.path.join(HERE, "hazir"),
+    },
+    "noxa": {
+        "secim_dir": os.path.join(HERE, "noxa", "konular", "secim"),
+        "hazir_dir": os.path.join(HERE, "noxa", "hazir"),
+    },
+}
 
 
 def pending_topic():
-    """En eski "bekliyor" durumundaki seçim dosyasını döner, yoksa None."""
-    if not os.path.isdir(SECIM_DIR):
-        return None
+    """Tüm kanalların secim klasörlerinde en eski "bekliyor" durumundaki dosyayı döner, yoksa None."""
     cands = []
-    for f in sorted(glob.glob(os.path.join(SECIM_DIR, "*.json"))):
-        try:
-            d = json.load(open(f, encoding="utf-8"))
-        except Exception:
-            continue
-        if d.get("durum") == "bekliyor":
-            cands.append((os.path.getmtime(f), f, d))
+    for kanal, cfg in CHANNELS.items():
+        for f in sorted(glob.glob(os.path.join(cfg["secim_dir"], "*.json"))):
+            try:
+                d = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                continue
+            if d.get("durum") == "bekliyor":
+                cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
     if not cands:
         return None
     cands.sort(key=lambda x: x[0])
-    return cands[0][1], cands[0][2]
+    _, secim_path, topic, kanal = cands[0]
+    return secim_path, topic, kanal
 
 
 def sh(*args):
@@ -60,9 +70,9 @@ def git_commit_push(message, files):
     sh("git", "push", "origin", "main")
 
 
-def next_hazir_number():
+def next_hazir_number(hazir_dir):
     best = 0
-    for f in os.listdir(HAZIR_DIR):
+    for f in os.listdir(hazir_dir):
         m = re.match(r"(\d+)-", f)
         if m:
             best = max(best, int(m.group(1)))
@@ -78,8 +88,8 @@ def slugify(text):
     return "-".join(text.split("-")[:4]) or "konu"
 
 
-def son_hazirlar(n=3):
-    files = sorted(glob.glob(os.path.join(HAZIR_DIR, "*.md")),
+def son_hazirlar(hazir_dir, n=3):
+    files = sorted(glob.glob(os.path.join(hazir_dir, "*.md")),
                     key=lambda p: int(re.match(r"\d+", os.path.basename(p)).group()) if re.match(r"\d+", os.path.basename(p)) else 0)
     out = []
     for f in files[-n:]:
@@ -87,33 +97,41 @@ def son_hazirlar(n=3):
     return "\n\n".join(out)
 
 
-def build_prompt(topic):
+def build_prompt(topic, kanal, hazir_dir):
     ana_prompt = open(os.path.join(HERE, "docs", "ana_prompt.md"), encoding="utf-8").read()
     kurallar = open(os.path.join(HERE, "docs", "senaryo_kurallari.md"), encoding="utf-8").read()
+    kurallar_bolumu = kurallar
+    if kanal == "noxa":
+        noxa_kurallar = open(os.path.join(HERE, "docs", "noxa_script_rules.md"), encoding="utf-8").read()
+        kurallar_bolumu = kurallar + "\n\n---\n\n" + noxa_kurallar
+
     kaynak_dosya = topic.get("dosya", "")
     kaynak_metin = ""
     if kaynak_dosya and os.path.exists(os.path.join(HERE, kaynak_dosya)):
         kaynak_metin = open(os.path.join(HERE, kaynak_dosya), encoding="utf-8").read()
     ad = os.path.splitext(os.path.basename(kaynak_dosya))[0] if kaynak_dosya else ""
     kaynak_kaynaklari = ""
-    kp = os.path.join(HERE, "konular", "kaynaklar", f"{ad}.md")
-    if ad and os.path.exists(kp):
-        kaynak_kaynaklari = open(kp, encoding="utf-8").read()
+    if ad and kaynak_dosya:
+        kp = os.path.join(os.path.dirname(os.path.join(HERE, kaynak_dosya)), "kaynaklar", f"{ad}.md")
+        if os.path.exists(kp):
+            kaynak_kaynaklari = open(kp, encoding="utf-8").read()
 
     system = (
         ana_prompt
         + "\n\n---\n\n"
-        + kurallar
+        + kurallar_bolumu
         + "\n\n---\n\nAŞAĞIDA SON 3 SENARYO ÖRNEĞİ VAR; AÇILIŞ KALIBINI, BENZETMEYİ, GEÇİŞ CÜMLELERİNİ "
           "VE ANLATIM YAPISINI TEKRARLAMA, yalnızca biçim/uzunluk/etiket kurallarına örnek olarak kullan:\n\n"
-        + son_hazirlar(3)
+        + son_hazirlar(hazir_dir, 3)
     )
+    dil_notu = "Senaryo dili kusursuz, doğal Amerikan İngilizcesi olmalı.\n\n" if kanal == "noxa" else ""
     user = (
         f"KONU BAŞLIĞI: {topic.get('baslik', '')}\n"
         f"ÖZET: {topic.get('ozet') or topic.get('baslik', '')}\n\n"
         f"ÖNERİ DOSYASI İÇERİĞİ:\n{kaynak_metin}\n\n"
         f"KAYNAK ARAŞTIRMA NOTLARI:\n{kaynak_kaynaklari}\n\n"
-        "GÖREV: Yukarıdaki ANA PROMPT ve senaryo_kurallari.md'ye harfiyen uyarak, Modül 2 (senaryo/okuma "
+        + dil_notu +
+        "GÖREV: Yukarıdaki ANA PROMPT ve kurallara harfiyen uyarak, Modül 2 (senaryo/okuma "
         "metni), Modül 3 (KURGU TABLOSU) ve Modül 4 (META + SHORTS) içeren TEK bir Markdown dosyası üret. "
         "Çıktı DOĞRUDAN hazir/NN-ad.md dosyasının tam içeriği olmalı: üstte META satırları (BAŞLIK, BAŞLIK B, "
         "BAŞLIK C, KAPAK, KAPAK B, AÇIKLAMA, KİŞİLER, FOTOLAR, GÖRSELLER, KANCA, ARAMA, ETİKETLER), sonra "
@@ -164,12 +182,30 @@ def qc(path):
     return (len(problems) == 0), "; ".join(problems)
 
 
+def generate_and_check(system, user, out_path, previous=None, problems=None):
+    """Nemotron'dan taslak üretir, yazar, qc eder. previous/problems verilirse düzeltme denemesidir."""
+    import nvidia_llm
+    if previous is not None:
+        user = (
+            user
+            + "\n\n---\n\nÖNCEKİ TASLAK KONTROLDEN GEÇMEDİ. Aşağıdaki SORUNLARI düzelt, biçimi ve tüm "
+              "kuralları koru, dosyanın TAM içeriğini (baştan sona) yeniden üret:\n\n"
+            + f"SORUNLAR: {problems}\n\nÖNCEKİ TASLAK:\n{previous}"
+        )
+    content = nvidia_llm.generate(user=user, system=system, max_tokens=16000, temperature=0.8)
+    content = re.sub(r"^```[a-z]*\n|\n```$", "", content.strip())
+    open(out_path, "w", encoding="utf-8").write(content)
+    ok, problems = qc(out_path)
+    return content, ok, problems
+
+
 def main():
     pend = pending_topic()
     if not pend:
         return  # sessizce çık, hiçbir şey yapma
 
-    secim_path, topic = pend
+    secim_path, topic, kanal = pend
+    hazir_dir = CHANNELS.get(kanal, CHANNELS["mobcog"])["hazir_dir"]
 
     # İki görev aynı işi yapmasın: hemen "yaziliyor" yap ve pushla.
     topic["durum"] = "yaziliyor"
@@ -180,21 +216,21 @@ def main():
     )
 
     try:
-        system, user = build_prompt(topic)
-        import nvidia_llm
-        content = nvidia_llm.generate(user=user, system=system, max_tokens=16000, temperature=0.8)
-        content = re.sub(r"^```[a-z]*\n|\n```$", "", content.strip())
+        system, user = build_prompt(topic, kanal, hazir_dir)
 
-        nn = next_hazir_number()
+        nn = next_hazir_number(hazir_dir)
         slug = slugify(topic.get("baslik", "konu"))
-        out_path = os.path.join(HAZIR_DIR, f"{nn:02d}-{slug}.md")
-        open(out_path, "w", encoding="utf-8").write(content)
+        out_path = os.path.join(hazir_dir, f"{nn:02d}-{slug}.md")
 
-        ok, problems = qc(out_path)
+        content, ok, problems = generate_and_check(system, user, out_path)
+        if not ok:
+            # ücretsiz 1 otomatik düzeltme denemesi
+            content, ok, problems = generate_and_check(system, user, out_path, previous=content, problems=problems)
+
         if not ok:
             os.remove(out_path)
             topic["durum"] = "hata"
-            topic["hata"] = f"Nemotron taslağı kontrolden geçmedi: {problems}"[:500]
+            topic["hata"] = f"Nemotron taslağı 2 denemede de kontrolden geçmedi: {problems}"[:500]
             json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             git_commit_push(
                 f"Senaryo kontrolden geçmedi: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
@@ -206,14 +242,14 @@ def main():
         topic["senaryo"] = f"{nn:02d}-{slug}"
         json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         git_commit_push(
-            f"Senaryo (Nemotron): {nn:02d}-{slug}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+            f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
             [secim_path, out_path],
         )
 
         subprocess.run(
             ["gh", "api", "-X", "POST",
              "repos/saitfurkan/yt-otomasyon/actions/workflows/otomatik.yml/dispatches",
-             "-f", "ref=main", "-f", f"inputs[senaryo]={nn:02d}-{slug}"],
+             "-f", "ref=main", "-f", f"inputs[senaryo]={nn:02d}-{slug}", "-f", f"inputs[kanal]={kanal}"],
             check=True, cwd=HERE,
         )
     except Exception as e:

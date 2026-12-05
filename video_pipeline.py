@@ -1496,8 +1496,10 @@ def cf_image(prompt, orientation, dest):
 
 
 def _cf_image_uncached(prompt, orientation, dest):
-    """Sağlayıcı havuzu: Black Forest Labs (ücretli FLUX.2 pro) → Together (varsa) → Cloudflare (ücretsiz) → Pollinations."""
-    return _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest) or _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest)
+    """Sağlayıcı havuzu: önce ücretsiz Cloudflare ve Pollinations; ikisi de başarısız olursa SON ÇARE
+    olarak ücretli Black Forest Labs (FLUX.2 pro) ve Together devreye girer. Özel kapaklarda (model
+    parametresiyle) doğrudan _bfl_image çağrılır, bu fonksiyonu etkilemez."""
+    return _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest) or _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest)
 
 
 def ai_clips(scenes, orientation, workdir, tag, need, stockq=None, used=None):

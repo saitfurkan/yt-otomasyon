@@ -11,3 +11,6 @@
 - Basit/orta işler (dosya adı değişikliği, tek satır düzeltme, commit mesajı) için ağır modelle uzun
   düşünmeye gerek yok; doğrudan yap.
 - NVIDIA_API_KEY'i asla koda yazma veya commit etme; yalnızca ortam değişkeni / GitHub Secret olarak kullan.
+- Bu repodaki tüm otomasyon, zamanlanmış görev, konu/dosya kontrolü ve düzenleme işleri her zaman
+  Sonnet (veya varsa Haiku) ile çalışmalı; ağır Opus modelleri ve uzun düşünme/tarama döngüleri
+  kesinlikle kullanılmamalı.
