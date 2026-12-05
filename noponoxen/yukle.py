@@ -59,7 +59,8 @@ def verify_youtube_channel():
         headers={"Authorization": "Bearer " + t},
     ), timeout=40))
     ad = ch["items"][0]["snippet"]["title"]
-    if not ad.strip().lower().startswith(("nopenoxen", "noponoxen")):
+    temiz = ad.strip().lower().replace(" ", "")
+    if not temiz.startswith(("nopenoxen", "noponoxen", "nopenoxen")):
         tg(f"[noponoxen] DUR: izinli kanal '{ad}', noponoxen değil.")
         raise RuntimeError(f"Yanlış kanal: {ad}")
     return ad
