@@ -21,13 +21,22 @@ class NvidiaLLMError(RuntimeError):
     pass
 
 
-def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3):
-    """Tek bir tamamlama isteği gönderir, model cevabının metnini döner."""
+def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thinking=False):
+    """Tek bir tamamlama isteği gönderir, model cevabının metnini döner.
+
+    Nemotron 3 Ultra bir "reasoning" modelidir: varsayılan olarak önce uzun bir
+    reasoning_content üretir, asıl cevabı (content) ondan SONRA yazar. Uzun/biçimi
+    kesin olması gereken çıktılarda (ör. senaryo dosyası) thinking=False (varsayılan)
+    kullanılır ki content hemen gelsin ve max_tokens'ın tamamı asıl metne gitsin;
+    thinking=True verirsen reasoning açılır ama max_tokens'ı yüksek tutman gerekir.
+    """
     key = os.environ.get("NVIDIA_API_KEY", "").strip()
     if not key:
         raise NvidiaLLMError("NVIDIA_API_KEY tanımlı değil (ortam değişkeni / GitHub Secret olarak eklenmeli)")
 
     messages = []
+    if not thinking:
+        messages.append({"role": "system", "content": "detailed thinking off"})
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": user})
@@ -54,7 +63,15 @@ def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3):
         try:
             with urllib.request.urlopen(req, timeout=180) as resp:
                 data = json.loads(resp.read())
-            return data["choices"][0]["message"]["content"]
+            msg = data["choices"][0]["message"]
+            content = msg.get("content")
+            if not content:
+                finish = data["choices"][0].get("finish_reason")
+                raise NvidiaLLMError(
+                    f"NVIDIA yanıtı boş content döndü (finish_reason={finish}); "
+                    "max_tokens'ı artır ya da thinking=False kullan."
+                )
+            return content
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")
             last_err = NvidiaLLMError(f"NVIDIA API HTTP {e.code}: {body[:500]}")
