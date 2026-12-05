@@ -1,2 +1,3 @@
 03-kendini-kesen-kaleci
 08-segate-sinirsiz-operasyon
+12-seytan-onur-iadesi
