@@ -28,11 +28,44 @@ LAST = {"id": None}
 NOTE = {"msg": ""}
 
 
+_RESOLVED = {}
+
+
+def _resolve_voice(k, v):
+    """Hesap değişince eski Voice ID geçersiz kalır. ID bu hesapta yoksa:
+    ELEVENLABS_VOICE_NAME ile adı eşleşen sesi, o da yoksa hesaptaki tek klon sesi kullanır."""
+    key = (k, v)
+    if key in _RESOLVED:
+        return _RESOLVED[key]
+    out = v
+    try:
+        req = urllib.request.Request("https://api.elevenlabs.io/v1/voices", headers={"xi-api-key": k})
+        voices = json.load(urllib.request.urlopen(req, timeout=30)).get("voices", [])
+        ids = {x.get("voice_id") for x in voices}
+        if v not in ids:
+            name = os.environ.get("ELEVENLABS_VOICE_NAME", "").strip().lower()
+            by_name = [x for x in voices if name and x.get("name", "").strip().lower() == name]
+            clones = [x for x in voices if x.get("category") in ("cloned", "professional")]
+            pick = by_name[:1] or (clones if len(clones) == 1 else [])
+            if pick:
+                out = pick[0]["voice_id"]
+                print(f"[elevenlabs] Voice ID {v or '(boş)'} bu hesapta yok → '{pick[0].get('name')}' ({out}) kullanılıyor")
+            elif v:
+                print(f"[elevenlabs] UYARI: Voice ID {v} bu hesapta yok ve otomatik eşleşme bulunamadı")
+    except Exception as e:
+        print(f"[elevenlabs] ses listesi okunamadı ({e}); verilen Voice ID kullanılıyor")
+    _RESOLVED[key] = out
+    return out
+
+
 def _key():
     k = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     v = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
-    if not k or not v:
-        raise RuntimeError("ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID tanımlı değil")
+    if not k:
+        raise RuntimeError("ELEVENLABS_API_KEY tanımlı değil")
+    v = _resolve_voice(k, v)
+    if not v:
+        raise RuntimeError("ELEVENLABS_VOICE_ID tanımlı değil ve hesapta eşleşen klon ses yok")
     return k, v
 
 
