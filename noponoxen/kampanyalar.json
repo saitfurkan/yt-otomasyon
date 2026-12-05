@@ -1,0 +1,58 @@
+{
+  "tjr_100k": {
+    "aktif": true,
+    "ad": "TJR $100,000 Clipping Campaign",
+    "url": "https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383",
+    "kaynaklar": [
+      "https://www.youtube.com/@TJRTrades",
+      "https://www.instagram.com/tjr/?hl=en",
+      "https://www.tiktok.com/@tylerjrichez"
+    ],
+    "platformlar": ["instagram", "tiktok", "youtube"],
+    "zorunlu": [
+      "Caption must include #TJR",
+      "Content may be sourced from any video/stream/clip featuring TJR"
+    ],
+    "bio_link_gerekli": false,
+    "max_klip": 1,
+    "stil": "crop"
+  },
+  "freecash_christmas_road_trip": {
+    "aktif": true,
+    "ad": "Freecash Christmas Road Trip – Clip the Chaos",
+    "url": "https://contentrewards.com/c/campaigns/cd7530ed-5e39-4d58-b418-75a8206ba4ae",
+    "kaynaklar": [
+      "https://www.youtube.com/@official.freecash/streams",
+      "https://drive.google.com/drive/folders/1g_mss9I27bnjsirScjgBOzDCM5jU0Mf0?usp=sharing"
+    ],
+    "platformlar": ["instagram", "tiktok", "youtube"],
+    "zorunlu": [
+      "Mention or show \"Freecash\" in caption, on-screen text or audio",
+      "Views should come mainly from the US",
+      "Vertical 9:16, 15-60 seconds, captions/subtitles on screen"
+    ],
+    "bio_link_gerekli": true,
+    "bio_link_url": "https://www.youtube.com/watch?v=FZ-5r0WKXHs&t=1519s",
+    "max_klip": 1,
+    "stil": "crop"
+  },
+  "venice_saints_whiskey": {
+    "aktif": true,
+    "ad": "Venice Saints - Take the Whiskey Official Sound",
+    "url": "https://contentrewards.com/c/campaigns/7bdb9bf1-9f74-4a55-a055-6bece03eadf5",
+    "kaynaklar": [
+      "https://www.tiktok.com/music/original-sound-7707700339852135199",
+      "https://www.instagram.com/reels/audio/28730975483270388",
+      "https://docs.google.com/document/d/1BMfVpJOv0sC1f851USIGvG9omXvjsVuqvJJ6l9Eh1EI/edit?usp=sharing"
+    ],
+    "platformlar": ["instagram", "tiktok", "youtube"],
+    "zorunlu": [
+      "Caption must mention @venicesaintsofficial",
+      "No explicit content",
+      "Must use the provided official sound (no custom audio)"
+    ],
+    "bio_link_gerekli": false,
+    "max_klip": 1,
+    "stil": "crop"
+  }
+}
