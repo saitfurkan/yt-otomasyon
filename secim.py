@@ -44,12 +44,27 @@ def topics(path):
 
 
 def save_photos(cid):
-    """Telegram'dan açıklamalı (caption) fotoğraf: 'Ad Soyad (Lakap) | kaynak: X' -> kisiler/ad-soyad.jpg + .json"""
+    """Telegram'dan açıklamalı (caption) fotoğraf: 'Ad Soyad (Lakap) | kaynak: X' -> kisiler/ad-soyad.jpg + .json.
+    Birden fazla fotoğraf tek seferde (albüm) gönderilirse Telegram caption'ı yalnızca GRUPTAKİ TEK bir
+    mesaja ekler; diğer fotoğraflar media_group_id paylaşır ama caption'ları boştur. Bu yüzden önce
+    grup başına caption'ı bulup tüm üyelere uyguluyoruz - yoksa albümdeki diğer fotoğraf(lar) hep
+    "caption boş" diye reddedilir."""
     import kisiler
     seen_p = os.path.join(HERE, "kisiler", "alindi.txt")
+    warn_p = os.path.join(HERE, "kisiler", "uyarildi.txt")
     seen = set(open(seen_p).read().split()) if os.path.exists(seen_p) else set()
+    warned = set(open(warn_p).read().split()) if os.path.exists(warn_p) else set()
     ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
-    saved = []
+
+    group_cap = {}
+    for u in ups:
+        m = u.get("message") or {}
+        gid = m.get("media_group_id")
+        cap = (m.get("caption") or "").strip()
+        if gid and cap:
+            group_cap[gid] = cap
+
+    saved, newly_warned = [], []
     for u in ups:
         m = u.get("message") or {}
         if str(m.get("chat", {}).get("id")) != cid:
@@ -65,8 +80,13 @@ def save_photos(cid):
         seen.add(uid)
         cap = (m.get("caption") or "").strip()
         if not cap:
-            say(cid, "Fotoğraf geldi ama kimin olduğunu yazmamışsın. Tekrar gönder, açıklamasına adını yaz: "
-                     "Ad Soyad | kaynak: ...")
+            gid = m.get("media_group_id")
+            cap = group_cap.get(gid, "")
+        if not cap:
+            if uid not in warned:
+                say(cid, "Fotoğraf geldi ama kimin olduğunu yazmamışsın. Tekrar gönder, açıklamasına adını yaz: "
+                         "Ad Soyad | kaynak: ...")
+                newly_warned.append(uid)
             continue
         name, _, src = cap.partition("|")
         src = re.sub(r"^\s*kaynak\s*:\s*", "", src, flags=re.I).strip()
@@ -90,12 +110,30 @@ def save_photos(cid):
         saved.append(clean)
     if saved or len(seen):
         open(seen_p, "w").write("\n".join(sorted(seen)))
-    if saved:
+    if newly_warned:
+        warned |= set(newly_warned)
+        open(warn_p, "w").write("\n".join(sorted(warned)))
+    if saved or newly_warned:
+        # git push başka bir workflow'un eşzamanlı commit'iyle çakışabilir (bu repoda sık
+        # oluyor); tek denemede bırakıp sessizce kaybetmek yerine pull --rebase ile tekrar dene.
         subprocess.run(["git", "add", "kisiler"], check=True, cwd=HERE)
+        r = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE)
+        if r.returncode == 0:
+            return
         subprocess.run(["git", "-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com",
-                        "commit", "-m", "Kisi fotografi: " + ", ".join(saved)], check=True, cwd=HERE)
-        subprocess.run("git pull --rebase && git push", shell=True, check=True, cwd=HERE)
-        say(cid, "📸 Kaydedildi: " + ", ".join(saved) + ". Bu kişiler videoda geçince panoda ve kapakta kullanılacak.")
+                        "commit", "-m", "Kisi fotografi: " + (", ".join(saved) if saved else "uyari kaydi")],
+                       check=True, cwd=HERE)
+        for attempt in range(1, 6):
+            push = subprocess.run(["git", "push", "origin", "main"], cwd=HERE,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if push.returncode == 0:
+                break
+            print(f"[save_photos] push basarisiz (deneme {attempt}/5):\n{push.stdout}")
+            if attempt == 5:
+                raise subprocess.CalledProcessError(push.returncode, push.args, push.stdout)
+            subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True, cwd=HERE)
+        if saved:
+            say(cid, "📸 Kaydedildi: " + ", ".join(saved) + ". Bu kişiler videoda geçince panoda ve kapakta kullanılacak.")
 
 
 PICK_NOXA = re.compile(r"^\s*/?n\s*[-#.]?\s*([1-9])\s*$", re.I)
