@@ -38,6 +38,10 @@ on:
         description: "Havuz modunda en fazla kac yeni gorsel uretilsin"
         required: false
         default: "6"
+      medya_klasoru:
+        description: "bekleyen_konular/<klasor> - Furkan'in yukledigi gercek gorsel/video klasoru (bos olabilir)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -93,6 +97,7 @@ jobs:
           HAVUZ: ${{ github.event.inputs.havuz }}
           YENI_GORSEL: ${{ github.event.inputs.yeni_gorsel }}
           SES_YENILE: ${{ github.event.inputs.ses_yenile }}
+          MEDYA_KLASORU: ${{ github.event.inputs.medya_klasoru }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}

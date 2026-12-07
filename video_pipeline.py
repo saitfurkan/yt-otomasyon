@@ -1882,6 +1882,31 @@ def auto_cards(paras, workdir, W, H):
             log(f"   [otomatik kart yapılamadı] {str(e)[:100]}")
     return out
 
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
+VID_EXT = (".mp4", ".mov", ".mkv", ".webm")
+
+
+def local_media(dirpath):
+    """Furkan'ın bir konu klasörüne (bekleyen_konular/.../medya/) yüklediği gerçek görsel/videolar.
+    Her videoyu/telifsiz görseli (Furkan'ın kendi arşivi) sahne havuzunda EN ÖNCELİKLİ kaynak yapar."""
+    out = []
+    if not dirpath or not os.path.isdir(dirpath):
+        return out
+    for f in sorted(os.listdir(dirpath)):
+        p = os.path.join(dirpath, f)
+        low = f.lower()
+        if not os.path.isfile(p) or low.startswith("."):
+            continue
+        try:
+            if low.endswith(VID_EXT):
+                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "video": True, "duration": duration(p), "local": True})
+            elif low.endswith(IMG_EXT):
+                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "local": True})
+        except Exception as e:
+            log(f"   [yüklenen dosya okunamadı] {f}: {str(e)[:80]}")
+    return out
+
+
 def pick_photos(photo_map, text, uses, limit=3):
     """Paragrafa gerçek görüntü seç: önce anahtar kelimesi paragrafta geçen yer/nesne fotoğrafı ya da videosu, sonra
     konunun genel havuzundan henüz kullanılmamış olanlar. Hiçbir gerçek görüntü videoda iki kez kullanılmaz."""
@@ -1908,7 +1933,7 @@ def pick_photos(photo_map, text, uses, limit=3):
             return got
     # genel havuz: konuyla ilgili ama bu paragrafta adı geçmeyen gerçek görüntüler (video öncelikli)
     pool = [it for items in photo_map.values() for it in items if not uses.get(it["path"])]
-    pool.sort(key=lambda it: 0 if it.get("video") else 1)
+    pool.sort(key=lambda it: (0 if it.get("local") else 1, 0 if it.get("video") else 1))
     for it in pool:
         if len(got) >= (limit if EN else min(limit, 2)):
             break
@@ -3085,6 +3110,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     used = set()
     photo_map, photo_uses, person_keys = {}, {}, set()
     CREDITS.clear()
+    medya_dir = os.environ.get("MEDYA_KLASORU", "").strip()
+    if medya_dir:
+        local_items = local_media(os.path.join(HERE, medya_dir))
+        if local_items:
+            photo_map["_yuklenen"] = local_items
+            log(f"Yüklenen görsel/video: {len(local_items)} dosya (öncelikli kullanılacak)")
     try:
         import commons
         spec = []
