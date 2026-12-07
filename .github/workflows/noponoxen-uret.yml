@@ -13,7 +13,8 @@ permissions:
   actions: write
 
 concurrency:
-  group: noponoxen-uret
+  # run-pipeline.yml ile aynı grup: bkz. oradaki açıklama (merkezi NVIDIA hız koruması).
+  group: nvidia-api-global
   cancel-in-progress: false
 
 jobs:

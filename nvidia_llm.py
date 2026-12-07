@@ -7,20 +7,94 @@ Kullanım:
 
 NVIDIA_API_KEY ortam değişkeninden okunur (asla koda yazma, asla commit etme).
 """
+import datetime
 import http.client
 import json
 import os
 import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE_URL = os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Merkezi hız sınırlayıcı: aynı makinede çalışan TÜM otomasyonlar (run_pipeline.py,
+# noponoxen/klip_uret.py, ...) bu dosyayı import ettiği an aynı kilide tabi olur; NVIDIA'nın
+# ~40 istek/dk sınırına tek bir süreç değil hepsi birlikte takılmasın diye istekler arası
+# minimum boşluk burada, tek noktada uygulanır. Ayrı GitHub Actions runner'ları arasında paylaşılan
+# bir durum olmadığından (her workflow kendi izole makinesinde çalışır), gerçek merkezi sınır
+# ayrıca workflow dosyalarında ortak bir concurrency group'u ile de sağlanır.
+RATE_LOCK_PATH = os.environ.get("NVIDIA_RATE_LOCK", "/tmp/.nvidia_llm_rate.lock")
+MIN_INTERVAL_S = float(os.environ.get("NVIDIA_MIN_INTERVAL_S", "1.6"))
+
 
 class NvidiaLLMError(RuntimeError):
     pass
+
+
+class NvidiaCreditExhausted(NvidiaLLMError):
+    """Kalıcı yetki/kota hatası (402, 403) ya da art arda denemelere rağmen çözülmeyen 429.
+    Bu, 'tekrar denersem düzelir' türünden geçici bir hata değildir; çağıran kod burada
+    NVIDIA'yı tamamen devre dışı bırakıp mevcut (Claude/manuel) akışa düşmelidir."""
+    pass
+
+
+def _pace():
+    """Bu süreçteki (ve mümkünse aynı makinedeki diğer süreçlerdeki) çağrılar arasında
+    en az MIN_INTERVAL_S saniye bırakır. Kilit dosyası açılamazsa (ör. Windows, salt-okunur /tmp)
+    sessizce atlanır; rate limit koruması yine de HTTP 429 yeniden deneme mantığıyla sürer."""
+    try:
+        import fcntl
+        with open(RATE_LOCK_PATH, "a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                f.seek(0)
+                raw = f.read().strip()
+                last = float(raw) if raw else 0.0
+                wait = MIN_INTERVAL_S - (time.time() - last)
+                if wait > 0:
+                    time.sleep(wait)
+                f.seek(0)
+                f.truncate()
+                f.write(str(time.time()))
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+    except Exception:
+        pass
+
+
+def fallback_alert(reason, repo_root=None):
+    """NVIDIA kalıcı olarak kullanılamaz hale geldiğinde (kredi/kota bitti) çağrılır:
+    assets/NVIDIA_KREDI_BITTI.txt dosyasına tarih/saat + ayrıntı ekler ve kayıtlı Telegram
+    sohbetine uyarı gönderir. Çağıran scriptin akışını etkilememesi için her adım kendi
+    içinde hataları yutar (yazma/gönderme başarısız olsa bile exception fırlatmaz)."""
+    root = repo_root or HERE
+    try:
+        os.makedirs(os.path.join(root, "assets"), exist_ok=True)
+        stamp = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        with open(os.path.join(root, "assets", "NVIDIA_KREDI_BITTI.txt"), "a", encoding="utf-8") as f:
+            f.write(f"{stamp} | {reason}\n")
+    except OSError as e:
+        print("NVIDIA_KREDI_BITTI.txt yazılamadı:", e)
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    cid_file = os.path.join(root, ".chat", "id")
+    if not token or not os.path.exists(cid_file):
+        return
+    try:
+        chat = open(cid_file, encoding="utf-8").read().strip()
+        text = "⚠️ DİKKAT: NVIDIA API kredisi/limiti tükendi! Otomasyon yedek olarak Claude kullanımına geçti."
+        data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+        urllib.request.urlopen(
+            urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data),
+            timeout=30,
+        ).read()
+    except Exception as e:
+        print("Telegram uyarısı gönderilemedi:", e)
 
 
 def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thinking=False):
@@ -53,6 +127,7 @@ def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thi
 
     last_err = None
     for attempt in range(retries):
+        _pace()
         req = urllib.request.Request(
             f"{BASE_URL}/chat/completions",
             data=payload,
@@ -98,10 +173,16 @@ def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thi
 
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")
+            if e.code in (402, 403):
+                # Kalıcı: kredi/yetki sorunu, yeniden denemenin anlamı yok.
+                raise NvidiaCreditExhausted(f"NVIDIA API HTTP {e.code} (kredi/yetki): {body[:500]}") from None
             last_err = NvidiaLLMError(f"NVIDIA API HTTP {e.code}: {body[:500]}")
             if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                 time.sleep(5 * (attempt + 1))
                 continue
+            if e.code == 429:
+                # Yeniden denemelere rağmen çözülmeyen 429: kalıcı kota sorunu sayılır.
+                raise NvidiaCreditExhausted(f"NVIDIA API 429, {retries} denemede de çözülmedi: {body[:500]}") from None
             raise last_err
         except (
             urllib.error.URLError,

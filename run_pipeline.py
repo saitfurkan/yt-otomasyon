@@ -27,6 +27,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import nvidia_llm
+
 CHANNELS = {
     "mobcog": {
         "secim_dir": os.path.join(HERE, "konular", "secim"),
@@ -183,8 +185,9 @@ def qc(path):
 
 
 def generate_and_check(system, user, out_path, previous=None, problems=None):
-    """Nemotron'dan taslak üretir, yazar, qc eder. previous/problems verilirse düzeltme denemesidir."""
-    import nvidia_llm
+    """Nemotron'dan taslak üretir, yazar, qc eder. previous/problems verilirse düzeltme denemesidir.
+    NVIDIA kalıcı olarak kullanılamazsa (kredi/kota) nvidia_llm.NvidiaCreditExhausted fırlatır;
+    bunu çağıran (main) yakalayıp fallback'e geçer."""
     if previous is not None:
         user = (
             user
@@ -222,10 +225,25 @@ def main():
         slug = slugify(topic.get("baslik", "konu"))
         out_path = os.path.join(hazir_dir, f"{nn:02d}-{slug}.md")
 
-        content, ok, problems = generate_and_check(system, user, out_path)
-        if not ok:
-            # ücretsiz 1 otomatik düzeltme denemesi
-            content, ok, problems = generate_and_check(system, user, out_path, previous=content, problems=problems)
+        try:
+            content, ok, problems = generate_and_check(system, user, out_path)
+            if not ok:
+                # ücretsiz 1 otomatik düzeltme denemesi
+                content, ok, problems = generate_and_check(system, user, out_path, previous=content, problems=problems)
+        except nvidia_llm.NvidiaCreditExhausted as e:
+            if os.path.exists(out_path):
+                os.remove(out_path)
+            nvidia_llm.fallback_alert(f"run_pipeline.py ({kanal}, {os.path.basename(secim_path)}): {e}", HERE)
+            # Otomatik yazım durduruldu; konu "bekliyor"ya döner ki mevcut (manuel/Claude destekli)
+            # akış onu normal şekilde yakalasın. "hata" DEĞİL: bu bir kredi/kota durumu, senaryo sorunu değil.
+            topic["durum"] = "bekliyor"
+            topic["nvidia_fallback"] = str(e)[:300]
+            json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            git_commit_push(
+                f"NVIDIA kredisi/kota tükendi, konu bekliyor durumuna alındı: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                [secim_path],
+            )
+            return
 
         if not ok:
             os.remove(out_path)

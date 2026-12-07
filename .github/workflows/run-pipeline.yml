@@ -14,7 +14,10 @@ permissions:
   actions: write
 
 concurrency:
-  group: run-pipeline
+  # Paylaşılan grup: NVIDIA Nemotron kullanan tüm workflow'lar (run-pipeline, noponoxen-uret, ...)
+  # aynı grupta -> GitHub Actions bunları asla aynı anda çalıştırmaz, sıraya koyar (iptal etmez).
+  # Bu, 4-5 otomasyonun NVIDIA'nın ~40 istek/dk sınırına birlikte takılmaması için merkezi korumadır.
+  group: nvidia-api-global
   cancel-in-progress: false
 
 jobs:

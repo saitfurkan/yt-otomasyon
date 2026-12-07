@@ -286,7 +286,10 @@ def main():
     os.makedirs(KUYRUK_DIR, exist_ok=True)
 
     yeni_adet = 0
+    credit_dead = False
     for cid, kamp in kampanyalar.items():
+        if credit_dead:
+            break
         if not kamp.get("aktif", True):
             continue
         kaynaklar = kamp.get("kaynaklar") or []
@@ -294,11 +297,11 @@ def main():
         uretilen = 0
 
         for src in kaynaklar:
-            if uretilen >= max_klip:
+            if uretilen >= max_klip or credit_dead:
                 break
             videos = list_channel_videos(src, limit=8)
             for v in videos:
-                if uretilen >= max_klip:
+                if uretilen >= max_klip or credit_dead:
                     break
                 if v["id"] in gecmis:
                     continue
@@ -335,6 +338,11 @@ def main():
                     uretilen += 1
                     yeni_adet += 1
                     print(f"[{cid}] klip üretildi: {rel_mp4}")
+                except nvidia_llm.NvidiaCreditExhausted as e:
+                    print(f"[{cid}] NVIDIA kredisi/limiti tükendi, bu çalıştırma durduruluyor: {e}")
+                    nvidia_llm.fallback_alert(f"noponoxen/klip_uret.py ({cid}/{v['id']}): {e}", ROOT)
+                    credit_dead = True
+                    break
                 except Exception as e:
                     print(f"[{cid}] {v['id']} hata: {e}")
 
