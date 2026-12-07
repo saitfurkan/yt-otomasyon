@@ -39,7 +39,7 @@ on:
         required: false
         default: "6"
       medya_klasoru:
-        description: "bekleyen_konular/<klasor> - Furkan'in yukledigi gercek gorsel/video klasoru (bos olabilir)"
+        description: "aktif_projeler/<klasor> - Furkan'in yukledigi gercek gorsel/video klasoru (bos olabilir)"
         required: false
         default: ""
 

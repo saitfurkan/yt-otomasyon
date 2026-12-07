@@ -32,10 +32,8 @@ sys.path.insert(0, HERE)
 
 import nvidia_llm
 
-BEKLEYEN_DIR = os.path.join(HERE, "bekleyen_konular")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_API = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}"
-ONAY_KELIME = ("/baslat", "/başlat", "hazir", "hazır", "hazır.", "hazir.")
 
 CHANNELS = {
     "mobcog": {
@@ -139,8 +137,10 @@ def medya_folder_name(topic, kanal):
 
 
 def ensure_medya_folder(topic, kanal, secim_name):
+    """Konu secilir secilmez acilir; ureteme AKMAYA DEVAM EDER, bu sadece ek medya icin bir klasor/not.
+    (Furkan, 7 Aralik: sistem dosya yuklemesini bekleyip DURMASIN, kesintisiz devam etsin.)"""
     ad = medya_folder_name(topic, kanal)
-    rel = os.path.join("bekleyen_konular", ad)
+    rel = os.path.join("aktif_projeler", ad)
     medya = os.path.join(HERE, rel, "medya")
     os.makedirs(medya, exist_ok=True)
     open(os.path.join(medya, ".gitkeep"), "w").close()
@@ -148,34 +148,43 @@ def ensure_medya_folder(topic, kanal, secim_name):
     if not os.path.exists(not_path):
         open(not_path, "w", encoding="utf-8").write(
             f"# {topic.get('baslik', '')}\n\n{topic.get('ozet') or ''}\n\n"
-            "Bu konuyla ilgili elindeki gerçek fotoğraf/video, haber kesiti, belge, harita görselini "
-            "`medya/` klasörüne yükle (push et ya da Telegram'dan bota gönder). Eksik kalan sahneleri "
-            "Wikimedia Commons / Internet Archive (telifsiz arşiv) ve AI görselle tamamlarız.\n\n"
-            "Hazır olduğunda Telegram'dan `/baslat` yaz ya da bu klasöre medya yükle; üretim otomatik başlar.\n"
+            "Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini "
+            "`medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: "
+            "senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa "
+            "sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla "
+            "(Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.\n"
         )
+    # en son acilan proje: Telegram'dan dogrudan atilan medyanin nereye gidecegini bilmek icin
+    os.makedirs(os.path.join(HERE, "aktif_projeler"), exist_ok=True)
+    open(os.path.join(HERE, "aktif_projeler", ".son"), "w", encoding="utf-8").write(rel.replace(os.sep, "/"))
     return rel.replace(os.sep, "/")
 
 
-def dosya_var_mi(medya_klasoru):
-    d = os.path.join(HERE, medya_klasoru, "medya")
-    if not os.path.isdir(d):
-        return False
-    return any(f for f in os.listdir(d) if not f.startswith("."))
-
-
-def telegram_medya_al(medya_klasoru):
-    """Bot'a doğrudan atılan fotoğraf/video/belgeleri konunun medya/ klasörüne indirir (idempotent:
-    aynı file_unique_id ikinci kez indirilmez). /baslat ya da 'hazır' onayı da burada yakalanır."""
+def telegram_intake():
+    """Hic bloklamadan: bota dogrudan atilan foto/video/belgeleri en son acilan aktif proje klasorune
+    indirir (idempotent) ve /simdi_yap yazildiysa pipeline'i hemen (bu calismayi beklemeden) tekrar
+    tetikler. Konu secimi/video akisini DURDURMAZ, sadece yan etkidir."""
     if not TELEGRAM_TOKEN:
-        return False
+        return
+    son_path = os.path.join(HERE, "aktif_projeler", ".son")
+    medya_klasoru = open(son_path, encoding="utf-8").read().strip() if os.path.exists(son_path) else ""
     ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])) or []
-    onay = False
-    medya_dir = os.path.join(HERE, medya_klasoru, "medya")
     for u in ups:
         m = u.get("message") or {}
         txt = (m.get("text") or m.get("caption") or "").strip().lower()
-        if any(k in txt for k in ONAY_KELIME):
-            onay = True
+        if "/simdi_yap" in txt or "/şimdi_yap" in txt:
+            try:
+                subprocess.run(
+                    ["gh", "api", "-X", "POST",
+                     "repos/saitfurkan/yt-otomasyon/actions/workflows/run-pipeline.yml/dispatches",
+                     "-f", "ref=main"],
+                    check=True, cwd=HERE,
+                )
+                telegram_say("Tamam, bekleme yok; pipeline'i simdi calistiriyorum.")
+            except Exception as e:
+                print("simdi_yap tetiklenemedi:", e)
+        if not medya_klasoru:
+            continue
         fid, ext = None, ".jpg"
         if m.get("photo"):
             fid, ext = m["photo"][-1]["file_id"], ".jpg"
@@ -189,6 +198,7 @@ def telegram_medya_al(medya_klasoru):
         if not fid:
             continue
         uid = re.sub(r"[^A-Za-z0-9_-]", "", fid)[:40]
+        medya_dir = os.path.join(HERE, medya_klasoru, "medya")
         dest = os.path.join(medya_dir, f"tg_{uid}{ext}")
         if os.path.exists(dest):
             continue
@@ -199,36 +209,12 @@ def telegram_medya_al(medya_klasoru):
             with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f:
                 f.write(r.read())
             print("indirildi:", dest)
+            git_commit_push(
+                f"Ek medya eklendi: {os.path.basename(dest)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                [medya_dir],
+            )
         except Exception as e:
             print("telegram medya indirilemedi:", e)
-    return onay
-
-
-def check_medya_ready():
-    """medya_bekleniyor durumundaki her konu icin: klasore dosya geldi mi ya da Telegram'dan onay/medya
-    geldi mi diye bakar; hazirsa durumu tekrar 'bekliyor' yapar (Stage 2'yi bu calismada tetikler)."""
-    for kanal, cfg in CHANNELS.items():
-        for f in sorted(glob.glob(os.path.join(cfg["secim_dir"], "*.json"))):
-            try:
-                d = json.load(open(f, encoding="utf-8"))
-            except Exception:
-                continue
-            if d.get("durum") != "medya_bekleniyor" or not d.get("medya_klasoru"):
-                continue
-            onay = telegram_medya_al(d["medya_klasoru"])
-            if onay or dosya_var_mi(d["medya_klasoru"]):
-                d["durum"] = "bekliyor"
-                json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-                git_commit_push(
-                    f"Medya alindi, uretime devam: {os.path.basename(f)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-                    [f, os.path.join(d["medya_klasoru"], "medya")],
-                )
-                telegram_say(f"'{d.get('baslik', '')}' icin goruntuleri aldim, uretime basliyorum.")
-            else:
-                git_commit_push(
-                    f"Yuklenen medya kaydedildi: {os.path.basename(f)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-                    [os.path.join(d["medya_klasoru"], "medya")],
-                )
 
 
 def build_prompt(topic, kanal, hazir_dir):
@@ -360,7 +346,7 @@ def generate_and_check(system, user, out_path, previous=None, problems=None, kan
 
 
 def main():
-    check_medya_ready()
+    telegram_intake()  # yan etki: /simdi_yap + bota atilan medya; HICBIR SEYI BEKLETMEZ
 
     pend = pending_topic()
     if not pend:
@@ -370,32 +356,25 @@ def main():
     hazir_dir = CHANNELS.get(kanal, CHANNELS["mobcog"])["hazir_dir"]
 
     if not topic.get("medya_klasoru"):
-        # AŞAMA 1: sadece konuyu klasöre bağla, Telegram'dan haber ver, video/senaryo üretimine BAŞLAMA.
+        # Konu ilk kez islenirken: klasoru ac, Telegram'dan haber ver; AMA DURMA, hemen asagida devam et.
         rel = ensure_medya_folder(topic, kanal, os.path.basename(secim_path))
-        topic["durum"] = "medya_bekleniyor"
         topic["medya_klasoru"] = rel
-        json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        git_commit_push(
-            f"Konu secildi, medya bekleniyor: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-            [secim_path, rel],
-        )
         link = f"https://github.com/saitfurkan/yt-otomasyon/tree/main/{rel}/medya"
         telegram_say(
             f"Konu: {topic.get('baslik', '')}\n{topic.get('ozet') or ''}\n\n"
-            "Gorsel/kesit notu: elindeki gercek fotograf, haber kesiti, belge, harita gibi gorselleri "
-            "asagidaki klasore yukle (push veya buraya direkt gonder). Eksikleri telifsiz arsiv + AI ile tamamlarim.\n\n"
+            "Istersen bu klasore ya da dogrudan Telegram'a ek gorsel/kesit atabilirsin; atmazsan sistem "
+            "kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) devam edecek.\n\n"
             f"Klasor: {rel}/medya\n{link}\n\n"
-            "Hazir olunca /baslat yaz ya da sadece medya gonder, otomatik devam eder."
+            "Simdi beklemeden uretmemi istersen Telegram'dan /simdi_yap yaz."
         )
-        return
+        # not: uretim burada DURMUYOR, asagidaki senaryo yazimina hemen geciyor.
 
-    # AŞAMA 2: medya bekleme asamasi tamamlanmis (check_medya_ready durumu 'bekliyor'a cevirdi).
     # İki görev aynı işi yapmasın: hemen "yaziliyor" yap ve pushla.
     topic["durum"] = "yaziliyor"
     json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     git_commit_push(
         f"Senaryo yazımı başladı: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-        [secim_path],
+        [secim_path, topic.get("medya_klasoru", "")],
     )
 
     try:

@@ -5,7 +5,7 @@ on:
     paths:
       - "konular/secim/*.json"
       - "noxa/konular/secim/*.json"
-      - "bekleyen_konular/**"
+      - "aktif_projeler/**"
   schedule:
     - cron: "15 * * * *"
   workflow_dispatch: {}
