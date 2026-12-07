@@ -130,7 +130,24 @@ def main():
     except Exception as e:
         say("Video üretiminde hata oldu: " + str(e)[-500:])
         raise
-    ti.publish(chat, spath, info)
+    qa_ok = (info.get("qa") or {}).get("ok", True)
+    ti.publish(chat, spath, info, otomatik=True)
+    if not qa_ok:
+        # /tekrar burada işe yaramaz (manuel ses kaydı önbelleğine bakar, bu yolda o önbellek yok).
+        # Furkan hiçbir şey yazmasın diye taze sesle (SES_YENILE=1) OTOMATİK olarak bir kez daha
+        # deneriz; sonsuz döngüye girmesin diye bu sadece ilk denemede (SES_YENILE henüz "1"
+        # değilken) yapılır - ikinci deneme de başarısız olursa elle bakmak gerekir.
+        if os.environ.get("SES_YENILE") != "1":
+            import subprocess
+            subprocess.run(
+                ["gh", "api", "-X", "POST",
+                 "repos/saitfurkan/yt-otomasyon/actions/workflows/otomatik.yml/dispatches",
+                 "-f", "ref=main", "-f", f"inputs[senaryo]={sid}", "-f", f"inputs[kanal]={kanal.KANAL}",
+                 "-f", "inputs[ses_yenile]=1"],
+                check=False, cwd=HERE,
+            )
+        else:
+            say(f"'{meta.get('BAŞLIK', sid)}' sesi ikinci (taze ses) denemede de sorunlu çıktı. Elle bakmam lazım, bana yaz.")
 
 
 if __name__ == "__main__":

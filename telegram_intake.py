@@ -125,8 +125,10 @@ def next_slot(n):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def publish(chat, spath, info, shorts_only=False):
-    """Üretilen videoyu kontrol et, Telegram'a önizleme gönder, YouTube'a zamanlanmış yükle."""
+def publish(chat, spath, info, shorts_only=False, otomatik=False):
+    """Üretilen videoyu kontrol et, Telegram'a önizleme gönder, YouTube'a zamanlanmış yükle.
+    otomatik=True: bu video otomatik.py/ElevenLabs klon ses yoluyla üretildi - /tekrar burada
+    İŞE YARAMAZ (manuel ses kaydı önbelleğine bakar, bu yolda o önbellek hiç yok)."""
     if info.get("kontrol"):
         say(chat, "Okuma kontrolü:\n" + info["kontrol"])
     qa = info.get("qa") or {}
@@ -134,7 +136,11 @@ def publish(chat, spath, info, shorts_only=False):
               f"ses-görüntü farkı {qa.get('fark_sn')} sn, altyazı kayması medyan {qa.get('kayma_medyan')} sn"
         + ("\n" + "\n".join(qa.get("notlar", [])) if qa.get("notlar") else ""))
     if not qa.get("ok"):
-        say(chat, "Video hatalı göründüğü için YouTube'a YÜKLEMEDİM. Sorunu düzeltip /tekrar yazarsan aynı seslerle yeniden üretirim.")
+        if otomatik:
+            say(chat, "Video hatalı göründüğü için YouTube'a YÜKLEMEDİM. Otomatik olarak taze sesle tekrar deniyorum, "
+                      "bir şey yazmana gerek yok.")
+        else:
+            say(chat, "Video hatalı göründüğü için YouTube'a YÜKLEMEDİM. Sorunu düzeltip /tekrar yazarsan aynı seslerle yeniden üretirim.")
         return
     try:
         pv = make_preview(info["video"], os.path.join(WORK, "onizleme.mp4"))
