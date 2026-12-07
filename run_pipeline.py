@@ -69,13 +69,28 @@ def sh(*args):
     subprocess.run(args, check=True, cwd=HERE)
 
 
-def git_commit_push(message, files):
+def git_commit_push(message, files, retries=5):
+    """Commit + push; push cakisirsa (baska bir workflow araya girmisse) once
+    `git pull --rebase` ile yerel commit'i tasiyip tekrar dener. Boylece uzun
+    suren (senaryo yazimi/kontrolu gibi) calismalar sirasinda baska bir
+    workflow main'e push ederse script comup konuyu "yaziliyor" durumunda
+    asili birakmaz."""
     subprocess.run(["git", "add", *files], check=True, cwd=HERE)
     r = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE)
     if r.returncode == 0:
-        return  # değişiklik yok
+        return  # degisiklik yok
     sh("git", "commit", "-m", message)
-    sh("git", "push", "origin", "main")
+    for attempt in range(1, retries + 1):
+        push = subprocess.run(
+            ["git", "push", "origin", "main"], cwd=HERE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        if push.returncode == 0:
+            return
+        print(f"[git_commit_push] push basarisiz (deneme {attempt}/{retries}):\n{push.stdout}")
+        if attempt == retries:
+            raise subprocess.CalledProcessError(push.returncode, push.args, push.stdout)
+        sh("git", "pull", "--rebase", "origin", "main")
 
 
 def next_hazir_number(hazir_dir):
