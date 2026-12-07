@@ -1,0 +1,17 @@
+{
+ "kaynak": "SADECE ENES tarzı — 3 video (Furkan, 3 Aralık 2026 analizi, docs/senaryo_kurallari.md): \"RUHİ ÇENET'İN VİDEOSU ABD'Yİ KARIŞTIRDI!\" (8:34), \"TÜRKİYE - AZERBAYCAN KRİZ BÜYÜYOR!\" (11:26), \"TÜRKİYE ÇETELERE SAVAŞ AÇTI!\" (8:38)",
+ "olusturuldu": "2026-12-07T10:31:55.577190Z",
+ "video_metrikleri": {
+  "ortalama_plan_sn": "2.6-3.8 (medyan 2.5-3.1)",
+  "max_plan_sn": 6,
+  "toplam_kesme_sayisi": "160-190",
+  "ilk_60sn_tempo_sn": "2.1-2.3 (daha hizli)",
+  "govde_tempo_sn": "3-4 (gevseyebilir, bolum sonlarinda tekrar siklasir)",
+  "konusma_hizi_kelime_dk": 145,
+  "bolum_gecisi": "siyah ekran + muzik ~1 sn tam kesilir, videoda 2-3 kez"
+ },
+ "kanca_oruntusu": "Soğuk açılış, selam yok: ilk saniye doğrudan olayın en sert anı (gerçek görüntü ya da tarih damgalı çarpıcı bir gerçek). Kanca formülü (0-60 sn): (1) 15-30 sn hızlı/tarihli kısa cümlelerle 'normal' tablo kurulur, her cümleye 1 görüntü; (2) tek cümlelik ters dönüş ('Ancak son bir haftada bu tablo tersine döndü'); (3) art arda 3-4 somut kanıt cümlesi, her biri ayrı görüntü; (4) üst üste 2-3 soru. Kanca 60-150 sn sürebilir, bitince kısa marka/logo geçişi (1-2 sn) + tek kelimelik giriş.",
+ "tempo_notlari": "Her 2,5-3 sn'de bir görüntü değişir, hiçbir plan 6 sn'yi geçmez (uzun kalan fotoğrafta yavaş zoom/Ken Burns). İlk 60 sn daha hızlı (2,1-2,3 sn), gövdede 3-4 sn'ye gevşer, bölüm sonlarına doğru yine sıklaşır. Müzik videonun ~%99'unda kesintisiz; yalnız bölüm kartlarında ~1 sn tamamen kesilir (dramatik nefes).",
+ "sahne_akisi_notlari": "Kısa bildirme cümleleri (çoğu 5-12 kelime), rakamlar hep rakamla. Dönüş kelimeleriyle (Fakat/Ancak/İşte) köprülenen akış. Gövde sonunda 'iddia → doğru/eksik/yanlış' kontrolü. Ekran dili: tek kelime/ibare altyazı (tüm cümle değil), sayı kartı (dev sarı rakam), kırmızı zeminli video/foto çerçevesi, decode efektli bölüm kartı, tarih yazılı arşiv foto, kişi tanıtım kartı. Görsel kaynağın %80+'i GERÇEK görüntü; stok/yapay yalnız soyut cümlelerde. Bitiş: tek cümlelik özet hüküm + tartışma sorusu (MOB&COG'da bu yerine: abone çağrısı ortada, sözlü kapanış yok, sonda siyahtan beliren MOB&COG yazısı).",
+ "_not": "Bu, docs/senaryo_kurallari.md 'SADECE ENES TARZI' bölümünden (Furkan'ın 3 Aralık 2026 talimatıyla zaten ffmpeg sahne tespiti + ses ölçümü + konuşma dökümüyle yapılmış analiz) aktarılmıştır; videolar yeniden işlenmedi. ESİN şablonudur: olay örgüsü/cümleler kopyalanmaz, yalnızca yapısal tempo/kanca örüntüsü uygulanır. run_pipeline.py zaten docs/senaryo_kurallari.md'nin tamamını sisteme veriyor; bu dosya aynı analizi standart reference_blueprint şemasında da tutar."
+}

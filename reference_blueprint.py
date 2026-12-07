@@ -132,6 +132,8 @@ def ensure():
     try:
         video_path, text_path = _find()
         if not video_path and not text_path:
+            if os.path.exists(OUT_PATH):
+                return True  # elde zaten bir blueprint var (ör. elle hazırlanmış); tekrar istemeye gerek yok
             _ask_telegram()
             return False
         newest_src = max(p for p in (video_path, text_path) if p)
