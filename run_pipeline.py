@@ -126,6 +126,21 @@ def build_prompt(topic, kanal, hazir_dir):
           "VE ANLATIM YAPISINI TEKRARLAMA, yalnızca biçim/uzunluk/etiket kurallarına örnek olarak kullan:\n\n"
         + son_hazirlar(hazir_dir, 3)
     )
+
+    # Referans video örneklemesi (varsa): ESİN kaynağı, sabit kart olarak kopyalanmaz.
+    # Materyal yoksa/üretilemezse ensure() sessizce False döner, sistemi engellemez.
+    try:
+        import reference_blueprint as rb
+        rb.ensure()
+        if os.path.exists(rb.OUT_PATH):
+            bp = json.load(open(rb.OUT_PATH, encoding="utf-8"))
+            system += (
+                "\n\n---\n\nREFERANS TEMPO/KANCA ESİNİ (bu videonun olay örgüsünü, kişilerini ya da "
+                "cümlelerini KOPYALAMA; yalnızca aşağıdaki soyut yapısal örüntüyü esin olarak kullan, "
+                "sabit bir kalıp gibi tekrarlama):\n" + json.dumps(bp, ensure_ascii=False, indent=1)
+            )
+    except Exception as e:
+        print("reference_blueprint uygulanamadı (üretim engellenmedi):", e)
     dil_notu = "Senaryo dili kusursuz, doğal Amerikan İngilizcesi olmalı.\n\n" if kanal == "noxa" else ""
     user = (
         f"KONU BAŞLIĞI: {topic.get('baslik', '')}\n"
