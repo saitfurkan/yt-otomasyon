@@ -283,8 +283,25 @@ def fetch_videos(spec, workdir, per_query=2, seg=9.0):
     return res
 
 
+VLM_DOGRULA = os.environ.get("GORSEL_VLM_DOGRULA", "1") != "0"
+
+
+def _vlm_ok(raw_path, expectation):
+    """NVIDIA VLM ile gerçek fotoğraf <-> sorgu eşleşmesini kontrol eder (fail-open: VLM yoksa/hata
+    verirse görsel elenmez, mevcut davranış korunur). Yalnız VLM açıkça 'HAYIR' derse False döner."""
+    if not VLM_DOGRULA or not os.environ.get("NVIDIA_API_KEY", "").strip():
+        return True
+    try:
+        import nvidia_llm
+        return nvidia_llm.verify_image(raw_path, expectation) is not False
+    except Exception:
+        return True
+
+
 def fetch_map(spec, workdir, per_query=2):
-    """spec: [(anahtar, sorgu, kişi_mi)]. Dönüş: {anahtar: [ {path, credit} ]} (16:9 tuvallere çevrilmiş)."""
+    """spec: [(anahtar, sorgu, kişi_mi)]. Dönüş: {anahtar: [ {path, credit} ]} (16:9 tuvallere çevrilmiş).
+    Kişi dışı (gerçek yer/olay) sorgularda, NVIDIA_API_KEY varsa, indirilen her aday NVIDIA VLM ile
+    sorguyla eşleşip eşleşmediği konusunda bir kez doğrulanır; açıkça uyuşmuyorsa aday elenir."""
     res = {}
     os.makedirs(workdir, exist_ok=True)
     for key, q, person in spec:
@@ -301,6 +318,8 @@ def fetch_map(spec, workdir, per_query=2):
             base = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_{len(got)}")
             try:
                 open(base + "_raw.jpg", "wb").write(data)
+                if not person and not _vlm_ok(base + "_raw.jpg", q):
+                    continue
                 to_canvas(base + "_raw.jpg", base + ".jpg", tone=("kirmizi" if person else ("mavi", "telefon", "sepya")[(len(res) + len(got)) % 3]))
             except Exception:
                 continue

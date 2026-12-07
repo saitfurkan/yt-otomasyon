@@ -7,6 +7,7 @@ Kullanım:
 
 NVIDIA_API_KEY ortam değişkeninden okunur (asla koda yazma, asla commit etme).
 """
+import base64
 import datetime
 import http.client
 import json
@@ -65,6 +66,90 @@ def _pace():
                 fcntl.flock(f, fcntl.LOCK_UN)
     except Exception:
         pass
+
+
+_VLM_MODEL_CACHE = {"id": None}
+
+
+def _pick_vlm_model():
+    """Aktif bir görsel (vision/VLM) modeli seçer: önce NVIDIA_VLM_MODEL ortam değişkeni, yoksa
+    /v1/models listesinden adında vl/vision/neva/vila geçen ilk model. Bulunamazsa None döner
+    (çağıran verify_image o zaman sessizce atlar, mevcut görsel akışını bozmaz)."""
+    if _VLM_MODEL_CACHE["id"]:
+        return _VLM_MODEL_CACHE["id"]
+    forced = os.environ.get("NVIDIA_VLM_MODEL", "").strip()
+    if forced:
+        _VLM_MODEL_CACHE["id"] = forced
+        return forced
+    key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        req = urllib.request.Request(f"{BASE_URL}/models", headers={"Authorization": f"Bearer {key}"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read())
+        for m in data.get("data", []):
+            mid = m.get("id", "")
+            if any(tok in mid.lower() for tok in ("vl", "vision", "neva", "vila")):
+                _VLM_MODEL_CACHE["id"] = mid
+                return mid
+    except Exception as e:
+        print("NVIDIA /v1/models okunamadı (VLM doğrulama bu çalıştırmada atlanacak):", e)
+    return None
+
+
+def verify_image(path, expectation, max_tokens=12):
+    """Fotoğrafın 'expectation' (kısa İngilizce/Türkçe açıklama, ör. arama sorgusu) ile görsel olarak
+    uyuşup uyuşmadığını NVIDIA VLM'e sorar.
+    Dönüş: True (uyuşuyor), False (uyuşmuyor, görsel REDDEDİLMELİ), None (VLM kullanılamadı/hata ->
+    görsel reddedilmemeli, mevcut filtreleme akışı aynen sürsün). Asla exception fırlatmaz."""
+    model = _pick_vlm_model()
+    key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not model or not key:
+        return None
+    try:
+        raw = open(path, "rb").read()
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            im.thumbnail((768, 768))
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=80)
+            raw = buf.getvalue()
+        except Exception:
+            pass  # Pillow yoksa/bozuksa orijinal bayt gönderilir
+        b64 = base64.b64encode(raw).decode()
+        payload = json.dumps({
+            "model": model,
+            "messages": [{
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": (
+                        f"Does this photo genuinely and specifically show: {expectation}? "
+                        "Answer with exactly one word: YES or NO."
+                    )},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                ],
+            }],
+            "max_tokens": max_tokens,
+            "temperature": 0.0,
+        }).encode("utf-8")
+        _pace()
+        req = urllib.request.Request(
+            f"{BASE_URL}/chat/completions", data=payload,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.loads(r.read())
+        text = (res["choices"][0]["message"]["content"] or "").strip().upper()
+        if text.startswith("Y"):
+            return True
+        if text.startswith("N"):
+            return False
+        return None
+    except Exception as e:
+        print("NVIDIA VLM doğrulaması atlandı (fail-open, görsel elenmedi):", str(e)[:150])
+        return None
 
 
 def fallback_alert(reason, repo_root=None):
