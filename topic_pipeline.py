@@ -167,6 +167,9 @@ NOXA_FEEDS = {
     "OCCRP": "https://www.occrp.org/en/rss.xml",
     "Guardian World": "https://www.theguardian.com/world/rss",
     "BBC World": "http://feeds.bbci.co.uk/news/world/rss.xml",
+    # ABD izleyicisiyle dogrudan ilgili (kartel/kacakcilik/dolandiricilik ABD'yi
+    # etkiliyorsa DOJ/Treasury bunu duyurur) - ulke onceligi kurali icin malzeme.
+    "DOJ Press Releases": "https://www.justice.gov/news/rss?type=press_release",
 }
 
 CHANNELS = {
@@ -228,6 +231,20 @@ SİSTEM: tek olay değil, bir suç düzeninin (yapı, roller, para yolu, koruma,
 işlediği. BÜYÜK HİKÂYE: büyük bir figürün kurduğu düzenin yükseliş-çöküş hikâyesi (ör. Cem Uzan
 dosyası gibi). ABD'de geçen bir düzen ana konu OLAMAZ. Herkesin bildiği basit konuları önerme
 (Pablo Escobar'ın genel hayatı, El Chapo'nun kaçışı, Madoff vb.).
+ÜLKE/KONU ÖNCELİĞİ (Furkan'ın şikayeti: son listeler ABD izleyicisinin tanımadığı/önemsemediği
+küçük ülke hikâyeleriyle doluydu — ör. Moldova, Vietnam). Bundan sonra 4 konudan EN AZ İKİSİ şu
+önceliklerden olsun:
+  1) Sistemin ABD'yi doğrudan etkilediği hikâyeler: uyuşturucu/insan kaçakçılığı ABD'ye giriyor,
+     paravan şirketler/kurbanlar ABD bankalarını veya ABD vatandaşlarını kullanıyor, ABD'li
+     şirketler/kurumlar dolandırılıyor, dava ABD mahkemesinde görülüyor.
+  2) ABD izleyicisinin zaten aşina olduğu ülke/suç tipleri: Meksika ve Kolombiya karteller,
+     İtalya (Sicilya/Calabria/Napoli mafyası), Rusya (oligark ağları, mafya), Arnavutluk/Balkanlar,
+     Çin (kaçakçılık, fentanil hammadde zinciri), Nijerya (romance/419 dolandırıcılığı), Japonya
+     (Yakuza), Kuzey Kore (siber/kripto hırsızlık), Birleşik Krallık (Londra'daki kirli para),
+     Dubai/BAE (kaçak servet saklama).
+Moldova, Vietnam, İran gibi ABD izleyicisinin az tanıdığı/önemsemediği küçük ülke merkezli
+hikâyeleri SADECE olayın ABD'yle çarpıcı ve doğrudan bir bağlantısı varsa öner (ör. kurbanlar
+arasında Amerikalılar var, ABD bankaları/doları kullanılmış, ABD'de yargılanmış); yoksa önerme.
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
 🌍 NOXA · YENİ DOSYALAR ({gun_ay}) · {tur}
 İngilizce kanal için seçtiğinin numarasını başına N koyarak yaz (ör. N2). Gerisini ben hallederim: İngilizce senaryo, video ve Noxa'ya yükleme otomatik.
