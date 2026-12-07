@@ -105,10 +105,17 @@
    "var": 2,
    "v0": 69,
    "t": "2026-12-07T03:25:25Z",
-   "end": null
+   "end": 69,
+   "gain": 0
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "bbc923969a1147da1fc78130f2136f2e|Patronu da Kasası da Öldürüldü: Falyalı'nın Bahis İmparatorluğu"
+ "a_sig": "bbc923969a1147da1fc78130f2136f2e|Patronu da Kasası da Öldürüldü: Falyalı'nın Bahis İmparatorluğu",
+ "winner": 2,
+ "avg": [
+  2.75,
+  4.75,
+  9.25
+ ]
 }
