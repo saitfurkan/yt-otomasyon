@@ -102,36 +102,22 @@ def main():
         return
     else:
         left = et.credits_left()
-        bedava = os.environ.get("BEDAVA_SES", "oto")       # oto: kredi yetmezse ücretsiz klon; 1: her zaman; 0: asla
-        if left is not None and left < need and bedava == "0":
-            say(f"'{meta.get('BAŞLIK', sid)}' videosu için {need} karakter lazım, ElevenLabs'te {left} kredi kaldı. Üretmedim. Kredi yenilenince otomatik devam eder.")
+        if left is not None and left < need:
+            say(f"'{meta.get('BAŞLIK', sid)}' videosu için {need} karakter lazım, ElevenLabs'te {left} kredi kaldı. "
+                "Üretmedim, ücretsiz sese düşmedim. Yeni API key ekleyince otomatik devam eder.")
             return
         # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
         tts_paras, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))
         os.environ["MUZIK_MODU"] = mood
-        use_free = bedava == "1" or (bedava != "0" and left is not None and left < need)
-        if not use_free:
-            try:
-                files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
-            except Exception as e:
-                if bedava != "0" and ("quota" in str(e).lower() or "HTTP 401" in str(e)):
-                    use_free = True
-                else:
-                    say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
-                    raise
-        if use_free:
-            import bedava_ses
-            say(f"ElevenLabs kredisi yetmiyor ({left} kaldı, {need} lazım). Ücretsiz klon sesle (Chatterbox) okutuyorum; "
-                "seslendirme bitince 30 sn örnek göndereceğim.")
-            try:
-                files, used = bedava_ses.synth_all(paras, ti.WORK)
-            except Exception as e:
-                say(f"Ücretsiz klon ses de üretilemedi, video yapılmadı ({sid}): {str(e)[-300:]}")
-                raise
-            if chat:
-                ornek = bedava_ses.sample(files, os.path.join(ti.WORK, "klon_ornek.mp3"))
-                ti.send_audio(chat, ornek, kanal.ETIKET + "Ücretsiz klon ses örneği (ilk 30 sn). Beğenmezsen hemen söyle, "
-                              "video yayına çıkmadan durdurulur.")
+        try:
+            files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
+        except Exception as e:
+            if "quota" in str(e).lower() or "HTTP 401" in str(e):
+                say(f"'{meta.get('BAŞLIK', sid)}' videosu için ElevenLabs kredisi bitti ya da API key geçersiz ({str(e)[:200]}). "
+                    "Üretmedim, ücretsiz sese düşmedim. Yeni API key ekleyince otomatik devam eder.")
+            else:
+                say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
+            return
         save_voice(paras, files, mood)
         print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
         if et.NOTE["msg"]:
