@@ -1,0 +1,35 @@
+name: Konu önerileri (ücretsiz Nemotron)
+
+on:
+  schedule:
+    # MOB&COG: Pazartesi/Çarşamba/Cuma 10:00 TR ~ 07:00 UTC; Noxa: Salı/Perşembe/Cumartesi
+    - cron: "0 7 * * 1,2,3,4,6"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  # Senaryo pipeline'ı ile aynı grupta: NVIDIA'nın hız sınırına birlikte takılmasınlar.
+  group: nvidia-api-global
+  cancel-in-progress: false
+
+jobs:
+  konu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Git kullanici ayari
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+      - name: Konu onerilerini uret
+        run: python topic_pipeline.py
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
