@@ -72,10 +72,16 @@ def save_photos(cid):
         fid = None
         if m.get("photo"):
             fid = m["photo"][-1]["file_id"]
-            uid = m["photo"][-1]["file_unique_id"]
         elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
-            fid, uid = m["document"]["file_id"], m["document"]["file_unique_id"]
-        if not fid or uid in seen:
+            fid = m["document"]["file_id"]
+        if not fid:
+            continue
+        # update_id'ye göre atla: aynı FOTOĞRAFI (file_unique_id) kullanıcı caption eksik olduğu
+        # için tekrar gönderebilir - bunu dosya içeriğine göre kalıcı olarak yok saymak, düzeltme
+        # amacıyla yapılan yeniden göndermeyi de sessizce görmezden gelir. update_id her mesaj
+        # gönderiminde yenidir, bu yüzden "zaten kaydettik" kontrolünü ona göre yapıyoruz.
+        uid = str(u.get("update_id"))
+        if uid in seen:
             continue
         seen.add(uid)
         cap = (m.get("caption") or "").strip()
