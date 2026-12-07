@@ -143,8 +143,10 @@ def build_prompt(topic, kanal, hazir_dir):
     return system, user
 
 
-def qc(path):
-    """Orijinal kontrol komutunun otomasyon sürümü. (paragraf, hook, karakter, işaret, harita, fotolar)"""
+def qc(path, kanal=None, topic_title=None):
+    """Orijinal kontrol komutunun otomasyon sürümü. (paragraf, hook, karakter, işaret, harita, fotolar)
+    kanal/topic_title verilirse validate_storyboard ile senaryolar ARASI tekrar da kontrol edilir
+    (art arda aynı işaret, son videoyla birebir aynı sahne dizilimi, aynı konu/tema tekrarı)."""
     import video_pipeline as vp
     import harita
     try:
@@ -181,10 +183,18 @@ def qc(path):
     for y in yasak:
         if y in low:
             problems.append(f"yasak klişe: {y}")
+    if kanal and topic_title:
+        try:
+            import validate_storyboard as vs
+            vok, vproblems = vs.check(path, kanal, topic_title)
+            if not vok:
+                problems.append(vproblems)
+        except Exception as e:
+            problems.append(f"validate_storyboard çalışmadı: {e}")
     return (len(problems) == 0), "; ".join(problems)
 
 
-def generate_and_check(system, user, out_path, previous=None, problems=None):
+def generate_and_check(system, user, out_path, previous=None, problems=None, kanal=None, topic_title=None):
     """Nemotron'dan taslak üretir, yazar, qc eder. previous/problems verilirse düzeltme denemesidir.
     NVIDIA kalıcı olarak kullanılamazsa (kredi/kota) nvidia_llm.NvidiaCreditExhausted fırlatır;
     bunu çağıran (main) yakalayıp fallback'e geçer."""
@@ -198,7 +208,7 @@ def generate_and_check(system, user, out_path, previous=None, problems=None):
     content = nvidia_llm.generate(user=user, system=system, max_tokens=16000, temperature=0.8)
     content = re.sub(r"^```[a-z]*\n|\n```$", "", content.strip())
     open(out_path, "w", encoding="utf-8").write(content)
-    ok, problems = qc(out_path)
+    ok, problems = qc(out_path, kanal=kanal, topic_title=topic_title)
     return content, ok, problems
 
 
@@ -225,11 +235,13 @@ def main():
         slug = slugify(topic.get("baslik", "konu"))
         out_path = os.path.join(hazir_dir, f"{nn:02d}-{slug}.md")
 
+        baslik = topic.get("baslik", "")
         try:
-            content, ok, problems = generate_and_check(system, user, out_path)
+            content, ok, problems = generate_and_check(system, user, out_path, kanal=kanal, topic_title=baslik)
             if not ok:
                 # ücretsiz 1 otomatik düzeltme denemesi
-                content, ok, problems = generate_and_check(system, user, out_path, previous=content, problems=problems)
+                content, ok, problems = generate_and_check(
+                    system, user, out_path, previous=content, problems=problems, kanal=kanal, topic_title=baslik)
         except nvidia_llm.NvidiaCreditExhausted as e:
             if os.path.exists(out_path):
                 os.remove(out_path)
@@ -259,9 +271,18 @@ def main():
         topic["durum"] = "tamam"
         topic["senaryo"] = f"{nn:02d}-{slug}"
         json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        try:
+            import validate_storyboard as vs
+            vs.record(out_path, kanal, baslik)
+        except Exception as e:
+            print("validate_storyboard geçmişi güncellenemedi (üretim engellenmedi):", e)
+        commit_files = [secim_path, out_path]
+        tarihce_path = os.path.join(HERE, "assets", "sahne_gecmisi.json")
+        if os.path.exists(tarihce_path):
+            commit_files.append(tarihce_path)
         git_commit_push(
             f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-            [secim_path, out_path],
+            commit_files,
         )
 
         subprocess.run(
