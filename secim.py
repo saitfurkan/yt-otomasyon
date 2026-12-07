@@ -187,12 +187,6 @@ def handle(cid, ups, ad, gp, sdir, pick_re, when_txt):
 
 
 def main():
-    cidf0 = os.path.join(HERE, ".chat", "id")
-    if TOKEN and os.path.exists(cidf0):
-        try:
-            save_photos(open(cidf0).read().strip())
-        except Exception as e:
-            print("fotoğraf kaydı:", e)
     cidf = os.path.join(HERE, ".chat", "id")
     if not (TOKEN and os.path.exists(cidf)):
         print("seçim: sohbet yok")
@@ -206,6 +200,10 @@ def main():
     while True:
         if wait:
             subprocess.run("git pull -q --rebase", shell=True)
+        try:
+            save_photos(cid)
+        except Exception as e:
+            print("fotoğraf kaydı:", e)
         try:
             ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])).get("result", [])
         except Exception as e:
