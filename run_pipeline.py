@@ -320,10 +320,13 @@ def qc(path, kanal=None, topic_title=None):
         problems.append("en az 1 [BAĞ] işareti yok")
     for _, kind, _, items in diagrams:
         if kind in ("harita", "HARİTA"):
-            for it in items:
-                yer = it.split(":")[0]
-                if harita.locate(yer) is None:
-                    problems.append(f"harita'da bulunamayan yer: {yer}")
+            # harita.render_route zaten bulunamayan tek tük yeri atlayıp devam ediyor (en az 2 nokta
+            # kaldıysa sorun yok); qc de aynı toleransla ölçsün — tek bir obskür yer adı yüzünden
+            # koca senaryo "hata"ya düşmesin. Sadece 2'den az yer çözülürse gerçekten sorun var demektir.
+            resolved = [it for it in items if harita.locate(it.split(":")[0]) is not None]
+            if len(resolved) < 2:
+                unresolved = [it.split(":")[0] for it in items if it not in resolved]
+                problems.append(f"haritada yeterli yer bulunamadı (çözülen: {len(resolved)}): {unresolved}")
     leftover = [p for p in paras if "[" in p]
     if leftover:
         problems.append(f"okunacak etiket kalmış: {leftover[:2]}")
@@ -429,6 +432,10 @@ def main():
             topic["durum"] = "hata"
             topic["hata"] = f"Nemotron taslağı 2 denemede de kontrolden geçmedi: {problems}"[:500]
             json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            telegram_say(
+                f"⚠️ [{kanal}] senaryo kontrolden geçmedi, konu 'hata'da bekliyor:\n"
+                f"{baslik}\n\nSorun: {problems}"[:1500]
+            )
             git_commit_push(
                 f"Senaryo kontrolden geçmedi: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
                 [secim_path],
@@ -463,6 +470,10 @@ def main():
         topic["durum"] = "hata"
         topic["hata"] = str(e)[:500]
         json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        telegram_say(
+            f"⚠️ [{kanal}] run_pipeline hata, konu 'hata'da bekliyor:\n"
+            f"{topic.get('baslik', '')}\n\nHata: {e}"[:1500]
+        )
         git_commit_push(
             f"run_pipeline hata: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
             [secim_path],
