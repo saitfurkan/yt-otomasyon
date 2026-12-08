@@ -164,7 +164,7 @@ TR_FEEDS = {
 }
 NOXA_FEEDS = {
     "InSightCrime": "https://insightcrime.org/feed/",
-    "OCCRP": "https://www.occrp.org/en/rss.xml",
+    "OCCRP": "https://www.occrp.org/en/feed",
     "Guardian World": "https://www.theguardian.com/world/rss",
     "BBC World": "http://feeds.bbci.co.uk/news/world/rss.xml",
     # ABD izleyicisiyle dogrudan ilgili (kartel/kacakcilik/dolandiricilik ABD'yi
@@ -422,16 +422,30 @@ def run_mobcog(demo=False):
         text = nvidia_llm.generate(system=system, user=user, max_tokens=2500, temperature=0.8)
     except nvidia_llm.NvidiaCreditExhausted as e:
         nvidia_llm.fallback_alert(f"mobcog konu önerisi: {e}", HERE)
-        print("[mobcog] NVIDIA kredisi/limiti bitti, Claude yedeğine bırakılıyor.")
+        print(f"[mobcog] NVIDIA kredisi/limiti bitti; bu turda konu üretilemedi: {e}")
         return
     except Exception as e:
-        print(f"[mobcog] NVIDIA hatası, Claude yedeğine bırakılıyor: {e}")
+        print(f"[mobcog] NVIDIA hatası; bu turda konu üretilemedi: {e}")
         return
 
     ok, why = validate_mobcog(text, (u1, u2))
     if not ok:
-        print(f"[mobcog] format/olgu kontrolünden geçemedi ({why}), dosya YAZILMADI; Claude yedeği devrede.")
-        return
+        # Tek seferlik, hata geri bildirimli tekrar deneme (run_pipeline.py::qc() ile aynı desen).
+        print(f"[mobcog] format/olgu kontrolünden geçemedi ({why}), tekrar deneniyor.")
+        user_retry = (
+            user
+            + f"\n\nÖNCEKİ DENEMEN ŞU HATAYLA REDDEDİLDİ: {why}\n"
+              "Lütfen bu hatayı düzelterek, kurallara tam uyan listeyi YENİDEN yaz."
+        )
+        try:
+            text = nvidia_llm.generate(system=system, user=user_retry, max_tokens=2500, temperature=0.8)
+        except Exception as e:
+            print(f"[mobcog] tekrar denemede NVIDIA hatası, dosya YAZILMADI: {e}")
+            return
+        ok, why = validate_mobcog(text, (u1, u2))
+        if not ok:
+            print(f"[mobcog] tekrar denemede de format/olgu kontrolünden geçemedi ({why}), dosya YAZILMADI.")
+            return
 
     out_path = next_filename(cfg, demo)
     with open(out_path, "w", encoding="utf-8") as f:
@@ -477,16 +491,30 @@ def run_noxa(demo=False):
         text = nvidia_llm.generate(system=system, user=user, max_tokens=3500, temperature=0.8)
     except nvidia_llm.NvidiaCreditExhausted as e:
         nvidia_llm.fallback_alert(f"noxa konu önerisi: {e}", HERE)
-        print("[noxa] NVIDIA kredisi/limiti bitti, Claude yedeğine bırakılıyor.")
+        print(f"[noxa] NVIDIA kredisi/limiti bitti; bu turda konu üretilemedi: {e}")
         return
     except Exception as e:
-        print(f"[noxa] NVIDIA hatası, Claude yedeğine bırakılıyor: {e}")
+        print(f"[noxa] NVIDIA hatası; bu turda konu üretilemedi: {e}")
         return
 
     ok, why = validate_noxa(text, tur)
     if not ok:
-        print(f"[noxa] format/olgu kontrolünden geçemedi ({why}), dosya YAZILMADI; Claude yedeği devrede.")
-        return
+        # Tek seferlik, hata geri bildirimli tekrar deneme (run_pipeline.py::qc() ile aynı desen).
+        print(f"[noxa] format/olgu kontrolünden geçemedi ({why}), tekrar deneniyor.")
+        user_retry = (
+            user
+            + f"\n\nÖNCEKİ DENEMEN ŞU HATAYLA REDDEDİLDİ: {why}\n"
+              "Lütfen bu hatayı düzelterek, kurallara tam uyan listeyi YENİDEN yaz."
+        )
+        try:
+            text = nvidia_llm.generate(system=system, user=user_retry, max_tokens=3500, temperature=0.8)
+        except Exception as e:
+            print(f"[noxa] tekrar denemede NVIDIA hatası, dosya YAZILMADI: {e}")
+            return
+        ok, why = validate_noxa(text, tur)
+        if not ok:
+            print(f"[noxa] tekrar denemede de format/olgu kontrolünden geçemedi ({why}), dosya YAZILMADI.")
+            return
 
     out_path = next_filename(cfg, demo)
     with open(out_path, "w", encoding="utf-8") as f:

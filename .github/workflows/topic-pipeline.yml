@@ -2,8 +2,9 @@ name: Konu önerileri (ücretsiz Nemotron)
 
 on:
   schedule:
-    # MOB&COG: Pazartesi/Çarşamba/Cuma 10:00 TR ~ 07:00 UTC; Noxa: Salı/Perşembe/Cumartesi
-    - cron: "0 7 * * 1,2,3,4,6"
+    # Her calistirmada hem mobcog hem noxa icin uretim denenir (koddaki main() ikisini de cagirir).
+    # MOB&COG: Pazartesi/Çarşamba/Cuma 10:00 TR ~ 07:00 UTC; Noxa: Salı/Perşembe/Cumartesi; Cuma eskiden atlaniyordu, eklendi.
+    - cron: "0 7 * * 1,2,3,4,5,6"
   workflow_dispatch: {}
 
 permissions:
