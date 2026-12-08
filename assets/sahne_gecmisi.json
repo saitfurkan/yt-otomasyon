@@ -54,5 +54,33 @@
    "çıkınc",
    "öktem"
   ]
+ },
+ {
+  "senaryo": "03-buyuk-hi-k-ye",
+  "kanal": "noxa",
+  "kinds": [
+   "BAG",
+   "AKIS",
+   "IFADE",
+   "BELGE",
+   "ZAMAN"
+  ],
+  "title_tokens": [
+   "bank",
+   "bankan",
+   "bigges",
+   "büyük",
+   "cash",
+   "dolar",
+   "fraud",
+   "histor",
+   "impara",
+   "kasası",
+   "milyar",
+   "minibü",
+   "tons",
+   "truong",
+   "vietna"
+  ]
  }
 ]
