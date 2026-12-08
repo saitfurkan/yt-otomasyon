@@ -411,8 +411,12 @@ def main():
         baslik = topic.get("baslik", "")
         try:
             content, ok, problems = generate_and_check(system, user, out_path, kanal=kanal, topic_title=baslik)
-            if not ok:
-                # ücretsiz 1 otomatik düzeltme denemesi
+            # ücretsiz, toplam 3 deneme: ilk + 2 düzeltme. "yasak klişe" gibi hatalar bazen tek
+            # düzeltmede de tekrarlanabiliyor; ekstra deneme "hata"ya düşüp elle müdahale
+            # gerektiren durumları azaltır.
+            for _ in range(2):
+                if ok:
+                    break
                 content, ok, problems = generate_and_check(
                     system, user, out_path, previous=content, problems=problems, kanal=kanal, topic_title=baslik)
         except nvidia_llm.NvidiaCreditExhausted as e:
@@ -432,12 +436,25 @@ def main():
 
         if not ok:
             os.remove(out_path)
+            deneme = topic.get("deneme_sayisi", 0) + 1
+            topic["deneme_sayisi"] = deneme
+            if deneme < 5:
+                # Kendi kendine iyileşsin: insana haber vermeden "bekliyor"ya dön, bir sonraki
+                # otomatik koşuda (saatlik) baştan, yeni bir taslakla tekrar denensin.
+                topic["durum"] = "bekliyor"
+                topic.pop("hata", None)
+                json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                git_commit_push(
+                    f"Senaryo kontrolden geçmedi (deneme {deneme}/5), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                    [secim_path],
+                )
+                return
             topic["durum"] = "hata"
-            topic["hata"] = f"Nemotron taslağı 2 denemede de kontrolden geçmedi: {problems}"[:500]
+            topic["hata"] = f"Nemotron taslağı {deneme} denemede de kontrolden geçmedi: {problems}"[:500]
             json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             telegram_say(
-                f"⚠️ [{kanal}] senaryo kontrolden geçmedi, konu 'hata'da bekliyor:\n"
-                f"{baslik}\n\nSorun: {problems}"[:1500]
+                f"⚠️ [{kanal}] {deneme} denemede de kontrolden geçemedi, konu 'hata'da bekliyor:\n"
+                f"{baslik}\n\nSon sorun: {problems}"[:1500]
             )
             git_commit_push(
                 f"Senaryo kontrolden geçmedi: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
@@ -470,11 +487,22 @@ def main():
             check=True, cwd=HERE,
         )
     except Exception as e:
+        deneme = topic.get("deneme_sayisi", 0) + 1
+        topic["deneme_sayisi"] = deneme
+        if deneme < 5:
+            topic["durum"] = "bekliyor"
+            topic.pop("hata", None)
+            json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            git_commit_push(
+                f"run_pipeline hata (deneme {deneme}/5), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                [secim_path],
+            )
+            return
         topic["durum"] = "hata"
         topic["hata"] = str(e)[:500]
         json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         telegram_say(
-            f"⚠️ [{kanal}] run_pipeline hata, konu 'hata'da bekliyor:\n"
+            f"⚠️ [{kanal}] {deneme} denemede de başarısız, konu 'hata'da bekliyor:\n"
             f"{topic.get('baslik', '')}\n\nHata: {e}"[:1500]
         )
         git_commit_push(
