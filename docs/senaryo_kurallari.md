@@ -245,8 +245,10 @@ Bu işaretlerin olduğu paragraflar, öğeleri tek tek ve sakin anlatsın; iki i
 ## SADECE ENES TARZI (Furkan, 3 Aralık 2026: "Sadece ENES videolarını incele, kural olarak ekle")
 İncelenen 3 video (Downloads klasöründen, ffmpeg sahne tespiti + ses ölçümü + konuşma dökümü):
 "RUHİ ÇENET'İN VİDEOSU ABD'Yİ KARIŞTIRDI!" (8:34, 5,1 Mn izlenme), "TÜRKİYE - AZERBAYCAN KRİZ BÜYÜYOR!" (11:26),
-"TÜRKİYE ÇETELERE SAVAŞ AÇTI!" (8:38, 1,9 Mn izlenme). Bu bölüm MOB&COG için hem senaryo hem kurgu kuralıdır;
-yukarıdaki kurallarla çelişirse Furkan'ın kendi kuralları (abone çağrısı ortada, sözlü kanal kapanışı yok, sayılar rakamla) geçerli.
+"TÜRKİYE ÇETELERE SAVAŞ AÇTI!" (8:38, 1,9 Mn izlenme). Bu bölüm MOB&COG için bir KURGU/PAKETLEME kuralıdır (tempo, kanca
+yapısı, ekran grafiği, ses miksi, kapak ve başlık formülü); yukarıdaki kurallarla çelişirse Furkan'ın kendi kuralları
+(abone çağrısı ortada, sözlü kanal kapanışı yok, sayılar rakamla) geçerli. ANLATICININ SESİ VE CÜMLE ÜSLUBU bu bölümden
+gelmez: onun tek otoritesi `docs/anlatim_dna.md`'dir (bkz. aşağıdaki Modül 3, "Anlatım dili").
 
 ### 1. Kurgu temposu (ölçülen)
 - Ortalama plan süresi 2,6-3,8 sn, medyan 2,5-3,1 sn. Videoda toplam 160-190 kesme. Kural: **her 2,5-3 sn'de bir görüntü değişsin**,
@@ -269,13 +271,12 @@ yukarıdaki kurallarla çelişirse Furkan'ın kendi kuralları (abone çağrıs�
 - Kancada her kanıt cümlesi bir sonraki soruya köprü olsun; izleyiciye "bugün görünmeyen tarafı konuşacağız" sözü verilsin.
 
 ### 3. Anlatım dili
-- Kısa, bildirme kipinde cümleler; çoğu 5-12 kelime. Rakam bolca ve hep rakamla: "75 bin dolar", "%236,4", "13.000 km öteden".
-- Dönüş kelimeleri: "Fakat", "Ancak", "İşte", "Daha ilginç olanı", "Yani ortada çok basit bir hikâye var."
-- Gövde sonunda "iddia → gerçek" kontrolü: dolaşan iddiaları tek tek sayıp her birine "doğru / eksik / yanlış" der (ör. "İkinci iddia: X. Şirketin sponsor olduğu doğru. Ama bu videoda yok.").
-  MOB&COG'da kulaktan dolma bilgiler bölümüyle aynı mantık: etiketle, sonra doğrula.
-- Bitiş: tek cümlelik özet hüküm ("Yeni bir gerçeklik yaratmadı; yıllardır orada duran bir gerçekliği görünür kıldı.") + izleyiciye
-  tartışma sorusu ("Türkiye bu konuyu nasıl çözmeli? Yorumlarda tartışalım."). Enes "Yarın görüşmek üzere, hoşça kalın" ile kapatır;
-  **MOB&COG bunu almaz** (Furkan'ın kuralı: sözlü kapanış yok, abone çağrısı ortada, sonda MOB&COG yazısı siyahtan belirir).
+Bu kanalın anlatıcı sesi, cümle kuruluşu ve geçiş dili ARTIK ENES'TEN DEĞİL, `docs/anlatim_dna.md`'den gelir — o dosya
+tek otoritedir, burada Enes'e özgü cümle/geçiş kalıbı tutulmaz. Enes videolarından alınan ve geçerliliğini koruyan tek
+iki yapısal nokta (cümle üslubu DEĞİL, içerik yapısı):
+- Gövdede, dolaşan iddiaları tek tek değerlendiren bir bölüm olabilir (bkz. yukarıdaki "KULAKTAN DOLMA ÖNEMLİ BİLGİLER").
+- Enes "Yarın görüşmek üzere, hoşça kalın" gibi sözlü bir kapanışla biter; **MOB&COG bunu almaz** (Furkan'ın kuralı: sözlü
+  kapanış yok, abone çağrısı ortada, sonda MOB&COG yazısı siyahtan belirir).
 
 ### 4. Ekrandaki yazı ve grafik dili
 - **Tek kelime/tek ibare altyazısı:** Ekranda tüm cümle değil, söylenen anahtar ibare çıkar ("bu tablo", "tersine döndü", "zorunlu değildi").

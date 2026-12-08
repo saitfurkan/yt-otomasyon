@@ -234,6 +234,7 @@ def telegram_intake():
 
 def build_prompt(topic, kanal, hazir_dir):
     ana_prompt = open(os.path.join(HERE, "docs", "ana_prompt.md"), encoding="utf-8").read()
+    anlatim_dna = open(os.path.join(HERE, "docs", "anlatim_dna.md"), encoding="utf-8").read()
     kurallar = open(os.path.join(HERE, "docs", "senaryo_kurallari.md"), encoding="utf-8").read()
     kurallar_bolumu = kurallar
     if kanal == "noxa":
@@ -253,6 +254,8 @@ def build_prompt(topic, kanal, hazir_dir):
 
     system = (
         ana_prompt
+        + "\n\n---\n\n"
+        + anlatim_dna
         + "\n\n---\n\n"
         + kurallar_bolumu
         + "\n\n---\n\nAŞAĞIDA SON 3 SENARYO ÖRNEĞİ VAR; AÇILIŞ KALIBINI, BENZETMEYİ, GEÇİŞ CÜMLELERİNİ "
