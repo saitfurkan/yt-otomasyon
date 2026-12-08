@@ -47,6 +47,8 @@ ALIAS = {
     "ekvador": (-1.8, -78.2), "guayaquil": (-2.19, -79.89), "dubai'deki": (25.23, 55.28),
     "cayman ıslands": (19.32, -81.24), "cayman adaları": (19.32, -81.24), "thu thiem": (10.79, 106.73),
     "ho chi minh city": (10.78, 106.69), "saigon": (10.78, 106.69), "hanoi": (21.03, 105.85),
+    "district 1": (10.776, 106.701), "district 7": (10.734, 106.722), "thu duc": (10.850, 106.771),
+    "tortola": (18.43, -64.62),
 }
 
 
