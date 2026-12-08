@@ -306,12 +306,15 @@ def qc(path, kanal=None, topic_title=None):
         return False, f"parse_script hatası: {e}"
     chars = sum(len(x) for x in paras)
     problems = []
-    if not (16 <= len(paras) <= 24):
-        problems.append(f"paragraf sayısı {len(paras)} (beklenen 16-24)")
+    # Furkan talebi: paragraf/karakter sayısı doğal çıktığı kadar olsun, sabit bir pencereye
+    # zorlanmasın; yalnızca gerçekten bozuk/çok kısa bir taslağı (örn. yarıda kesilmiş) eleyecek
+    # gevşek bir taban bırakıyoruz.
+    if len(paras) < 8:
+        problems.append(f"paragraf sayısı {len(paras)} (çok kısa, en az 8 bekleniyor)")
     if hook_n != 1:
         problems.append(f"hook_n {hook_n} (beklenen 1)")
-    if not (7000 <= chars <= 12000):
-        problems.append(f"karakter {chars} (beklenen 7000-12000)")
+    if chars < 3000:
+        problems.append(f"karakter {chars} (çok kısa, en az 3000 bekleniyor)")
     diagrams = vp.parse_diagrams(path)
     kinds = {k for _, k, _, _ in diagrams}
     if len(kinds) < 4:

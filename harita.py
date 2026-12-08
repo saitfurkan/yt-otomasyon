@@ -5,6 +5,7 @@ Belgesel kanallarındaki (Johnny Harris, Vox tarzı) rota haritalarının sade b
 import json
 import math
 import os
+import re
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -48,7 +49,7 @@ ALIAS = {
     "cayman ıslands": (19.32, -81.24), "cayman adaları": (19.32, -81.24), "thu thiem": (10.79, 106.73),
     "ho chi minh city": (10.78, 106.69), "saigon": (10.78, 106.69), "hanoi": (21.03, 105.85),
     "district 1": (10.776, 106.701), "district 7": (10.734, 106.722), "thu duc": (10.850, 106.771),
-    "tortola": (18.43, -64.62),
+    "tortola": (18.43, -64.62), "silivri": (41.07, 28.25),
 }
 
 
@@ -78,7 +79,10 @@ def _UP(t):
 
 
 def locate(name):
-    """Yer adını (enlem, boylam)'a çevirir; bulunamazsa None."""
+    """Yer adını (enlem, boylam)'a çevirir; bulunamazsa None.
+    'Fatih (İstanbul)' / 'Sofya (Bulgaristan)' gibi parantezli ek açıklamalı adlarda tam ad
+    bulunamazsa, sırayla parantez öncesi esas adı ve parantez içindeki (genelde üst bağlam:
+    şehir ya da ülke) adı dener — biri çözülürse en azından yaklaşık bir nokta elde edilir."""
     key = _n(name)
     for k in (key, key.split("'")[0]):
         if k in ALIAS:
@@ -95,6 +99,14 @@ def locate(name):
     for c in countries:
         if _ascii(c["ad"]) == a or _ascii(c["en"]) == a:
             return (c["ly"], c["lx"])
+    m = re.match(r"^(.*?)\s*\(([^)]*)\)\s*$", name.strip())
+    if m:
+        base, paren = m.group(1).strip(), m.group(2).strip()
+        for cand in (base, paren):
+            if cand and _n(cand) != key:
+                r = locate(cand)
+                if r is not None:
+                    return r
     return None
 
 
