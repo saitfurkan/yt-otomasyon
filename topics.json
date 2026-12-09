@@ -1,457 +1,418 @@
 {
-  "generated": "2026-12-02 04:01 UTC",
+  "generated": "2026-12-09 02:55 UTC",
   "errors": [
+    "BirGün: HTTP Error 403: Forbidden",
     "T24: syntax error: line 1, column 0"
   ],
   "selected": {
-    "score": 31,
-    "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
+    "score": 30,
+    "title": "Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında",
     "sources": [
+      "CNN Türk",
+      "Cumhuriyet",
       "Hürriyet",
-      "NTV",
+      "Medyascope",
       "Sözcü"
     ],
     "links": [
       {
-        "source": "NTV",
-        "url": "https://www.ntv.com.tr/turkiye/17-ilde-siber-suc-operasyonu-233-supheli-tutuklandi-1753437",
-        "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
-        "summary": "Siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüpheli yakalandı. Şüphelilerden 233'ü tutuklandı. İçişleri Bakanlığı, siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüphelinin yakalandığını açıkladı. Bakanlığın sosyal medya hesabından yapılan açıklamaya göre operasyonlar, Emniyet Genel Müdürlüğü Siber Suçlarla Mücadele Daire Başkanlığı, Mali Suçları Araştırma Kurulu (MASAK) ve Cumhuriyet başsavcılıkları"
-      },
-      {
-        "source": "Hürriyet",
-        "url": "https://www.hurriyet.com.tr/gundem/6-ilde-uyusturucu-operasyonu-26-supheli-gozaltina-alindi-43397154",
-        "title": "6 ilde uyuşturucu operasyonu: 26 şüpheli gözaltına alındı",
-        "summary": ""
+        "source": "Medyascope",
+        "url": "https://medyascope.tv/2026/12/08/futbolda-yasadisi-bahis-ve-sike-operasyonu-55-kisi-gozaltinda/",
+        "title": "Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında",
+        "summary": "Futbolda \"yasadışı bahis\", \"şike\" ve \"kara para aklama\" iddialarına yönelik operasyon kapsamında toplam 55 kişi gözaltına alındı. Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında Medyascope"
       },
       {
         "source": "Sözcü",
-        "url": "https://www.sozcu.com.tr/mugla-da-uyusturucu-operasyonu-8-supheli-tutuklandi-p385981",
-        "title": "Muğla’da uyuşturucu operasyonu: 8 şüpheli tutuklandı",
+        "url": "https://www.sozcu.com.tr/futbolda-bahis-ve-sike-operasyonu-8-aralik-2026-p387925",
+        "title": "Futbolda 'bahis' ve 'şike' operasyonu! 4 hakem ve 19 futbolcu gözaltında",
         "summary": ""
       },
       {
+        "source": "Cumhuriyet",
+        "url": "https://www.cumhuriyet.com.tr/spor/25-ilde-yasadisi-bahis-operasyonu-19-u-futbolcu-5-i-hakem-56-gozalti-2563216",
+        "title": "25 ilde yasadışı bahis operasyonu: 19’u futbolcu 5’i hakem 56 gözaltı!",
+        "summary": "Mersin Cumhuriyet Başsavcılığı koordinesinde jandarma ekiplerinin 25 ilde eş zamanlı gerçekleştirdiği yasadışı bahis operasyonunda 56 şüpheli gözaltına alındı. Gözaltına alınanlar arasında Süper Lig dahil diğer liglerdeki takımlarda yer alan 19 futbolcu ile atkif görev alan 5 hakemin de olduğu öğrenildi."
+      },
+      {
         "source": "Hürriyet",
-        "url": "https://www.hurriyet.com.tr/gundem/siber-suclarla-mucadele-operasyonlari-368-supheli-yakalandi-43397027",
-        "title": "Siber suçlarla mücadele operasyonları: 368 şüpheli yakalandı",
+        "url": "https://www.hurriyet.com.tr/gundem/25-ilde-yasadisi-bahis-operasyonu-19u-futbolcu-5i-hakem-56-gozalti-43407021",
+        "title": "25 ilde yasadışı bahis operasyonu: 19’u futbolcu 5’i hakem 56 gözaltı",
         "summary": ""
+      },
+      {
+        "source": "CNN Türk",
+        "url": "https://www.cnnturk.com/yerel-haberler/mersin/mersin-merkezli-yasadisi-bahis-operasyonu-hakem-ve-futbolcularin-da-aralarinda-bulundugu-55-gozalti-3504210",
+        "title": "Mersin merkezli yasadışı bahis operasyonu; hakem ve futbolcuların da aralarında bulunduğu 55 gözaltı",
+        "summary": "Mersin merkezli yasadışı bahis operasyonu; hakem ve futbolcuların da aralarında bulunduğu 55 gözaltı"
       }
     ],
     "reasons": [
-      "suç:+12",
-      "para:+1",
-      "güç:+9",
+      "suç:+18",
       "rakam:+1"
     ],
     "sensitive": false,
     "single_source": false,
-    "newest": "2026-12-01T23:02:51+03:00"
+    "newest": "2026-12-09T02:30:40+00:00"
   },
   "topics": [
     {
-      "score": 31,
-      "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
+      "score": 30,
+      "title": "Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında",
+      "sources": [
+        "CNN Türk",
+        "Cumhuriyet",
+        "Hürriyet",
+        "Medyascope",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "Medyascope",
+          "url": "https://medyascope.tv/2026/12/08/futbolda-yasadisi-bahis-ve-sike-operasyonu-55-kisi-gozaltinda/",
+          "title": "Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında",
+          "summary": "Futbolda \"yasadışı bahis\", \"şike\" ve \"kara para aklama\" iddialarına yönelik operasyon kapsamında toplam 55 kişi gözaltına alındı. Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında Medyascope"
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/futbolda-bahis-ve-sike-operasyonu-8-aralik-2026-p387925",
+          "title": "Futbolda 'bahis' ve 'şike' operasyonu! 4 hakem ve 19 futbolcu gözaltında",
+          "summary": ""
+        },
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/spor/25-ilde-yasadisi-bahis-operasyonu-19-u-futbolcu-5-i-hakem-56-gozalti-2563216",
+          "title": "25 ilde yasadışı bahis operasyonu: 19’u futbolcu 5’i hakem 56 gözaltı!",
+          "summary": "Mersin Cumhuriyet Başsavcılığı koordinesinde jandarma ekiplerinin 25 ilde eş zamanlı gerçekleştirdiği yasadışı bahis operasyonunda 56 şüpheli gözaltına alındı. Gözaltına alınanlar arasında Süper Lig dahil diğer liglerdeki takımlarda yer alan 19 futbolcu ile atkif görev alan 5 hakemin de olduğu öğrenildi."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/25-ilde-yasadisi-bahis-operasyonu-19u-futbolcu-5i-hakem-56-gozalti-43407021",
+          "title": "25 ilde yasadışı bahis operasyonu: 19’u futbolcu 5’i hakem 56 gözaltı",
+          "summary": ""
+        },
+        {
+          "source": "CNN Türk",
+          "url": "https://www.cnnturk.com/yerel-haberler/mersin/mersin-merkezli-yasadisi-bahis-operasyonu-hakem-ve-futbolcularin-da-aralarinda-bulundugu-55-gozalti-3504210",
+          "title": "Mersin merkezli yasadışı bahis operasyonu; hakem ve futbolcuların da aralarında bulunduğu 55 gözaltı",
+          "summary": "Mersin merkezli yasadışı bahis operasyonu; hakem ve futbolcuların da aralarında bulunduğu 55 gözaltı"
+        }
+      ],
+      "reasons": [
+        "suç:+18",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-09T02:30:40+00:00"
+    },
+    {
+      "score": 29,
+      "title": "19 ilde dolandırıcılık operasyonu: 33 gözaltı",
+      "sources": [
+        "CNN Türk",
+        "Habertürk",
+        "Hürriyet",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/turkiye/19-ilde-dolandiricilik-operasyonu-33-gozalti-965877.html",
+          "title": "19 ilde dolandırıcılık operasyonu: 33 gözaltı",
+          "summary": "Ankara merkezli yürütülen nitelikli dolandırıcılık ve suçtan kaynaklanan mal varlığı değerlerini aklama soruşturması kapsamında 19 ilde gerçekleştirilen eş zamanlı operasyonlarda 33 şüpheli gözaltına alındı."
+        },
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/turkiye/istanbulda-cagri-merkezli-dolandiriciliga-operasyon-16-gozalti-965853.html",
+          "title": "İstanbul'da çağrı merkezli dolandırıcılığa operasyon: 16 gözaltı",
+          "summary": "İstanbul'da çağrı merkezi kurarak kendilerini bankacı, avukat ve icra dairesi görevlisi olarak tanıtarak dolandırıcılık yaptıkları belirlenen 16 şüpheli gözaltına alındı."
+        },
+        {
+          "source": "CNN Türk",
+          "url": "https://www.cnnturk.com/yerel-haberler/mersin/akdeniz/mersin-merkezli-15-ilde-dolandiricilik-sebekesine-operasyonu-20-gozalti-3504213",
+          "title": "Mersin merkezli 15 ilde dolandırıcılık şebekesine operasyonu: 20 gözaltı",
+          "summary": "Mersin merkezli 15 ilde dolandırıcılık şebekesine operasyonu: 20 gözaltı"
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/ankara-merkezli-dolandiricilik-operasyonu-33-gozalti-3933347",
+          "title": "19 ilde dolandırıcılık operasyonu: 33 gözaltı",
+          "summary": ""
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/mersinde-270-kisiyi-dolandiran-sebekeye-operasyon-11-gozalti-43407042",
+          "title": "Mersin'de 270 kişiyi dolandıran şebekeye operasyon: 11 gözaltı",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+15",
+        "para:+2",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-09T02:30:35+00:00"
+    },
+    {
+      "score": 20,
+      "title": "Bakımevinde hayatını kaybetmişti. Umut Erol'un yeni görüntüleri ortaya çıktı",
+      "sources": [
+        "NTV"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/bakimevinde-hayatini-kaybetmisti-umut-erolun-yeni-goruntuleri-ortaya-cikti-1754558",
+          "title": "Bakımevinde hayatını kaybetmişti. Umut Erol'un yeni görüntüleri ortaya çıktı",
+          "summary": "Konya'da bir bakımevinde özel gereksinimli Umut Erol'un hayatını kaybetmeden önce annesini son kez gördüğü anların videosu ortaya çıktı. Konya'da özel bakıma gereksinim duyan 16 yaşındaki Umut Erol, bakım merkezinde kötü muameleye maruz bırakıldı ve yaşamını yitirdi. Bugün toprağa verilen Umut Erol'un annesiyle son kez kucaklaştığı anların videosu sosyal medyada paylaşıldı. Görüntülerde çocuğun annesine sarılıp güldüğü, annesinin de oğlunu öptüğü anlar yer aldı. Erol çiftinin 16 yaşındaki çocukl"
+        }
+      ],
+      "reasons": [
+        "suç:+13",
+        "güç:+2",
+        "merak:+3"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-08T17:07:15+03:00"
+    },
+    {
+      "score": 20,
+      "title": "Yaşlı çifti öldüren sanığa 2 kez ağırlaştırılmış müebbet istemi",
+      "sources": [
+        "Cumhuriyet"
+      ],
+      "links": [
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/yasli-cifti-olduren-saniga-2-kez-agirlastirilmis-muebbet-istemi-2563195",
+          "title": "Yaşlı çifti öldüren sanığa 2 kez ağırlaştırılmış müebbet istemi",
+          "summary": "Aydın'ın Efeler ilçesinde, evde bıçaklanarak öldürülmüş halde bulunan Turgut (88) ve Nuran Çakaloğlu (79) çiftinin cinayet şüphelisi olarak gözaltına alınıp tutuklanan Suriyeli hurdacı Şadi Hafız (39) hakkında, 2 kez ağırlaştırılmış müebbet hapis ve 36 yıla kadar hapis cezası istemiyle iddianame hazırlandı. İddianame Aydın 2. Ağır Ceza Mahkemesi tarafından kabul edildi."
+        }
+      ],
+      "reasons": [
+        "suç:+18"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-08T19:53:00+03:00"
+    },
+    {
+      "score": 19,
+      "title": "İBB Genel Sekreteri Volkan Demir gözaltına alındı… İmamoğlu’dan tepki: ‘Algı oyunlarınız batsın’",
+      "sources": [
+        "Cumhuriyet",
+        "Euronews TR"
+      ],
+      "links": [
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/ibb-genel-sekreteri-volkan-demir-gozaltina-alindi-imamoglu-dan-tepki-algi-oyunlariniz-batsin-2563206",
+          "title": "İBB Genel Sekreteri Volkan Demir gözaltına alındı… İmamoğlu’dan tepki: ‘Algı oyunlarınız batsın’",
+          "summary": "İBB Genel Sekreteri Prof. Dr. Volkan Demir'in gözaltına alınması ve iBB'ye dönük yeni operasyonun ardından tutuklu İBB Başkanı ve cumhurbaşkanı adayı Ekrem İmamoğlu tepki gösterdi. İmamoğlu, iktidara, “Fon vurgununda BDDK Başkanı için soruşturma izni isteyenler, hala ifadeye bile çağırmayanlar, konu İBB ya da Ekrem İmamoğlu olunca baskın yapıyor, gözaltına alıyor. Algı oyunlarınız batsın. Siyasetiniz batsın” diye seslendi."
+        },
+        {
+          "source": "Euronews TR",
+          "url": "https://tr.euronews.com/2026/12/08/ibb-genel-sekreteri-volkan-demir-dahil-32-kisi-hakkinda-gozalti-karari",
+          "title": "İBB Genel Sekreteri Volkan Demir dahil 32 kişi hakkında gözaltı kararı",
+          "summary": "İstanbul Cumhuriyet Başsavcılığı'na göre, şüphelilerden 20'si gözaltına alındı. Altı şüphelinin hâlihazırda cezaevinde bulunduğu, diğer altı kişinin yakalanması için ise çalışmaların devam ettiği belirtildi. Demir'in sabah saatlerinde evinde gözaltına alındığı bildirildi."
+        }
+      ],
+      "reasons": [
+        "suç:+8",
+        "para:+6"
+      ],
+      "sensitive": true,
+      "single_source": false,
+      "newest": "2026-12-08T20:53:00+03:00"
+    },
+    {
+      "score": 18,
+      "title": "Arzu'nun katledildiği makaslı vahşetin cezası belli oldu",
       "sources": [
         "Hürriyet",
+        "NTV"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/arzunun-katledildigi-makasli-vahsetin-cezasi-belli-oldu-1754544",
+          "title": "Arzu'nun katledildiği makaslı vahşetin cezası belli oldu",
+          "summary": "Bursa'da birlikte yaşadığı Arzu Khalılova'yı 146 makas darbesiyle öldüren Salican Mehmet, ağırlaştırılmış müebbet hapis cezasına çarptırıldı. Bursa'da dini nikahla birlikte yaşadığı 2 çocuğunun annesi Rusya vatandaşı Arzu Khalılova’yı (20), 72'si tek başına ölümcül olmak üzere 146 makas darbesiyle öldüren Azerbaycan uyruklu Salican Mehmet'in (28) tutuklu yargılandığı davada karar açıklandı. Olay 3 Kasım 2025'te saat 15.00 sıralarında Yıldırım ilçesi Değirmenlikızık Mahallesi 2’nci Birol Sokak’ta"
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/vahsetin-cezasi-belli-oldu-iki-cocugunun-annesini-makasla-katleden-saniga-en-agir-ceza-43406532",
+          "title": "Vahşetin cezası belli oldu: İki çocuğunun annesini makasla katleden sanığa en ağır ceza",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+9",
+        "güç:+3",
+        "merak:+1"
+      ],
+      "sensitive": true,
+      "single_source": false,
+      "newest": "2026-12-08T14:57:31+03:00"
+    },
+    {
+      "score": 16,
+      "title": "Türk ve Gürcü emniyet güçlerinden ortak operasyon: 19 şüpheli yakalandı",
+      "sources": [
+        "Habertürk",
+        "Sözcü",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/gundem/turk-ve-gurcu-emniyet-guclerinden-ortak-operasyon-19-supheli-yakalandi-965854.html",
+          "title": "Türk ve Gürcü emniyet güçlerinden ortak operasyon: 19 şüpheli yakalandı",
+          "summary": "İçişleri Bakanı Mustafa Çiftçi, Türk ve Gürcü emniyet güçlerinin Gürcistan'da düzenlediği ortak operasyonda, yeni nesil suç örgütleri kapsamında ve çeşitli suçlardan aranan 8'i kırmızı bültenli toplam 19 şüphelinin yakalandığını açıkladı."
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/son-dakika-gurcistanda-ortak-operasyon-19-kisi-yakalandi-3933285",
+          "title": "Gürcistan’da ortak operasyon: 19 kişi yakalandı",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/turk-ve-gurcu-polisinden-ortak-operasyon-kirmizi-bultenle-aranan-8-isim-dahil-19-kisi-yakalandi-p387847",
+          "title": "Türk ve Gürcü polisinden ortak operasyon: Kırmızı bültenle aranan 8 isim dahil 19 kişi yakalandı!",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+5",
+        "güç:+2",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-08T13:51:06+00:00"
+    },
+    {
+      "score": 15,
+      "title": "Kadıköy’de 14 katlı binada yangın! 23 kişi tahliye edildi",
+      "sources": [
+        "Milliyet",
         "NTV",
         "Sözcü"
       ],
       "links": [
         {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/17-ilde-siber-suc-operasyonu-233-supheli-tutuklandi-1753437",
-          "title": "17 ilde siber suç operasyonu. 233 şüpheli tutuklandı",
-          "summary": "Siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüpheli yakalandı. Şüphelilerden 233'ü tutuklandı. İçişleri Bakanlığı, siber suçlarla mücadele kapsamında son beş günde düzenlenen 17 il merkezli operasyonlarda 368 şüphelinin yakalandığını açıkladı. Bakanlığın sosyal medya hesabından yapılan açıklamaya göre operasyonlar, Emniyet Genel Müdürlüğü Siber Suçlarla Mücadele Daire Başkanlığı, Mali Suçları Araştırma Kurulu (MASAK) ve Cumhuriyet başsavcılıkları"
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/gundem/kadikoyde-14-katli-binada-yangin-23-kisi-tahliye-edildi-7717761",
+          "title": "Kadıköy’de 14 katlı binada yangın! 23 kişi tahliye edildi",
+          "summary": "Yangın, saat 03.00 sıralarında Erenköy Mahallesi Tellikavak Sokak’ta bir sitedeki 14 katlı binanın 8’inci katında çıktı. Henüz bilinmeyen nedenle çıkan yangında alevler, dairenin bir odasını ve balkonunu sardı. Alevlerin binanın dış cephesine de sıçradığı görüldü. İhbar üzerine adrese itfaiye, sağlık ve polis ekipleri sevk edildi. İtfaiye ekipleri, binada mahsur kalan 23 kişiyi tahliye etti. Sağlık ekipleri, üst katlarda oturan ve dumandan etkilenen 2 kişiye ambulansta ayakta müdahale etti. İtfa"
         },
         {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/6-ilde-uyusturucu-operasyonu-26-supheli-gozaltina-alindi-43397154",
-          "title": "6 ilde uyuşturucu operasyonu: 26 şüpheli gözaltına alındı",
-          "summary": ""
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/kadikoyde-14-katli-binada-yangin-23-kisi-tahliye-edildi-1754594",
+          "title": "Kadıköy’de 14 katlı binada yangın. 23 kişi tahliye edildi",
+          "summary": "Kadıköy’de 14 katlı binanın 8’inci katında yangın çıktı. Yangına müdahale eden itfaiye ekipleri, binada mahsur kalan 23 kişiyi tahliye etti. Erenköy Mahallesi Tellikavak Sokak'ta bulunan site içindeki 14 katlı apartmanın 8. katında henüz belirlenemeyen nedenle yangın çıktı. Kısa sürede büyüyen yangın 8. kattaki dairenin bir odasını ve balkonunu tamamen sardı. Dış cephesi de yanmaya başlayan binadan yükselen alevlerin metrelerce yukarı çıktığı görüldü. İhbar üzerine belirtilen adrese itfaiye, pol"
         },
         {
           "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/mugla-da-uyusturucu-operasyonu-8-supheli-tutuklandi-p385981",
-          "title": "Muğla’da uyuşturucu operasyonu: 8 şüpheli tutuklandı",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/siber-suclarla-mucadele-operasyonlari-368-supheli-yakalandi-43397027",
-          "title": "Siber suçlarla mücadele operasyonları: 368 şüpheli yakalandı",
+          "url": "https://www.sozcu.com.tr/kadikoyde-14-katli-apartmanda-yangin-23-kisi-tahliye-edildi-p387969",
+          "title": "Kadıköy'de 14 katlı apartmanda yangın: 23 kişi tahliye edildi",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+12",
-        "para:+1",
-        "güç:+9",
+        "suç:+4",
+        "güç:+1",
+        "merak:+1",
         "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-12-01T23:02:51+03:00"
+      "newest": "2026-12-09T02:27:25+00:00"
     },
     {
-      "score": 29,
-      "title": "Gülistan Doku soruşturmasında Tuncay Sonel'in para trafiği dosyada",
+      "score": 15,
+      "title": "Sakarya'da sebze ve meyve halinde yangın",
       "sources": [
-        "NTV"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/galeri-gulistan-doku-sorusturmasinda-tuncay-sonelin-para-trafigi-dosyada-1753474",
-          "title": "Gülistan Doku soruşturmasında Tuncay Sonel'in para trafiği dosyada",
-          "summary": "Tunceli'de kaybolan üniversite öğrencisi Gülistan Doku ile ilgili soruşturmada dönemin valisi tutuklu Tuncay Sonel'in banka hesaplarında 62 milyon liralık işlem yapıldığı belirlendi. 21 yaşındaki Gülistan Doku'nun kayboluşuyla ilgili sır perdesi, altı yıl süren sessizliğin ardından aralanmaya başladı. Artık “cinayet” soruşturması olarak ele alınan dosyayla ilgili yeni gelişme yaşandı. PARA TRAFİĞİ DOSYADA Davanın tutuklanan sanıklarının mali hesapları incelendi. Mali Suçları Araştırma Kurulu (MA"
-        }
-      ],
-      "reasons": [
-        "suç:+23",
-        "para:+3",
-        "güç:+6",
-        "merak:+3",
-        "gürültü:-8"
-      ],
-      "sensitive": false,
-      "single_source": true,
-      "newest": "2026-12-01T14:08:38+03:00"
-    },
-    {
-      "score": 25,
-      "title": "Sahte yeşil pasaport operasyonu: 11 gözaltı",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet",
-        "Habertürk",
-        "Hürriyet",
+        "CNN Türk",
+        "Milliyet",
         "Sözcü"
       ],
       "links": [
         {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/sahte-yesil-pasaport-operasyonu-11-gozalti-2561165",
-          "title": "Sahte yeşil pasaport operasyonu: 11 gözaltı",
-          "summary": "Ankara Cumhuriyet Başsavcılığınca, sahte belgelerle yeşil pasaport alındığının tespit edilmesi üzerine 40 kişi hakkında 'Resmi belgede sahtecilik' ve 'Nitelikli dolandırıcılık' suçlarından başlatılan soruşturma kapsamında, sahte belgelerin düzenlenmesi ve pasaport temin edilmesi sürecini organize ettikleri değerlendirilen 11 şüpheli gözaltına alındı."
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/gundem/sakaryada-sebze-ve-meyve-halinde-yangin-7717608",
+          "title": "Sakarya'da sebze ve meyve halinde yangın",
+          "summary": "Sakarya’nın Arifiye ilçesinde bulunan Sakarya Büyükşehir Belediyesi Sebze ve Meyve Hali’nde saat 23.00 sıralarında henüz bilinmeyen nedenle yangın çıktı. İhbar üzerine olay yerine Sakarya Büyükşehir Belediyesi itfaiye ekipleri sevk edildi. Yangına 8 araç ve 21 personelle müdahale eden ekipler, yaklaşık 1 saat süren çalışmanın ardından alevleri kontrol altına aldı. Yangın bölgesinde soğutma çalışmaları sürerken, çıkış nedeninin belirlenmesi için inceleme başlatıldı. Rize'deki cinayette tüyler ürp"
         },
         {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/ankarada-yesil-pasaport-operasyonu-11-kisi-gozaltina-alindi-749547",
-          "title": "Ankara’da yeşil pasaport' operasyonu: 11 kişi gözaltına alındı",
-          "summary": "Ankara Cumhuriyet Başsavcılığı tarafından yürütülen sahte belgeyle yeşil pasaport soruşturması kapsamında düzenlenen operasyonda 11 kişi gözaltına alındı."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/ankara-cumhuriyet-bassavciligi-duyurdu-sahte-yesil-pasaport-sorusturmasinda-11-supheli-gozaltinda-43397806",
-          "title": "Ankara’da 'sahte belgeyle yeşil pasaport' operasyonu: 11 şüpheli gözaltında",
-          "summary": ""
+          "source": "CNN Türk",
+          "url": "https://www.cnnturk.com/turkiye/sakaryada-sebze-ve-meyve-halinde-yangin-3504115",
+          "title": "Sakarya'da sebze ve meyve halinde yangın",
+          "summary": "Sakarya’nın Arifiye ilçesindeki Sebze ve Meyve Hali’nde çıkan yangın, itfaiye ekiplerinin yaklaşık 1 saatlik çalışmasıyla kontrol altına alındı."
         },
         {
           "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/sahte-belgelerle-yesil-pasaport-aldilar-11-supheli-gozaltina-alindi-p385959",
-          "title": "Sahte belgelerle yeşil pasaport aldılar: 11 şüpheli gözaltına alındı",
-          "summary": ""
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/ankara-da-sahte-belgelerle-yesil-pasaport-alinmasini-organize-eden-11-supheli-yakalandi-3931590",
-          "title": "Sahte yeşil pasaport operasyonu",
+          "url": "https://www.sozcu.com.tr/sakaryada-sebze-ve-meyve-halinde-yangin-p387956",
+          "title": "Sakarya'da sebze ve meyve halinde yangın",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+11",
-        "güç:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-01T20:50:11+03:00"
-    },
-    {
-      "score": 23,
-      "title": "Fon soruşturması: 3 kişiye tutuklama talebi istendi",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet",
-        "Habertürk",
-        "Hürriyet",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/fon-sorusturmasi-3-kisiye-tutuklama-talebi-istendi-749469",
-          "title": "Fon soruşturması: 3 kişiye tutuklama talebi istendi",
-          "summary": "İstanbul Cumhuriyet Başsavcılığı tarafından sermaye piyasasına yönelik yürütülen fon soruşturma kapsamında gözaltına alınan 13 kişi adliyeye sevk edildi. Savcılıktaki ifade işlemleri tamamlanan şüphelilerden 3'ü tutuklama, 10'u ise adli kontrol talebiyle nöbetçi sulh ceza hakimliğine sevk edildi."
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/fon-sorusturmasinda-gozaltina-alinan-13-supheliden-3-une-tutuklama-talebi-2561166",
-          "title": "Fon soruşturmasında gözaltına alınan 13 şüpheliden 3'üne tutuklama talebi",
-          "summary": "Sermaye piyasalarındaki işlemlere ilişkin yürütülen fon soruşturmasında gözaltına alınan 13 şüphelinin emniyet işlemleri tamamlandı. Şüphelilerden 3'ü tutuklama, 10'u adli kontrol talebiyle hakimliğe sevk edildi."
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/turkiye/fon-sorusturmasinda-gozaltina-alinan-3-kisiye-tutuklama-talebi-965077.html",
-          "title": "Fon soruşturmasında gözaltına alınan 3 kişiye tutuklama talebi",
-          "summary": "Sermaye piyasalarında gerçekleştirilen işlemlere ilişkin yürütülen fon soruşturması kapsamında gözaltına alınan 13 şüpheliden 3'ü tutuklama talebiyle sulh ceza hakimliğine sevk edildi."
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/fon-sorusturmasinda-3-tutuklama-talebi-3931589",
-          "title": "Fon soruşturmasında 3 tutuklama talebi",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/sermaye-piyasasi-sorusturmasi-3-supheliye-tutuklama-talebi-43397249",
-          "title": "Sermaye piyasası soruşturması: 3 şüpheliye tutuklama talebi",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+6",
-        "para:+2",
-        "güç:+4"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-01T16:25:31+00:00"
-    },
-    {
-      "score": 22,
-      "title": "Ankara'da 'kaçak botoks ürünü' operasyonunda 43 zanlı gözaltına alındı",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet",
-        "Habertürk",
-        "Hürriyet"
-      ],
-      "links": [
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/ankara-da-kacak-botoks-urunu-operasyonunda-43-zanli-gozaltina-alindi-2561168",
-          "title": "Ankara'da 'kaçak botoks ürünü' operasyonunda 43 zanlı gözaltına alındı",
-          "summary": "Ankara Cumhuriyet Başsavcılığının yürüttüğü kaçak estetik ürünü soruşturmasında 13 ilde eş zamanlı operasyon düzenlendi. Aramalarda botoks ilaçları, dolgu malzemeleri ve tıbbi cihazlar ele geçirildi."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/ankara-bassavciligi-ndan-kacak-botoks-ve-estetik-operasyonu-43-gozalti-749539",
-          "title": "Ankara Başsavcılığı'ndan kaçak botoks ve estetik operasyonu: 43 gözaltı",
-          "summary": "Ankara Cumhuriyet Başsavcılığı tarafından yürütülen kaçak botoks ve estetik ürünlerine yönelik soruşturma kapsamında düzenlenen operasyonda 43 kişi gözaltına alındı."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/13-ilde-kacak-kozmetik-urun-operasyonu-43-supheli-gozaltina-alindi-43397778",
-          "title": "13 ilde 'kaçak kozmetik' ürün operasyonu: 50 şüpheli gözaltına alındı",
-          "summary": ""
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/ankara-merkezli-13-ilde-kacak-botoks-operasyonunda-43-gozalti-3931574",
-          "title": "13 ilde kaçak botoks operasyonu",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+8",
-        "güç:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-01T17:52:16+00:00"
-    },
-    {
-      "score": 19,
-      "title": "Cumhuriyet Savcısı Ercan Kayhan'ın katiline müebbet hapis cezası",
-      "sources": [
-        "Hürriyet",
-        "NTV"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/cumhuriyet-savcisi-ercan-kayhanin-katiline-muebbet-hapis-cezasi-1753469",
-          "title": "Cumhuriyet Savcısı Ercan Kayhan'ın katiline müebbet hapis cezası",
-          "summary": "İstanbul Çağlayan Adliyesi'nde görev yapan Cumhuriyet Savcısı Ercan Kayhan'ı bıçaklayarak öldüren Mustafa Can Gül'ün cezası belli oldu. İstanbul Adliyesi'nde görevli Cumhuriyet Savcısı Ercan Kayhan'ı, Çekmeköy'deki bir restoranda bıçaklayarak öldüren sanık \"kasten öldürme\" suçundan müebbet hapis cezasına çarptırıldı. Anadolu 25. Ağır Ceza Mahkemesi'ndeki karar duruşmasına, tutuklu sanık Mustafa Can Gül, Ses ve Görüntü Bilişim Sistemi (SEGBİS) ile bağlandı. Duruşmada, maktulün ailesi ve taraf avu"
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/savci-ercan-kayhan-davasinda-karar-muebbet-hapis-cezasina-aileden-tepki-43397260",
-          "title": "Savcı Ercan Kayhan davasında karar: Müebbet hapis cezasına aileden tepki",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+11",
+        "suç:+4",
         "güç:+2",
         "merak:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-12-01T13:09:35+03:00"
+      "newest": "2026-12-09T01:50:51+00:00"
     },
     {
-      "score": 17,
-      "title": "ABD'de hırsızlık soruşturması: Şüpheli kendini GTA 6 karakteri olarak tanıttı",
+      "score": 15,
+      "title": "Suriye Cumhurbaşkanı Şara'dan 'birlik, adalet ve yeniden inşa' mesajı",
       "sources": [
-        "BirGün",
-        "Milliyet"
+        "AA",
+        "Hürriyet",
+        "Milliyet",
+        "Sözcü"
       ],
       "links": [
         {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/abd-de-hirsizlik-sorusturmasi-supheli-kendini-gta-6-karakteri-olarak-tanitti-749608",
-          "title": "ABD'de hırsızlık soruşturması: Şüpheli kendini GTA 6 karakteri olarak tanıttı",
-          "summary": "ABD'nin başkenti Washington'da araç gaspı ve ev soygunu gibi suçlamalarla gözaltına alınan 21 yaşındaki Dutch Dowdell tutuklandı. Polis kayıtlarına göre Dowdell, girdiği evlerden birinde kendisini GTA 6'nın ana karakterlerinden Jason Duval olarak tanıttı. Olay, oyunun piyasaya sürülmesinin ardından polis birimlerinin oyunlardaki suçların gerçek hayatta taklit edilmemesi yönündeki uyarılarını yeniden gündeme getirdi."
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/dunya/suriye-cumhurbaskani-saradan-birlik-adalet-ve-yeniden-insa-mesaji-7717545",
+          "title": "Suriye Cumhurbaşkanı Şara'dan 'birlik, adalet ve yeniden inşa' mesajı",
+          "summary": "Suriye Özgürlük Günü dolayısıyla düzenlenen etkinlikler, başkent Şam'daki Konferanslar Sarayı'nda gerçekleştirilen törenle başladı. Programa Cumhurbaşkanı Şara, kabine üyeleri, milletvekilleri, Türkiye'nin Şam Büyükelçisi Nuh Yılmaz ve çok sayıda yabancı ülkenin temsilcisi katıldı. Kur'an-ı Kerim tilavetiyle başlayan programda, ordudan ilk ayrılan isimlerden komutan Hüseyin Harmuş'un oğlu Hasan Harmuş'un salona girişi katılımcılar tarafından yoğun alkışla karşılandı. ŞARA'DAN BİRLİK, ADALET VE Y"
         },
         {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/dunya/araba-hirsizligi-ve-uyusturucu-suclarindan-tutuklandi-kendini-gta-6-karakteri-olarak-tanitti-7712140",
-          "title": "Araba hırsızlığı ve uyuşturucu suçlarından tutuklandı! Kendini 'GTA 6' karakteri olarak tanıttı",
-          "summary": "Mahkeme dokümanlarına göre, Washington Metropolitan Polis Departmanı, 26 Kasım'da bir araba hırsızlığı ihbarı üzerine çalışma başlattı. İlginizi Çekebilir Ekipler, hırsızlık ve uyuşturucu madde taşıma gibi birçok suça bulaşan söz konusu kişinin 21 yaşındaki Dutch Dowdell olduğunu belirledi. Gözaltına alınan Dowdell, işlemlerinin ardından tutuklandı. Polis, Dowdell'in kendisini video oyunu GTA 6'nın bir karakteri olarak tanıttığını belirtti. GTA 6'nın piyasaya sürülmesinin ardından ABD'nin çeşitl"
+          "source": "AA",
+          "url": "https://www.aa.com.tr/tr/dunya/suriye-cumhurbaskani-saradan-ozgurluk-gununun-2nci-yilinda-birlik-adalet-ve-yeniden-insa-mesaji/4152385",
+          "title": "Suriye Cumhurbaşkanı Şara'dan Özgürlük Günü'nün 2'nci yılında birlik, adalet ve yeniden inşa mesajı",
+          "summary": "Suriye Cumhurbaşkanı Ahmed Şara, Özgürlük Günü'nün ikinci yıl dönümünde ülkenin geleceğine ilişkin vizyonunu paylaşarak toplumsal birlik, adalet, eşit vatandaşlık ve yeniden inşa vurgusu yaptı."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/cumhurbaskani-erdogandan-suriye-mesaji-8-aralik-hurriyet-gunu-kutlu-olsun-43406496",
+          "title": "Cumhurbaşkanı Erdoğan, Şara ile görüştü | Suriye mesajı: 8 Aralık Hürriyet Günü kutlu olsun",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/recep-tayyip-erdogan-ahmed-sara-gorusmesi-8-aralik-2026-p387894",
+          "title": "Cumhurbaşkanı Erdoğan, Suriye Cumhurbaşkanı Şara ile görüştü",
+          "summary": ""
         }
       ],
       "reasons": [
-        "suç:+12"
+        "suç:+2",
+        "güç:+1",
+        "merak:+1"
       ],
       "sensitive": true,
       "single_source": false,
-      "newest": "2026-12-02T04:14:00+03:00"
-    },
-    {
-      "score": 17,
-      "title": "Bakan Yumaklı: Son 24 yılın en yüksek tarımsal büyümesini yakaladık",
-      "sources": [
-        "Hürriyet",
-        "Milliyet",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/ekonomi/bakan-yumakli-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladik-7711890",
-          "title": "Bakan Yumaklı: Son 24 yılın en yüksek tarımsal büyümesini yakaladık",
-          "summary": "Tarım ve Orman Bakanı İbrahim Yumaklı, tarım sektörü açısından yılın üçüncü çeyreğine ilişkin Gayri Safi Yurt İçi Hasıla (GSYH) verilerini değerlendirdi. Sektördeki olumlu gelişmelerin büyüme rakamlarına da yansıdığını bildiren Yumaklı, şöyle devam etti: \"Ülkemiz, çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladı. Geçtiğimiz yıl zirai don ve kuraklık sebebiyle ciddi bir küçülme yaşamıştık. Orada altını çizerek özellikle şunu ifade etmiştik. Türkiye'nin tarımsal üretimi yapı"
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/tarim-ve-orman-bakani-yumakli-ulkemiz-ceyreklik-verilerde-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-43397918",
-          "title": "Tarım ve Orman Bakanı Yumaklı: Ülkemiz, çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladı",
-          "summary": ""
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/ekonomi/bakan-yumakli-turkiye-son-24-yilin-en-yuksek-tarimsal-buyumesini-yakaladi-965069.html",
-          "title": "Bakan Yumaklı: Türkiye son 24 yılın en yüksek tarımsal büyümesini yakaladı",
-          "summary": "Tarım ve Orman Bakanı İbrahim Yumaklı, Türkiye'nin çeyreklik verilerde son 24 yılın en yüksek tarımsal büyümesini yakaladığını belirterek, \"Yüzde 19'luk büyüme tarım sektörünün yapısal olarak ne kadar güçlü olduğunu da gösteriyor.\" dedi."
-        }
-      ],
-      "reasons": [
-        "para:+5",
-        "güç:+1",
-        "merak:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-01T19:49:18+00:00"
-    },
-    {
-      "score": 16,
-      "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
-      "sources": [
-        "BBC Türkçe",
-        "Milliyet",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-7712299",
-          "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
-          "summary": "ABD merkezli holding şirketi Berkshire Hathaway'den yapılan açıklamada, Buffett'ın 1 Aralık'ta hayatını kaybettiği bildirildi. Açıklamada görüşlerine yer verilen Berkshire Hathaway Yönetim Kurulu Başkanı Howard Buffett, \"Bugün ailemiz, rehberliği, mizah anlayışı ve güven veren varlığıyla hayatlarımızı, kamusal başarılarının çok ötesinde bir biçimde şekillendiren bir babayı ve büyükbabayı kaybetti.\" ifadelerini kullandı. Berkshire Hathaway'in ve dünyanın, pek çok insan için büyük anlam taşıyan bi"
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/dunya/milyarder-yatirimci-warren-buffett-96-yasinda-hayatini-kaybetti-965108.html",
-          "title": "Milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
-          "summary": "Berkshire Hathaway şirketinden yapılan açıklamaya göre, şirketi dünyanın en büyük holdinglerinden biri haline getiren milyarder yatırımcı Warren Buffett salı günü 96 yaşında huzur içinde hayatını kaybetti. Açıklamada Buffett'ın ölüm nedenine ilişkin bilgi paylaşılmadı."
-        },
-        {
-          "source": "BBC Türkçe",
-          "url": "https://www.bbc.com/turkce/articles/c6q8ld54z7nqo?at_medium=RSS&at_campaign=rss",
-          "title": "ABD'li milyarder yatırımcı Warren Buffett 96 yaşında hayatını kaybetti",
-          "summary": "ABD'li milyarder iş insanı ve hayırsever Warren Buffett, 96 yaşında hayatını kaybetti. Buffet kimilerince tüm zamanların en başarılı yatırımcısı olarak gösteriliyordu ve dünyanın en zengin insanlarından biriydi."
-        },
-        {
-          "source": "BBC Türkçe",
-          "url": "https://www.bbc.com/turkce/articles/c6n83exgmxmlo?at_medium=RSS&at_campaign=rss",
-          "title": "Michael Caine 93 yaşında hayatını kaybetti",
-          "summary": "The Italian Job, Alfie ve Batman dahil olmak üzere 100'den fazla filmde rol alan İngiliz aktör Michael Caine 93 yaşında hayatını kaybetti."
-        }
-      ],
-      "reasons": [
-        "para:+5",
-        "merak:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-02T06:29:00+03:00"
-    },
-    {
-      "score": 16,
-      "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
-      "sources": [
-        "AA",
-        "Cumhuriyet",
-        "Habertürk",
-        "Hürriyet",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "AA",
-          "url": "https://www.aa.com.tr/tr/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti/4144603",
-          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
-          "summary": "Sermaye Piyasası Kurulu (SPK), A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 fonun alım ve satım işlemlerine yeniden açıldığını duyurdu."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/spk-26-yatirim-fonunun-yeniden-alim-ve-satima-acildigini-duyurdu-43397919",
-          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
-          "summary": ""
-        },
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/spk-26-fonu-yeniden-alim-ve-satima-acti-2561234",
-          "title": "SPK, 26 fonu yeniden alım ve satıma açtı",
-          "summary": "Sermaye Piyasası Kurulu (SPK), A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 yatırım fonunun yeniden alım ve satım işlemlerine açıldığını açıkladı."
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/ekonomi/spk-26-fonu-yeniden-alim-ve-satim-islemlerine-acti-965088.html",
-          "title": "SPK, 26 fonu yeniden alım ve satım işlemlerine açtı",
-          "summary": "Sermaye Piyasası Kurulu SPK, A1 Capital, Bulls ve Pardus portföy yönetim şirketlerinin kurucusu olduğu toplam 26 fonun alım ve satım işlemlerine yeniden açıldığını duyurdu."
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/ekonomi/spk-26-fonu-yeniden-isleme-acti-3931625",
-          "title": "SPK, 26 fonu yeniden işleme açtı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "para:+2",
-        "güç:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-01T20:17:24+00:00"
+      "newest": "2026-12-08T19:55:10+00:00"
     }
   ]
 }
