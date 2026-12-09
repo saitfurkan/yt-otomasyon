@@ -182,7 +182,17 @@ def _login(page, timeout_ms):
     code_input.fill(code)
     _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
 
-    page.wait_for_url("**/c/**", timeout=timeout_ms)
+    try:
+        page.wait_for_url("**/c/**", timeout=timeout_ms)
+    except Exception:
+        try:
+            page.screenshot(path=os.path.join(HERE, "cr_debug_login.png"))
+        except Exception:
+            pass
+        raise ContentRewardsError(
+            f"Kod girildikten sonra giriş tamamlanmadı (yanlış/eski kod olabilir). "
+            f"url={page.url} kod={code}"
+        )
     if not _is_logged_in(page):
         raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
 
@@ -231,7 +241,7 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         try:
             submit_btn.wait_for(state="visible", timeout=timeout_ms)
         except Exception:
-            debug_png = os.path.join(HERE, ".cr_debug.png")
+            debug_png = os.path.join(HERE, "cr_debug.png")
             try:
                 page.screenshot(path=debug_png)
             except Exception:
