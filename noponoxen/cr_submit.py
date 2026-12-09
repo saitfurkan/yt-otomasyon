@@ -78,10 +78,10 @@ def _is_logged_in(page):
     return "/c/" in page.url and "/login" not in page.url
 
 
-def _click_first(page, names, timeout=1500):
+def _click_first(page, names, timeout=1500, exact=True):
     for name in names:
         try:
-            btn = page.get_by_role("button", name=name).first
+            btn = page.get_by_role("button", name=name, exact=exact).first
             if btn.is_visible(timeout=timeout):
                 btn.click(timeout=3000)
                 return True
@@ -152,20 +152,32 @@ def _login(page, timeout_ms):
         raise ContentRewardsNotConfigured("CR_EMAIL / GMAIL_APP_PASSWORD tanımlı değil ve kayıtlı oturum yok")
 
     page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+    print(f"[cr_login] login sayfasına gidildi: {page.url}")
     if _is_logged_in(page):
+        print("[cr_login] zaten giriş yapılmış, çıkılıyor")
         return
 
-    _click_first(page, ("Continue with email", "Use email instead", "Email"))
+    # NOT: "Continue" gibi genel adlarla substring eşleşme "Continue with Google"
+    # butonunu da yakalayıp yanlışlıkla Google OAuth'a sürükleyebiliyordu.
+    # _click_first artık exact=True kullanıyor; Google butonuna asla tıklanmamalı.
+    _click_first(page, ("Continue with email", "Use email instead", "Email"), exact=False)
 
     email_input = page.get_by_placeholder("Email").first
     email_input.wait_for(state="visible", timeout=timeout_ms)
     email_input.fill(email)
+    print(f"[cr_login] e-posta dolduruldu: {email}")
 
     gonderim_zamani = time.time()
-    if not _click_first(page, ("Send code", "Continue", "Send")):
+    tiklandi = _click_first(page, ("Send code", "Send Code", "Continue", "Send"))
+    if not tiklandi:
         email_input.press("Enter")
+    print(f"[cr_login] send-code tıklandı={tiklandi}, url şimdi={page.url}")
+
+    if "google" in page.url.lower() or "accounts.google.com" in page.url.lower():
+        raise ContentRewardsError(f"Yanlışlıkla Google OAuth'a yönlendirildi: {page.url}")
 
     code = _fetch_otp_from_gmail(gonderim_zamani, timeout_s=90)
+    print(f"[cr_login] IMAP'tan kod bulundu mu={bool(code)}")
     if not code:
         raise ContentRewardsError("E-postadan doğrulama kodu okunamadı (IMAP/GMAIL_APP_PASSWORD kontrol et)")
 
@@ -180,7 +192,8 @@ def _login(page, timeout_ms):
 
     code_input.wait_for(state="visible", timeout=timeout_ms)
     code_input.fill(code)
-    _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
+    tiklandi2 = _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
+    print(f"[cr_login] kod dolduruldu, verify tıklandı={tiklandi2}, url={page.url}")
 
     try:
         page.wait_for_url("**/c/**", timeout=timeout_ms)
@@ -189,10 +202,12 @@ def _login(page, timeout_ms):
             page.screenshot(path=os.path.join(HERE, "cr_debug_login.png"))
         except Exception:
             pass
+        print(f"[cr_login] HATA: kod sonrası url hala={page.url}")
         raise ContentRewardsError(
             f"Kod girildikten sonra giriş tamamlanmadı (yanlış/eski kod olabilir). "
             f"url={page.url} kod={code}"
         )
+    print(f"[cr_login] başarılı, final url={page.url}")
     if not _is_logged_in(page):
         raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
 
