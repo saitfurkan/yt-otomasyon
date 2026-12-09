@@ -25,6 +25,12 @@ jobs:
         with:
           path: .chat
           key: chat-id-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: noponoxen/.cr_state.json
+          key: cr-session-v1-${{ github.run_id }}
+          restore-keys: |
+            cr-session-v1-
       - name: Playwright kur (Content Rewards submit için)
         run: |
           pip install --quiet playwright
@@ -38,7 +44,8 @@ jobs:
           YT_REFRESH_TOKEN_NOPONOXEN: ${{ secrets.YT_REFRESH_TOKEN_NOPONOXEN }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          CR_STORAGE_STATE: ${{ secrets.CR_STORAGE_STATE }}
+          CR_EMAIL: ${{ secrets.CR_EMAIL }}
+          CR_PASSWORD: ${{ secrets.CR_PASSWORD }}
       - if: always()
         run: |
           git config user.name "noponoxen-bot"
@@ -47,3 +54,8 @@ jobs:
           git commit -m "noponoxen sonuç [skip ci]" || true
           git pull --rebase origin main || true
           git push origin main || true
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: noponoxen/.cr_state.json
+          key: cr-session-v1-${{ github.run_id }}

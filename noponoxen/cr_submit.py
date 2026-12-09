@@ -1,16 +1,21 @@
 """noponoxen/cr_submit.py
-Content Rewards'a klip linkini otomatik gönderir (Playwright, kayıtlı oturumla).
-Tarayıcı girişi gerektirmez: CR_STORAGE_STATE ortam değişkeninde (GitHub Secret)
-saklanan Playwright storage_state JSON'u kullanılır. Bu değişken boşsa submit_clip
-sessizce atlar (ContentRewardsNotConfigured) — çağıran taraf bunu "henüz kurulmadı"
+Content Rewards'a klip linkini otomatik gönderir (Playwright).
+
+Oturum: noponoxen/.cr_state.json içinde saklanır (workflow'da actions/cache ile
+çalıştırmalar arası korunur), böylece CR_EMAIL/CR_PASSWORD'la her seferinde
+yeniden login gerekmez. Dosya yoksa veya oturum süresi dolmuşsa CR_EMAIL/
+CR_PASSWORD (GitHub Secret) ile tek seferlik login yapılır.
+
+CR_EMAIL/CR_PASSWORD tanımlı değilse ve önbellekte geçerli oturum yoksa
+ContentRewardsNotConfigured fırlatılır — çağıran taraf bunu "henüz kurulmadı"
 olarak işler, hata saymaz.
 """
-import json
 import os
-import tempfile
-import time
 
-STORAGE_STATE_ENV = "CR_STORAGE_STATE"
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE_PATH = os.environ.get("CR_STATE_PATH", os.path.join(HERE, ".cr_state.json"))
+LOGIN_URL = "https://contentrewards.com/login"
+DISCOVER_URL = "https://contentrewards.com/c/discover"
 
 
 class ContentRewardsError(RuntimeError):
@@ -32,62 +37,107 @@ def _dismiss_popups(page):
             pass
 
 
-def submit_clip(kampanya_url, video_url, timeout_ms=45000):
-    """kampanya_url sayfasında 'Submit clip' akışını tamamlar.
-    Başarılıysa True döner; CR_STORAGE_STATE yoksa ContentRewardsNotConfigured fırlatır.
-    """
-    raw_state = os.environ.get(STORAGE_STATE_ENV, "").strip()
-    if not raw_state:
-        raise ContentRewardsNotConfigured("CR_STORAGE_STATE tanımlı değil (henüz oturum kaydedilmedi)")
+def _is_logged_in(page):
+    return "/c/" in page.url and "/login" not in page.url
 
+
+def _login(page, timeout_ms):
+    email = os.environ.get("CR_EMAIL", "").strip()
+    password = os.environ.get("CR_PASSWORD", "").strip()
+    if not email or not password:
+        raise ContentRewardsNotConfigured("CR_EMAIL / CR_PASSWORD tanımlı değil ve kayıtlı oturum yok")
+
+    page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+    if _is_logged_in(page):
+        return
+
+    email_input = None
+    for sel in ("input[type=email]", "input[name=email]", "input[autocomplete=username]"):
+        loc = page.locator(sel).first
+        if loc.count() > 0:
+            email_input = loc
+            break
+    if email_input is None:
+        email_input = page.get_by_placeholder("mail", exact=False).first
+
+    password_input = page.locator("input[type=password]").first
+
+    email_input.wait_for(state="visible", timeout=timeout_ms)
+    email_input.fill(email)
+    password_input.wait_for(state="visible", timeout=timeout_ms)
+    password_input.fill(password)
+
+    submitted = False
+    for name in ("Log in", "Sign in", "Login", "Continue"):
+        try:
+            btn = page.get_by_role("button", name=name).first
+            if btn.is_visible(timeout=500):
+                btn.click(timeout=3000)
+                submitted = True
+                break
+        except Exception:
+            continue
+    if not submitted:
+        password_input.press("Enter")
+
+    page.wait_for_url("**/c/**", timeout=timeout_ms)
+    if not _is_logged_in(page):
+        raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
+
+
+def submit_clip(kampanya_url, video_url, timeout_ms=45000):
+    """kampanya_url sayfasında 'Submit clip' akışını tamamlar. Başarılıysa True döner."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError as e:
         raise ContentRewardsError(f"playwright kurulu değil: {e}") from None
 
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        f.write(raw_state)
-        state_path = f.name
+    have_state = os.path.exists(STATE_PATH)
+    if not have_state and not (os.environ.get("CR_EMAIL") and os.environ.get("CR_PASSWORD")):
+        raise ContentRewardsNotConfigured("CR_EMAIL / CR_PASSWORD tanımlı değil ve kayıtlı oturum yok")
 
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            ctx = browser.new_context(storage_state=state_path)
-            page = ctx.new_page()
-            page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
-            _dismiss_popups(page)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(storage_state=STATE_PATH if have_state else None)
+        page = ctx.new_page()
 
-            submit_btn = page.get_by_role("button", name="Submit clip").first
-            submit_btn.wait_for(state="visible", timeout=timeout_ms)
-            submit_btn.click()
-            page.wait_for_timeout(500)
-            _dismiss_popups(page)
+        page.goto(DISCOVER_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+        if not _is_logged_in(page):
+            _login(page, timeout_ms)
 
-            link_input = page.get_by_placeholder("Paste a link").first
-            link_input.wait_for(state="visible", timeout=timeout_ms)
-            link_input.fill(video_url)
-            link_input.press("Enter")
-            page.wait_for_timeout(500)
+        # Oturumu (yenilenmiş olabilir) her durumda kaydet, sonraki çalıştırma yeniden login yapmasın
+        ctx.storage_state(path=STATE_PATH)
 
-            try:
-                checkbox = page.get_by_text("I've read the requirements", exact=False).first
-                checkbox.click(timeout=3000)
-            except Exception:
-                pass
+        page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
+        _dismiss_popups(page)
 
-            confirm_btn = page.get_by_role("button", name="Submit clip").last
-            confirm_btn.click(timeout=timeout_ms)
+        submit_btn = page.get_by_role("button", name="Submit clip").first
+        submit_btn.wait_for(state="visible", timeout=timeout_ms)
+        submit_btn.click()
+        page.wait_for_timeout(500)
+        _dismiss_popups(page)
 
-            page.get_by_text("Clip submitted", exact=False).first.wait_for(
-                state="visible", timeout=timeout_ms
-            )
-            browser.close()
-            return True
-    finally:
+        link_input = page.get_by_placeholder("Paste a link").first
+        link_input.wait_for(state="visible", timeout=timeout_ms)
+        link_input.fill(video_url)
+        link_input.press("Enter")
+        page.wait_for_timeout(500)
+
         try:
-            os.unlink(state_path)
-        except OSError:
+            checkbox = page.get_by_text("I've read the requirements", exact=False).first
+            checkbox.click(timeout=3000)
+        except Exception:
             pass
+
+        confirm_btn = page.get_by_role("button", name="Submit clip").last
+        confirm_btn.click(timeout=timeout_ms)
+
+        page.get_by_text("Clip submitted", exact=False).first.wait_for(
+            state="visible", timeout=timeout_ms
+        )
+        ctx.storage_state(path=STATE_PATH)
+        browser.close()
+        return True
 
 
 if __name__ == "__main__":
