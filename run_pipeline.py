@@ -169,6 +169,15 @@ def ensure_medya_folder(topic, kanal, secim_name):
             "sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla "
             "(Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.\n"
         )
+        # Furkan: "her videoda görsel isteyecek şekilde tasarladık, neden istemedi" — klasör sessizce
+        # açılıp beklemek yetersizdi. Üretimi DURDURMADAN (7 Aralık kararı korunuyor), en azından
+        # tek seferlik bir Telegram bildirimiyle haber ver.
+        telegram_say(
+            f"📸 [{kanal}] '{topic.get('baslik', '')}' için medya klasörü açıldı: {rel}/medya\n"
+            "Gerçek fotoğraf/video/belge varsa bu klasöre at (ya da bota direkt gönder). "
+            "Üretim beklemiyor, hemen devam ediyor; eklediğin görseller yetişirse sahnelere girer, "
+            "yetişmezse AI/stok görselle tamamlanır."
+        )
     # en son acilan proje: Telegram'dan dogrudan atilan medyanin nereye gidecegini bilmek icin
     os.makedirs(os.path.join(HERE, "aktif_projeler"), exist_ok=True)
     open(os.path.join(HERE, "aktif_projeler", ".son"), "w", encoding="utf-8").write(rel.replace(os.sep, "/"))
