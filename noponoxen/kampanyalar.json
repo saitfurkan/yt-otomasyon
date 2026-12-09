@@ -8,14 +8,19 @@
       "https://www.instagram.com/tjr/?hl=en",
       "https://www.tiktok.com/@tylerjrichez"
     ],
-    "platformlar": ["instagram", "tiktok", "youtube"],
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
     "zorunlu": [
       "Caption must include #TJR",
       "Content may be sourced from any video/stream/clip featuring TJR"
     ],
     "bio_link_gerekli": false,
     "max_klip": 1,
-    "stil": "crop"
+    "stil": "crop",
+    "son_kontrol": "2026-12-09T11:03:27Z"
   },
   "freecash_christmas_road_trip": {
     "aktif": true,
@@ -25,7 +30,11 @@
       "https://www.youtube.com/@official.freecash/streams",
       "https://drive.google.com/drive/folders/1g_mss9I27bnjsirScjgBOzDCM5jU0Mf0?usp=sharing"
     ],
-    "platformlar": ["instagram", "tiktok", "youtube"],
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
     "zorunlu": [
       "Mention or show \"Freecash\" in caption, on-screen text or audio",
       "Views should come mainly from the US",
@@ -34,7 +43,9 @@
     "bio_link_gerekli": true,
     "bio_link_url": "https://www.youtube.com/watch?v=FZ-5r0WKXHs&t=1519s",
     "max_klip": 1,
-    "stil": "crop"
+    "stil": "crop",
+    "son_kontrol": "2026-12-09T11:03:33Z",
+    "kalan_butce": 2193.0
   },
   "venice_saints_whiskey": {
     "aktif": true,
@@ -45,7 +56,11 @@
       "https://www.instagram.com/reels/audio/28730975483270388",
       "https://docs.google.com/document/d/1BMfVpJOv0sC1f851USIGvG9omXvjsVuqvJJ6l9Eh1EI/edit?usp=sharing"
     ],
-    "platformlar": ["instagram", "tiktok", "youtube"],
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
     "zorunlu": [
       "Caption must mention @venicesaintsofficial",
       "No explicit content",
@@ -53,6 +68,7 @@
     ],
     "bio_link_gerekli": false,
     "max_klip": 1,
-    "stil": "crop"
+    "stil": "crop",
+    "son_kontrol": "2026-12-09T11:03:36Z"
   }
 }
