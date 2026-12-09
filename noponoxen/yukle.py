@@ -156,37 +156,41 @@ def main():
             except Exception as e:
                 kayit["instagram_hata"] = str(e)[:300]
 
-        if yeni_linkler:
-            kayit["yuklenme_zamani"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        # Content Rewards'a gönder: yeni yükleme olsun olmasın, henüz CR'ye
+        # gönderilmemiş her linki (önceki çalıştırmada CR hatası alınmış olsa
+        # bile) tekrar dener.
+        cr_sonuc = []
+        cr_gonderildi = kayit.setdefault("cr_gonderildi", [])
+        if kampanya_url:
+            for platform, link in (("youtube", kayit.get("youtube_url")), ("instagram", kayit.get("instagram_url"))):
+                if not link or platform in cr_gonderildi:
+                    continue
+                try:
+                    cr_submit.submit_clip(kampanya_url, link)
+                    cr_gonderildi.append(platform)
+                    kayit.pop("cr_hata", None)
+                    cr_sonuc.append(f"✅ CR'ye gönderildi: {platform}")
+                except cr_submit.ContentRewardsNotConfigured:
+                    cr_sonuc.append("⏱️ CR oturumu yok, 30 dk içinde elle yapıştır!")
+                except cr_submit.ContentRewardsCampaignDead as e:
+                    if cid and kamp.get("aktif", True):
+                        kamp["aktif"] = False
+                        kampanyalar[cid] = kamp
+                        save_json(os.path.join(HERE, "kampanyalar.json"), kampanyalar)
+                    cr_sonuc.append(f"🛑 Kampanya bitmiş/duraklatılmış, aktif:false yapıldı ({e})")
+                except Exception as e:
+                    kayit["cr_hata"] = str(e)[:300]
+                    cr_sonuc.append(f"⚠️ CR hatası ({platform}): {str(e)[:200]}")
+
+        if yeni_linkler or cr_sonuc:
+            kayit["yuklenme_zamani"] = kayit.get("yuklenme_zamani") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             kayit.setdefault("bildirildi", False)
             uyari = "\n⚠️ Bio linki şartı var!" if kamp.get("bio_link_gerekli") else ""
 
-            # Content Rewards'a otomatik gönder (kayıtlı oturum varsa)
-            cr_sonuc = []
-            cr_gonderildi = kayit.setdefault("cr_gonderildi", [])
-            if kampanya_url:
-                for platform, link in (("youtube", kayit.get("youtube_url")), ("instagram", kayit.get("instagram_url"))):
-                    if not link or platform in cr_gonderildi:
-                        continue
-                    try:
-                        cr_submit.submit_clip(kampanya_url, link)
-                        cr_gonderildi.append(platform)
-                        cr_sonuc.append(f"✅ CR'ye gönderildi: {platform}")
-                    except cr_submit.ContentRewardsNotConfigured:
-                        cr_sonuc.append("⏱️ CR oturumu yok, 30 dk içinde elle yapıştır!")
-                    except cr_submit.ContentRewardsCampaignDead as e:
-                        if cid and kamp.get("aktif", True):
-                            kamp["aktif"] = False
-                            kampanyalar[cid] = kamp
-                            save_json(os.path.join(HERE, "kampanyalar.json"), kampanyalar)
-                        cr_sonuc.append(f"🛑 Kampanya bitmiş/duraklatılmış, aktif:false yapıldı ({e})")
-                    except Exception as e:
-                        kayit["cr_hata"] = str(e)[:300]
-                        cr_sonuc.append(f"⚠️ CR hatası ({platform}): {str(e)[:200]}")
-
+            baslik_satiri = f"[noponoxen] Yüklendi ({kampanya_adi})" if yeni_linkler else f"[noponoxen] CR tekrar denendi ({kampanya_adi})"
             tg(
-                f"[noponoxen] Yüklendi ({kampanya_adi})\n"
-                + "\n".join(yeni_linkler)
+                baslik_satiri
+                + ("\n" + "\n".join(yeni_linkler) if yeni_linkler else "")
                 + (f"\nKampanya: {kampanya_url}" if kampanya_url else "")
                 + uyari
                 + ("\n" + "\n".join(cr_sonuc) if cr_sonuc else "")
