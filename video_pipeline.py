@@ -1886,22 +1886,44 @@ IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
 VID_EXT = (".mp4", ".mov", ".mkv", ".webm")
 
 
+_CAPTION_STOP = {"için", "görsel", "video", "fotoğraf", "fotograf", "olan", "ile", "bir", "bu", "şu"}
+
+
+def _caption_info(p):
+    """p + '.caption.txt' varsa (Furkan Telegram'dan gönderirken yazdığı not) oku: (kapak_mi, anahtar_kelimeler)."""
+    cp = p + ".caption.txt"
+    if not os.path.exists(cp):
+        return False, []
+    try:
+        cap = open(cp, encoding="utf-8").read().strip().lower()
+    except Exception:
+        return False, []
+    kapak = "kapak" in cap
+    words = re.findall(r"[a-zçğıöşü0-9]+", cap)
+    keys = [w for w in words if len(w) >= 4 and w != "kapak" and w not in _CAPTION_STOP]
+    return kapak, keys
+
+
 def local_media(dirpath):
     """Furkan'ın bir konu klasörüne (bekleyen_konular/.../medya/) yüklediği gerçek görsel/videolar.
-    Her videoyu/telifsiz görseli (Furkan'ın kendi arşivi) sahne havuzunda EN ÖNCELİKLİ kaynak yapar."""
+    Her videoyu/telifsiz görseli (Furkan'ın kendi arşivi) sahne havuzunda EN ÖNCELİKLİ kaynak yapar.
+    Telegram'dan gönderirken yazdığı caption varsa (ör. 'kapak' ya da 'Fatih mahallesi'): 'kapak' geçiyorsa
+    bu görsel kapakta kullanılmaya aday işaretlenir; diğer kelimeler sahne eşleşmesi için anahtar olur."""
     out = []
     if not dirpath or not os.path.isdir(dirpath):
         return out
     for f in sorted(os.listdir(dirpath)):
         p = os.path.join(dirpath, f)
         low = f.lower()
-        if not os.path.isfile(p) or low.startswith("."):
+        if not os.path.isfile(p) or low.startswith(".") or low.endswith(".caption.txt"):
             continue
         try:
+            kapak, keys = _caption_info(p)
             if low.endswith(VID_EXT):
-                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "video": True, "duration": duration(p), "local": True})
+                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "video": True, "duration": duration(p),
+                            "local": True, "kapak": kapak, "keys": keys})
             elif low.endswith(IMG_EXT):
-                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "local": True})
+                out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "local": True, "kapak": kapak, "keys": keys})
         except Exception as e:
             log(f"   [yüklenen dosya okunamadı] {f}: {str(e)[:80]}")
     return out
@@ -3111,11 +3133,20 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     photo_map, photo_uses, person_keys = {}, {}, set()
     CREDITS.clear()
     medya_dir = os.environ.get("MEDYA_KLASORU", "").strip()
+    kapak_adaylari = []
     if medya_dir:
         local_items = local_media(os.path.join(HERE, medya_dir))
         if local_items:
-            photo_map["_yuklenen"] = local_items
-            log(f"Yüklenen görsel/video: {len(local_items)} dosya (öncelikli kullanılacak)")
+            # caption'ında anahtar kelime varsa (Furkan'ın Telegram notu) o kelimenin geçtiği sahneye
+            # öncelikli eşlensin; kelimesiz olanlar eskisi gibi genel öncelikli havuza düşer.
+            for it in local_items:
+                if it.get("kapak"):
+                    kapak_adaylari.append(it)
+                for kw in it.get("keys") or []:
+                    photo_map.setdefault(kw, []).insert(0, it)
+                if not it.get("keys"):
+                    photo_map.setdefault("_yuklenen", []).append(it)
+            log(f"Yüklenen görsel/video: {len(local_items)} dosya (öncelikli kullanılacak, {len(kapak_adaylari)} kapak adayı)")
     try:
         import commons
         spec = []
@@ -3492,6 +3523,21 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             tpath = tp
     except Exception as e:
         log(f"   [kapak görseli üretilemedi] {str(e)[:100]}")
+    if kapak_adaylari:
+        # Furkan Telegram'da caption'a "kapak" yazarak gönderdiği görsel(ler) her şeyin önüne geçer
+        # (AI görseli ve ilk sahne karesi yerine).
+        aday = kapak_adaylari[0]
+        try:
+            if aday.get("video"):
+                kframe = os.path.join(workdir, "kapak_secilen.png")
+                run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "1", "-i", aday["path"],
+                     "-vframes", "1", kframe])
+                tpath = kframe
+            else:
+                tpath = aday["path"]
+            log(f"Kapak: Furkan'ın işaretlediği görsel kullanılıyor ({os.path.basename(aday['path'])})")
+        except Exception as e:
+            log(f"   [işaretli kapak görseli kullanılamadı, AI/kare ile devam] {str(e)[:100]}")
     try:
         import kisiler as _ks
         kapak_kisi = [p for p, _ in _ks.people_in("\n".join(paras), 3)]

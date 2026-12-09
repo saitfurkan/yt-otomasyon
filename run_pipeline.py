@@ -232,10 +232,16 @@ def telegram_intake():
             os.makedirs(medya_dir, exist_ok=True)
             with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f:
                 f.write(r.read())
-            print("indirildi:", dest)
+            # Furkan'ın caption'ı (ör. "kapak" ya da "Fatih mahallesi") korunuyor; local_media() bunu
+            # okuyup görseli kapakta ya da doğru sahnede kullanmak için kullanacak.
+            caption = (m.get("caption") or "").strip()
+            if caption:
+                open(dest + ".caption.txt", "w", encoding="utf-8").write(caption)
+            print("indirildi:", dest, f"(not: {caption})" if caption else "")
+            commit_files = [medya_dir]
             git_commit_push(
                 f"Ek medya eklendi: {os.path.basename(dest)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-                [medya_dir],
+                commit_files,
             )
         except Exception as e:
             print("telegram medya indirilemedi:", e)
