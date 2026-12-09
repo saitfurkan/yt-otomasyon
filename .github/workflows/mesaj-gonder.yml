@@ -1,0 +1,30 @@
+name: Telegram'a mesaj gonder
+
+on:
+  workflow_dispatch:
+    inputs:
+      metin:
+        description: "Gonderilecek metin"
+        required: true
+
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          METIN: ${{ github.event.inputs.metin }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import run_pipeline as rp
+          rp.telegram_say(os.environ["METIN"])
+          PY
