@@ -53,6 +53,7 @@ jobs:
           path: |
             noponoxen/cr_debug.png
             noponoxen/cr_debug_login.png
+            noponoxen/cr_debug_confirm.png
           if-no-files-found: ignore
           retention-days: 3
       - if: always()

@@ -315,10 +315,26 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
 
         confirm_btn = page.get_by_role("button", name="Submit clip").last
         confirm_btn.click(timeout=timeout_ms)
+        print(f"[cr_submit] onay tıklandı, url={page.url}")
 
-        page.get_by_text("Clip submitted", exact=False).first.wait_for(
-            state="visible", timeout=timeout_ms
-        )
+        try:
+            page.get_by_text("Clip submitted", exact=False).first.wait_for(
+                state="visible", timeout=timeout_ms
+            )
+        except Exception:
+            debug_png2 = os.path.join(HERE, "cr_debug_confirm.png")
+            try:
+                page.screenshot(path=debug_png2)
+            except Exception:
+                debug_png2 = None
+            try:
+                son_metin = page.inner_text("main")[:400]
+            except Exception:
+                son_metin = "?"
+            raise ContentRewardsError(
+                f"Onay sonrası 'Clip submitted' görünmedi. url={page.url} "
+                f"metin={son_metin!r} screenshot={'kaydedildi: ' + debug_png2 if debug_png2 else 'alınamadı'}"
+            )
         ctx.storage_state(path=STATE_PATH)
         browser.close()
         return True
