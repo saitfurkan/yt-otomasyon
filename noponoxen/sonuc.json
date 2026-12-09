@@ -68,5 +68,41 @@
     "yuklenme_zamani": "2026-12-09T10:16:12Z",
     "cr_gonderildi": [],
     "cr_hata": "Onay sonrası 'Clip submitted' görünmedi. url=https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383 metin=\"All campaigns\\nsaitfu-93m1\\nReach\\nTJR $100,000 Clipping Campaign\\n\\nGet paid to clip TJR's content. ➡️ Youtube: https://www.youtube.com/@TJRTrades & https://www.youtube.co"
+  },
+  {
+    "dosya": "noponoxen/kuyruk/tjr-100k-7717008242764680479.mp4",
+    "kampanya_id": "tjr_100k",
+    "kampanya": "TJR $100,000 Clipping Campaign",
+    "kampanya_url": "https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383",
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
+    "baslik": "Partied All Week But Liver Is 'Optimal' 🤯",
+    "aciklama": "Doctor said my liver & kidneys are phenomenal after drinking 7 days straight. Only issue? My heart beats on its own rhythm. #TJR Caption must include #TJR Content may be sourced from any video/stream/clip featuring TJR",
+    "etiketler": [
+      "healthscan",
+      "nekohealth",
+      "liverhealth",
+      "partyrecovery",
+      "medicalresults",
+      "ironman",
+      "bloodwork",
+      "wellness"
+    ],
+    "zorunlu": [
+      "Caption must include #TJR",
+      "Content may be sourced from any video/stream/clip featuring TJR"
+    ],
+    "bildirildi": false,
+    "youtube_url": "https://www.youtube.com/shorts/1zBadxcFHFM",
+    "url": "https://www.youtube.com/shorts/1zBadxcFHFM",
+    "instagram_url": "https://www.instagram.com/reel/Dguxi4jBCyp/",
+    "cr_gonderildi": [
+      "youtube",
+      "instagram"
+    ],
+    "yuklenme_zamani": "2026-12-09T14:18:09Z"
   }
 ]
