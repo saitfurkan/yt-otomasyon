@@ -82,5 +82,47 @@
    "truong",
    "vietna"
   ]
+ },
+ {
+  "senaryo": "04-si-stem-uruguay-paraguay",
+  "kanal": "noxa",
+  "kinds": [
+   "AKIS",
+   "BAG",
+   "BELGE",
+   "HARITA",
+   "IFADE",
+   "AKIS",
+   "BAG",
+   "IFADE",
+   "HARITA",
+   "AKIS",
+   "IFADE",
+   "AKIS",
+   "BAG",
+   "BELGE"
+  ],
+  "title_tokens": [
+   "across",
+   "bolivy",
+   "briber",
+   "dört",
+   "four",
+   "kaplay",
+   "kaçakç",
+   "machin",
+   "makine",
+   "marset",
+   "nation",
+   "networ",
+   "paragu",
+   "rüşvet",
+   "sebast",
+   "sistem",
+   "traffi",
+   "urugua",
+   "venezu",
+   "ülkeyi"
+  ]
  }
 ]
