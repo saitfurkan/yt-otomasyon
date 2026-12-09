@@ -81,5 +81,32 @@
       "Caption must include #TJR",
       "Content may be sourced from any video/stream/clip featuring TJR"
     ]
+  },
+  {
+    "dosya": "noponoxen/kuyruk/tjr-100k-7715123335205489951.mp4",
+    "kampanya_id": "tjr_100k",
+    "kampanya": "TJR $100,000 Clipping Campaign",
+    "kampanya_url": "https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383",
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
+    "baslik": "Chrome Hearts Haul: Fluffy Gunslinger & Insane Crock Backpack",
+    "aciklama": "This fluffy pink gunslinger fit is absolutely berserk 🔥\nThat black crock backpack with patches? Nuts. #TJR Caption must include #TJR Content may be sourced from any video/stream/clip featuring TJR",
+    "etiketler": [
+      "chromehearts",
+      "haul",
+      "fashion",
+      "streetwear",
+      "gunslinger",
+      "backpack",
+      "vintage",
+      "outfit"
+    ],
+    "zorunlu": [
+      "Caption must include #TJR",
+      "Content may be sourced from any video/stream/clip featuring TJR"
+    ]
   }
 ]
