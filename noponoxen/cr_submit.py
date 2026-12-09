@@ -265,6 +265,20 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
             print(f"[cr_submit] yeniden-login sonrası url={page.url}, girişli={_is_logged_in(page)}")
         _dismiss_popups(page)
         _join_if_needed(page)
+        _settle(page, timeout_ms=4000)
+
+        # Önbellekteki çerez geçerliymiş GİBİ görünüp (url-bazlı kontrolü kandırıp)
+        # sonradan (popup/join tıklamaları sırasında) gerçekte geçersiz çıkabiliyor.
+        # Submit butonunu aramadan hemen önce son bir kez daha kontrol et.
+        if not _is_logged_in(page):
+            print(f"[cr_submit] son kontrolde oturum düşmüş, yeniden giriş deneniyor: {page.url}")
+            _login(page, timeout_ms)
+            ctx.storage_state(path=STATE_PATH)
+            page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
+            _settle(page)
+            _dismiss_popups(page)
+            _join_if_needed(page)
+            print(f"[cr_submit] son yeniden-giriş sonrası url={page.url}, girişli={_is_logged_in(page)}")
 
         metin = page.inner_text("main").lower()
         if any(p in metin for p in DEAD_PATTERNS):

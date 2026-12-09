@@ -28,9 +28,9 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: noponoxen/.cr_state.json
-          key: cr-session-v1-${{ github.run_id }}
+          key: cr-session-v2-${{ github.run_id }}
           restore-keys: |
-            cr-session-v1-
+            cr-session-v2-
       - name: Playwright kur (Content Rewards submit için)
         run: |
           pip install --quiet playwright
@@ -67,4 +67,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: noponoxen/.cr_state.json
-          key: cr-session-v1-${{ github.run_id }}
+          key: cr-session-v2-${{ github.run_id }}
