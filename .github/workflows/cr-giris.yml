@@ -1,0 +1,51 @@
+name: Content Rewards giriş (e-posta kodu)
+
+on:
+  workflow_dispatch:
+    inputs:
+      adim:
+        description: "gonder = e-postaya kod gönder, dogrula = gelen kodu gir"
+        required: true
+        type: choice
+        options: [gonder, dogrula]
+      kod:
+        description: "dogrula adımında e-postaya gelen 6 haneli kod"
+        required: false
+        type: string
+
+concurrency:
+  group: noponoxen-yukle
+  cancel-in-progress: false
+
+jobs:
+  giris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: noponoxen/.cr_state.json
+          key: cr-session-v1-${{ github.run_id }}
+          restore-keys: |
+            cr-session-v1-
+      - name: Playwright kur
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: Kod gönder
+        if: ${{ inputs.adim == 'gonder' }}
+        run: python -c "import sys; sys.path.insert(0,'noponoxen'); import cr_submit; cr_submit.start_email_login(); print('Kod gönderildi, e-postanı kontrol et.')"
+        env:
+          CR_EMAIL: ${{ secrets.CR_EMAIL }}
+      - name: Kodu doğrula
+        if: ${{ inputs.adim == 'dogrula' }}
+        run: python -c "import sys; sys.path.insert(0,'noponoxen'); import cr_submit; ok = cr_submit.complete_email_login('${{ inputs.kod }}'); print('GİRİŞ OK' if ok else 'GİRİŞ BAŞARISIZ')"
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: noponoxen/.cr_state.json
+          key: cr-session-v1-${{ github.run_id }}

@@ -111,6 +111,85 @@ def _login(page, timeout_ms):
         raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
 
 
+def _click_first(page, names, timeout=1500):
+    for name in names:
+        try:
+            btn = page.get_by_role("button", name=name).first
+            if btn.is_visible(timeout=timeout):
+                btn.click(timeout=3000)
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def start_email_login(timeout_ms=45000):
+    """Google yerine e-posta ile giriş: CR_EMAIL'e 6 haneli kod gönderir.
+    Bekleyen doğrulama durumu .cr_state.json'a kaydedilir; ardından
+    complete_email_login(kod) ile tamamlanır."""
+    from playwright.sync_api import sync_playwright
+
+    email = os.environ.get("CR_EMAIL", "").strip()
+    if not email:
+        raise ContentRewardsNotConfigured("CR_EMAIL tanımlı değil")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+
+        _click_first(page, ("Continue with email", "Use email instead", "Email"))
+
+        email_input = page.get_by_placeholder("Email").first
+        email_input.wait_for(state="visible", timeout=timeout_ms)
+        email_input.fill(email)
+
+        if not _click_first(page, ("Send code", "Continue", "Send")):
+            email_input.press("Enter")
+
+        page.wait_for_timeout(2000)
+        ctx.storage_state(path=STATE_PATH)
+        browser.close()
+
+
+def complete_email_login(code, timeout_ms=45000):
+    """start_email_login'den sonra e-postaya gelen 6 haneli kodu girip girişi tamamlar."""
+    from playwright.sync_api import sync_playwright
+
+    if not os.path.exists(STATE_PATH):
+        raise ContentRewardsError("Önce start_email_login çağrılmalı (bekleyen durum yok)")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(storage_state=STATE_PATH)
+        page = ctx.new_page()
+        page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+
+        if _is_logged_in(page):
+            browser.close()
+            return True
+
+        code_input = None
+        for sel in ("input[inputmode=numeric]", "input[type=tel]", "input[autocomplete='one-time-code']"):
+            loc = page.locator(sel).first
+            if loc.count() > 0:
+                code_input = loc
+                break
+        if code_input is None:
+            raise ContentRewardsError(f"Kod girişi bulunamadı, sayfa: {page.url}")
+
+        code_input.wait_for(state="visible", timeout=timeout_ms)
+        code_input.fill(code)
+        _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
+
+        page.wait_for_url("**/c/**", timeout=timeout_ms)
+        ok = _is_logged_in(page)
+        ctx.storage_state(path=STATE_PATH)
+        browser.close()
+        return ok
+
+
 def submit_clip(kampanya_url, video_url, timeout_ms=45000):
     """kampanya_url sayfasında 'Submit clip' akışını tamamlar. Başarılıysa True döner."""
     try:
