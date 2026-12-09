@@ -31,7 +31,7 @@
     "instagram_url": "https://www.instagram.com/reel/DguLaqdqTOM/",
     "yuklenme_zamani": "2026-12-09T08:44:39Z",
     "cr_gonderildi": [],
-    "cr_hata": "'Submit clip' butonu bulunamadı. url=https://contentrewards.com/login?role=creator&next=%2Fc%2Fcampaigns%2Fa2730f07-3202-4e24-8b92-9d7a34e29383 title='Log in | Content Rewards' ilk200=\"sign in\\n\\nenter your email and we will send you a 6 digit code.\\n\\nsend code\\nor\\ncontinue with google\\n\\nby signi"
+    "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Clip submitted\").first to be visible\n"
   },
   {
     "dosya": "noponoxen/kuyruk/tjr-100k-7715231670722383135.mp4",
@@ -67,6 +67,6 @@
     "instagram_url": "https://www.instagram.com/reel/DguV4YNBlxK/",
     "yuklenme_zamani": "2026-12-09T10:16:12Z",
     "cr_gonderildi": [],
-    "cr_hata": "'Submit clip' butonu bulunamadı. url=https://contentrewards.com/login?role=creator&next=%2Fc%2Fcampaigns%2Fa2730f07-3202-4e24-8b92-9d7a34e29383 title='Log in | Content Rewards' ilk200=\"sign in\\n\\nenter your email and we will send you a 6 digit code.\\n\\nsend code\\nor\\ncontinue with google\\n\\nby signi"
+    "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Clip submitted\").first to be visible\n"
   }
 ]
