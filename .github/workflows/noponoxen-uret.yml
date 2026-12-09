@@ -20,7 +20,7 @@ concurrency:
 jobs:
   uret:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,11 +29,12 @@ jobs:
       - name: Araçları kur
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q -U yt-dlp
+          pip install -q -U yt-dlp faster-whisper numpy
       - name: Klipleri üret
         run: python noponoxen/klip_uret.py
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          WHISPER_MODEL: base.en
       - name: Kaydet ve yüklemeyi tetikle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

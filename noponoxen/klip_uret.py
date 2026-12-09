@@ -16,6 +16,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 import nvidia_llm
+import kanal
+kanal.LANG = "en"
 
 KUYRUK_DIR = os.path.join(HERE, "kuyruk")
 FONTS_DIR = os.path.join(ROOT, "fonts")
@@ -131,7 +133,54 @@ def fetch_subtitles(video_url, workdir):
     for f in os.listdir(workdir):
         if f.endswith(".vtt"):
             return parse_vtt(os.path.join(workdir, f))
-    return []
+    # Hazır altyazı yok (TikTok hiç vermez, yeni YouTube videosunda auto-caption
+    # henüz oluşmamış olabilir): ücretsiz faster-whisper ile kendimiz çıkaralım.
+    return whisper_subtitles(video_url, workdir)
+
+
+def whisper_subtitles(video_url, workdir, max_seconds=600):
+    """Sesi indirip (ilk ~25 dk ile sınırlı) faster-whisper ile yazıya döker,
+    parse_vtt ile aynı (start, end, text) cue formatında döner."""
+    wav = os.path.join(workdir, "ses.wav")
+    for f in (wav,):
+        if os.path.exists(f):
+            os.remove(f)
+    cmd = [
+        "yt-dlp",
+        "-x", "--audio-format", "wav",
+        "--download-sections", f"*0-{max_seconds}",
+        "--no-warnings",
+        "-o", os.path.join(workdir, "ses.%(ext)s"),
+        video_url,
+    ]
+    run(cmd, check=False)
+    if not os.path.exists(wav):
+        return []
+    try:
+        import video_pipeline as vp
+        words = vp.transcribe(wav)
+    except Exception as e:
+        print(f"whisper hata: {e}")
+        return []
+    finally:
+        try:
+            os.remove(wav)
+        except OSError:
+            pass
+
+    cues = []
+    cur, cur_start, son_bitis = [], None, 0.0
+    for w, s, e in words:
+        if cur_start is None:
+            cur_start = s
+        cur.append(w)
+        son_bitis = e
+        if e - cur_start >= 6 or w.strip().endswith((".", "!", "?")):
+            cues.append((cur_start, e, " ".join(cur).strip()))
+            cur, cur_start = [], None
+    if cur:
+        cues.append((cur_start, son_bitis, " ".join(cur).strip()))
+    return cues
 
 
 def pick_clip_with_llm(kamp, video_title, cues):
