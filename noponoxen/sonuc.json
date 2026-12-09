@@ -32,5 +32,41 @@
     "yuklenme_zamani": "2026-12-09T08:44:39Z",
     "cr_gonderildi": [],
     "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Submit clip\").first to be visible\n"
+  },
+  {
+    "dosya": "noponoxen/kuyruk/tjr-100k-7715231670722383135.mp4",
+    "kampanya_id": "tjr_100k",
+    "kampanya": "TJR $100,000 Clipping Campaign",
+    "kampanya_url": "https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383",
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
+    "baslik": "AI Giants Claim Crypto Cryptography Cracked! Bitcoin at $52K Bottom?",
+    "aciklama": "Anthropic & top AI firms declare cryptography broken. Bitcoin $52K - buy the fear or exit? #TJR Caption must include #TJR Content may be sourced from any video/stream/clip featuring TJR",
+    "etiketler": [
+      "bitcoin",
+      "crypto",
+      "ai",
+      "anthropic",
+      "quantum",
+      "fud",
+      "investing",
+      "elonmusk",
+      "zcash",
+      "bottom"
+    ],
+    "zorunlu": [
+      "Caption must include #TJR",
+      "Content may be sourced from any video/stream/clip featuring TJR"
+    ],
+    "bildirildi": false,
+    "youtube_url": "https://www.youtube.com/shorts/4figNZIXsw0",
+    "url": "https://www.youtube.com/shorts/4figNZIXsw0",
+    "instagram_url": "https://www.instagram.com/reel/DguV4YNBlxK/",
+    "yuklenme_zamani": "2026-12-09T10:16:12Z",
+    "cr_gonderildi": [],
+    "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Submit clip\").first to be visible\n"
   }
 ]
