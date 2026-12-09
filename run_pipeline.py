@@ -172,8 +172,9 @@ def ensure_medya_folder(topic, kanal, secim_name):
         # Furkan: "her videoda görsel isteyecek şekilde tasarladık, neden istemedi" — klasör sessizce
         # açılıp beklemek yetersizdi. Üretimi DURDURMADAN (7 Aralık kararı korunuyor), en azından
         # tek seferlik bir Telegram bildirimiyle haber ver.
+        link = f"https://github.com/saitfurkan/yt-otomasyon/tree/main/{rel}/medya"
         telegram_say(
-            f"📸 [{kanal}] '{topic.get('baslik', '')}' için medya klasörü açıldı: {rel}/medya\n"
+            f"📸 [{kanal}] '{topic.get('baslik', '')}' için medya klasörü açıldı: {rel}/medya\n{link}\n\n"
             "Gerçek fotoğraf/video/belge varsa bu klasöre at (ya da bota direkt gönder). "
             "Üretim beklemiyor, hemen devam ediyor; eklediğin görseller yetişirse sahnelere girer, "
             "yetişmezse AI/stok görselle tamamlanır."
