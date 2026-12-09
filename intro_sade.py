@@ -60,7 +60,10 @@ def build(noxa=False):
 
     for i in range(N):
         t = i / (N - 1)
-        a = ease(min(1.0, t / 0.8))                 # 0 -> %80'de tam görünür, kalan %20 sabit kalır
+        # Önceki 0.8 oranı yazıyı 3 sn'nin neredeyse tamamında hâlâ silik/karanlık bırakıyordu
+        # (Furkan: "intro eklenmemiş" - aslında vardı ama görünmeyecek kadar yavaş beliriyordu).
+        # Artık ~%25'te (0.75 sn) tam parlaklığa ulaşıp geri kalan ~2.25 sn boyunca net görünür kalıyor.
+        a = ease(min(1.0, t / 0.25))
         layer = text_layer.copy()
         r, g, b, al = layer.split()
         al = al.point(lambda v: int(v * a))
