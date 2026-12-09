@@ -34,7 +34,7 @@ jobs:
         run: python noponoxen/kampanya_kontrol.py
         env:
           CR_EMAIL: ${{ secrets.CR_EMAIL }}
-          CR_PASSWORD: ${{ secrets.CR_PASSWORD }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       - if: always()
         run: |
           git config user.name "noponoxen-bot"

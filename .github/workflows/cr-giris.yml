@@ -1,17 +1,7 @@
-name: Content Rewards giriş (e-posta kodu)
+name: Content Rewards giriş testi
 
 on:
-  workflow_dispatch:
-    inputs:
-      adim:
-        description: "gonder = e-postaya kod gönder, dogrula = gelen kodu gir"
-        required: true
-        type: choice
-        options: [gonder, dogrula]
-      kod:
-        description: "dogrula adımında e-postaya gelen 6 haneli kod"
-        required: false
-        type: string
+  workflow_dispatch: {}
 
 concurrency:
   group: noponoxen-yukle
@@ -36,14 +26,11 @@ jobs:
         run: |
           pip install --quiet playwright
           python -m playwright install --with-deps chromium
-      - name: Kod gönder
-        if: ${{ inputs.adim == 'gonder' }}
-        run: python -c "import sys; sys.path.insert(0,'noponoxen'); import cr_submit; cr_submit.start_email_login(); print('Kod gönderildi, e-postanı kontrol et.')"
+      - name: Giriş dene (kayıtlı oturum yoksa e-posta kodunu otomatik okur)
+        run: python noponoxen/cr_submit.py
         env:
           CR_EMAIL: ${{ secrets.CR_EMAIL }}
-      - name: Kodu doğrula
-        if: ${{ inputs.adim == 'dogrula' }}
-        run: python -c "import sys; sys.path.insert(0,'noponoxen'); import cr_submit; ok = cr_submit.complete_email_login('${{ inputs.kod }}'); print('GİRİŞ OK' if ok else 'GİRİŞ BAŞARISIZ')"
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       - if: always()
         uses: actions/cache/save@v4
         with:

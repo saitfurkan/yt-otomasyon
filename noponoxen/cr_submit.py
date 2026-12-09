@@ -1,16 +1,27 @@
 """noponoxen/cr_submit.py
 Content Rewards'a klip linkini otomatik gönderir (Playwright).
 
-Oturum: noponoxen/.cr_state.json içinde saklanır (workflow'da actions/cache ile
-çalıştırmalar arası korunur), böylece CR_EMAIL/CR_PASSWORD'la her seferinde
-yeniden login gerekmez. Dosya yoksa veya oturum süresi dolmuşsa CR_EMAIL/
-CR_PASSWORD (GitHub Secret) ile tek seferlik login yapılır.
+Content Rewards'ta ayrı şifre yok (hesap Google ile açılmış); giriş e-postaya
+gelen 6 haneli tek kullanımlık kodla yapılıyor. Google şifresini otomasyona
+vermemek için bu kod, Gmail IMAP üzerinden (GMAIL_APP_PASSWORD — Google hesap
+şifresi DEĞİL, sadece posta erişimi için üretilen, istenildiğinde iptal
+edilebilen ayrı bir "Uygulama Şifresi") otomatik okunuyor. Tüm akış (kod
+gönder → e-postadan oku → gir) tek bir Playwright oturumunda, insansız
+tamamlanır.
 
-CR_EMAIL/CR_PASSWORD tanımlı değilse ve önbellekte geçerli oturum yoksa
-ContentRewardsNotConfigured fırlatılır — çağıran taraf bunu "henüz kurulmadı"
-olarak işler, hata saymaz.
+Oturum noponoxen/.cr_state.json'da saklanır (workflow'da actions/cache ile
+çalıştırmalar arası korunur), böylece her seferinde yeniden login/kod
+gerekmez — sadece oturum süresi dolunca.
+
+CR_EMAIL / GMAIL_APP_PASSWORD tanımlı değilse ve önbellekte geçerli oturum
+yoksa ContentRewardsNotConfigured fırlatılır — çağıran taraf bunu "henüz
+kurulmadı" olarak işler, hata saymaz.
 """
+import email as email_lib
+import imaplib
 import os
+import re
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.environ.get("CR_STATE_PATH", os.path.join(HERE, ".cr_state.json"))
@@ -67,50 +78,6 @@ def _is_logged_in(page):
     return "/c/" in page.url and "/login" not in page.url
 
 
-def _login(page, timeout_ms):
-    email = os.environ.get("CR_EMAIL", "").strip()
-    password = os.environ.get("CR_PASSWORD", "").strip()
-    if not email or not password:
-        raise ContentRewardsNotConfigured("CR_EMAIL / CR_PASSWORD tanımlı değil ve kayıtlı oturum yok")
-
-    page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
-    if _is_logged_in(page):
-        return
-
-    email_input = None
-    for sel in ("input[type=email]", "input[name=email]", "input[autocomplete=username]"):
-        loc = page.locator(sel).first
-        if loc.count() > 0:
-            email_input = loc
-            break
-    if email_input is None:
-        email_input = page.get_by_placeholder("mail", exact=False).first
-
-    password_input = page.locator("input[type=password]").first
-
-    email_input.wait_for(state="visible", timeout=timeout_ms)
-    email_input.fill(email)
-    password_input.wait_for(state="visible", timeout=timeout_ms)
-    password_input.fill(password)
-
-    submitted = False
-    for name in ("Log in", "Sign in", "Login", "Continue"):
-        try:
-            btn = page.get_by_role("button", name=name).first
-            if btn.is_visible(timeout=500):
-                btn.click(timeout=3000)
-                submitted = True
-                break
-        except Exception:
-            continue
-    if not submitted:
-        password_input.press("Enter")
-
-    page.wait_for_url("**/c/**", timeout=timeout_ms)
-    if not _is_logged_in(page):
-        raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
-
-
 def _click_first(page, names, timeout=1500):
     for name in names:
         try:
@@ -123,71 +90,101 @@ def _click_first(page, names, timeout=1500):
     return False
 
 
-def start_email_login(timeout_ms=45000):
-    """Google yerine e-posta ile giriş: CR_EMAIL'e 6 haneli kod gönderir.
-    Bekleyen doğrulama durumu .cr_state.json'a kaydedilir; ardından
-    complete_email_login(kod) ile tamamlanır."""
-    from playwright.sync_api import sync_playwright
+def _fetch_otp_from_gmail(since_ts, timeout_s=90, poll_interval=4):
+    """Gmail IMAP'tan (GMAIL_APP_PASSWORD ile) since_ts'den sonra gelen,
+    6 haneli doğrulama kodu içeren en yeni e-postayı bulur."""
+    user = os.environ.get("CR_EMAIL", "").strip()
+    app_pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    if not user or not app_pw:
+        return None
 
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        try:
+            M = imaplib.IMAP4_SSL("imap.gmail.com")
+            try:
+                M.login(user, app_pw)
+                M.select("INBOX")
+                typ, data = M.search(None, "(UNSEEN)")
+                ids = data[0].split() if data and data[0] else []
+                for num in reversed(ids[-15:]):
+                    typ, msg_data = M.fetch(num, "(RFC822)")
+                    if not msg_data or not msg_data[0]:
+                        continue
+                    raw = msg_data[0][1]
+                    msg = email_lib.message_from_bytes(raw)
+                    subj = msg.get("Subject", "") or ""
+                    body = ""
+                    if msg.is_multipart():
+                        for part in msg.walk():
+                            if part.get_content_type() == "text/plain":
+                                try:
+                                    body += part.get_payload(decode=True).decode(errors="ignore")
+                                except Exception:
+                                    pass
+                    else:
+                        try:
+                            body = (msg.get_payload(decode=True) or b"").decode(errors="ignore")
+                        except Exception:
+                            body = str(msg.get_payload())
+                    text = f"{subj}\n{body}"
+                    low = text.lower()
+                    if "contentrewards" in low or "content rewards" in low or "verification code" in low or "your code" in low:
+                        m = re.search(r"\b(\d{6})\b", text)
+                        if m:
+                            M.logout()
+                            return m.group(1)
+            finally:
+                try:
+                    M.logout()
+                except Exception:
+                    pass
+        except Exception as e:
+            print("imap hata:", e)
+        time.sleep(poll_interval)
+    return None
+
+
+def _login(page, timeout_ms):
+    """Google yerine e-posta + 6 haneli koda otomatik giriş yapar (GMAIL_APP_PASSWORD, IMAP)."""
     email = os.environ.get("CR_EMAIL", "").strip()
-    if not email:
-        raise ContentRewardsNotConfigured("CR_EMAIL tanımlı değil")
+    if not email or not os.environ.get("GMAIL_APP_PASSWORD", "").strip():
+        raise ContentRewardsNotConfigured("CR_EMAIL / GMAIL_APP_PASSWORD tanımlı değil ve kayıtlı oturum yok")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context()
-        page = ctx.new_page()
-        page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+    page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+    if _is_logged_in(page):
+        return
 
-        _click_first(page, ("Continue with email", "Use email instead", "Email"))
+    _click_first(page, ("Continue with email", "Use email instead", "Email"))
 
-        email_input = page.get_by_placeholder("Email").first
-        email_input.wait_for(state="visible", timeout=timeout_ms)
-        email_input.fill(email)
+    email_input = page.get_by_placeholder("Email").first
+    email_input.wait_for(state="visible", timeout=timeout_ms)
+    email_input.fill(email)
 
-        if not _click_first(page, ("Send code", "Continue", "Send")):
-            email_input.press("Enter")
+    gonderim_zamani = time.time()
+    if not _click_first(page, ("Send code", "Continue", "Send")):
+        email_input.press("Enter")
 
-        page.wait_for_timeout(2000)
-        ctx.storage_state(path=STATE_PATH)
-        browser.close()
+    code = _fetch_otp_from_gmail(gonderim_zamani, timeout_s=90)
+    if not code:
+        raise ContentRewardsError("E-postadan doğrulama kodu okunamadı (IMAP/GMAIL_APP_PASSWORD kontrol et)")
 
+    code_input = None
+    for sel in ("input[inputmode=numeric]", "input[type=tel]", "input[autocomplete='one-time-code']"):
+        loc = page.locator(sel).first
+        if loc.count() > 0:
+            code_input = loc
+            break
+    if code_input is None:
+        raise ContentRewardsError(f"Kod girişi alanı bulunamadı, sayfa: {page.url}")
 
-def complete_email_login(code, timeout_ms=45000):
-    """start_email_login'den sonra e-postaya gelen 6 haneli kodu girip girişi tamamlar."""
-    from playwright.sync_api import sync_playwright
+    code_input.wait_for(state="visible", timeout=timeout_ms)
+    code_input.fill(code)
+    _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
 
-    if not os.path.exists(STATE_PATH):
-        raise ContentRewardsError("Önce start_email_login çağrılmalı (bekleyen durum yok)")
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(storage_state=STATE_PATH)
-        page = ctx.new_page()
-        page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
-
-        if _is_logged_in(page):
-            browser.close()
-            return True
-
-        code_input = None
-        for sel in ("input[inputmode=numeric]", "input[type=tel]", "input[autocomplete='one-time-code']"):
-            loc = page.locator(sel).first
-            if loc.count() > 0:
-                code_input = loc
-                break
-        if code_input is None:
-            raise ContentRewardsError(f"Kod girişi bulunamadı, sayfa: {page.url}")
-
-        code_input.wait_for(state="visible", timeout=timeout_ms)
-        code_input.fill(code)
-        _click_first(page, ("Verify", "Continue", "Submit", "Confirm"))
-
-        page.wait_for_url("**/c/**", timeout=timeout_ms)
-        ok = _is_logged_in(page)
-        ctx.storage_state(path=STATE_PATH)
-        browser.close()
-        return ok
+    page.wait_for_url("**/c/**", timeout=timeout_ms)
+    if not _is_logged_in(page):
+        raise ContentRewardsError(f"Login sonrası beklenmeyen sayfa: {page.url}")
 
 
 def submit_clip(kampanya_url, video_url, timeout_ms=45000):
@@ -198,8 +195,8 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         raise ContentRewardsError(f"playwright kurulu değil: {e}") from None
 
     have_state = os.path.exists(STATE_PATH)
-    if not have_state and not (os.environ.get("CR_EMAIL") and os.environ.get("CR_PASSWORD")):
-        raise ContentRewardsNotConfigured("CR_EMAIL / CR_PASSWORD tanımlı değil ve kayıtlı oturum yok")
+    if not have_state and not (os.environ.get("CR_EMAIL") and os.environ.get("GMAIL_APP_PASSWORD")):
+        raise ContentRewardsNotConfigured("CR_EMAIL / GMAIL_APP_PASSWORD tanımlı değil ve kayıtlı oturum yok")
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -253,8 +250,25 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
 if __name__ == "__main__":
     import sys
 
+    if len(sys.argv) == 1:
+        # Bağlantı/giriş testi: sadece login akışını dener.
+        from playwright.sync_api import sync_playwright
+
+        have_state = os.path.exists(STATE_PATH)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context(storage_state=STATE_PATH if have_state else None)
+            page = ctx.new_page()
+            page.goto(DISCOVER_URL, timeout=45000, wait_until="domcontentloaded")
+            if not _is_logged_in(page):
+                _login(page, 45000)
+            ctx.storage_state(path=STATE_PATH)
+            print("GİRİŞ OK" if _is_logged_in(page) else "GİRİŞ BAŞARISIZ")
+            browser.close()
+        raise SystemExit(0)
+
     if len(sys.argv) != 3:
-        print("Kullanım: python cr_submit.py KAMPANYA_URL VIDEO_URL")
+        print("Kullanım: python cr_submit.py [KAMPANYA_URL VIDEO_URL]")
         raise SystemExit(1)
     ok = submit_clip(sys.argv[1], sys.argv[2])
     print("OK" if ok else "BAŞARISIZ")
