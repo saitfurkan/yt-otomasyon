@@ -415,18 +415,22 @@ def extract_kisiler(content, topic, kanal):
         payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                    "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
         data = None
-        for model in sw.model_candidates(key)[:3]:
+        last_err = None
+        models = sw.model_candidates(key)[:3]
+        for model in models:
             try:
                 resp = sw.http("POST", f"{sw.API}/models/{model}:generateContent", key, payload)
                 data = sw.parse_json(sw.extract_text(resp))
                 break
-            except Exception:
+            except Exception as e:
+                last_err = f"{model}: {str(e)[:200]}"
                 continue
         if not data or not data.get("kisiler"):
+            print(f"[karakter tespiti: sonuç yok, eski usule devam] denenen modeller={models} son_hata={last_err}")
             return None
         return data
     except Exception as e:
-        print("[karakter tespiti atlandı, eski usule devam]", str(e)[:150])
+        print("[karakter tespiti atlandı, eski usule devam]", str(e)[:200])
         return None
 
 
