@@ -11,7 +11,15 @@
   "ab/HQ0NX7xoxOI/c.jpg"
  ],
  "start": "2026-12-09T08:39:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 3,
+   "t": "2026-12-09T11:59:19Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "ea0d8973c9912e637ae706f038139813|Çelik Yelekle Teslim Edilen Elebaşı: Şeytan Onur Sırbistan'dan Nasıl Döndü?"
