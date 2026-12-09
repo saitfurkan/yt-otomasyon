@@ -26,6 +26,32 @@ class ContentRewardsNotConfigured(ContentRewardsError):
     pass
 
 
+class ContentRewardsCampaignDead(ContentRewardsError):
+    """Kampanya bütçesi bitmiş, duraklatılmış veya sona ermiş."""
+
+
+DEAD_PATTERNS = (
+    "out of budget",
+    "campaign ended",
+    "campaign has ended",
+    "no longer accepting",
+    "this campaign is paused",
+)
+
+
+def _join_if_needed(page):
+    for name in ("Join campaign", "Join Campaign", "Apply", "Apply to campaign"):
+        try:
+            btn = page.get_by_role("button", name=name).first
+            if btn.is_visible(timeout=1500):
+                btn.click(timeout=3000)
+                page.wait_for_timeout(1500)
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def _dismiss_popups(page):
     for text in ("Not now", "Skip for now", "Maybe later"):
         try:
@@ -110,6 +136,11 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
 
         page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
         _dismiss_popups(page)
+        _join_if_needed(page)
+
+        metin = page.inner_text("main").lower()
+        if any(p in metin for p in DEAD_PATTERNS):
+            raise ContentRewardsCampaignDead(f"Kampanya bitmiş/duraklatılmış görünüyor: {kampanya_url}")
 
         submit_btn = page.get_by_role("button", name="Submit clip").first
         submit_btn.wait_for(state="visible", timeout=timeout_ms)

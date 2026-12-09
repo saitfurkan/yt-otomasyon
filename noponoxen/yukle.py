@@ -174,6 +174,12 @@ def main():
                         cr_sonuc.append(f"✅ CR'ye gönderildi: {platform}")
                     except cr_submit.ContentRewardsNotConfigured:
                         cr_sonuc.append("⏱️ CR oturumu yok, 30 dk içinde elle yapıştır!")
+                    except cr_submit.ContentRewardsCampaignDead as e:
+                        if cid and kamp.get("aktif", True):
+                            kamp["aktif"] = False
+                            kampanyalar[cid] = kamp
+                            save_json(os.path.join(HERE, "kampanyalar.json"), kampanyalar)
+                        cr_sonuc.append(f"🛑 Kampanya bitmiş/duraklatılmış, aktif:false yapıldı ({e})")
                     except Exception as e:
                         kayit["cr_hata"] = str(e)[:300]
                         cr_sonuc.append(f"⚠️ CR hatası ({platform}): {str(e)[:200]}")
