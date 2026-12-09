@@ -1,6 +1,7 @@
 """Son Tanık: ses + senaryo -> tam video (kanca + ident + ana içerik + altyazı + filigran),
 kapak resmi ve Shorts. Sadece ffmpeg, Pillow ve (kelime zamanları için) faster-whisper kullanır.
 Dışarıya bağlanan yerler: Pexels (görüntü), Gemini (arama kelimeleri, isteğe bağlı)."""
+import base64
 import difflib
 import json
 import math
@@ -1889,8 +1890,63 @@ VID_EXT = (".mp4", ".mov", ".mkv", ".webm")
 _CAPTION_STOP = {"için", "görsel", "video", "fotoğraf", "fotograf", "olan", "ile", "bir", "bu", "şu"}
 
 
+def _auto_caption(path, topic, is_video=False):
+    """Furkan elle caption yazmadıysa: Gemini vision ile görseli otomatik 'tara' — kısa açıklama,
+    kapak (thumbnail) için uygun mu, hangi anahtar kelimelerle sahneye eşlenmeli. Sonucu
+    path + '.caption.txt'e yazar (bir daha asla yeniden çağrılmaz, ücretsiz kotayı boşa harcamaz)."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return
+    tmp_frame = None
+    try:
+        import script_writer as sw
+        img_path = path
+        if is_video:
+            tmp_frame = path + "._frame.jpg"
+            run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "1", "-i", path,
+                 "-frames:v", "1", tmp_frame])
+            img_path = tmp_frame
+        b64 = base64.b64encode(open(img_path, "rb").read()).decode()
+        mime = "image/png" if img_path.lower().endswith(".png") else "image/jpeg"
+        prompt = (
+            f"Bu görsel/video karesi bir belgesel/suç videosu için Furkan'ın kendi arşivinden yüklendi. "
+            f"Konu: {topic}\n"
+            "1) Görseli TEK kısa cümleyle tanımla (kim/ne/nerede; varsa ilgili kişinin adını kullan).\n"
+            "2) Bu görsel bir YouTube kapak (thumbnail) görseli olarak uygun mu? (net yüz, dramatik an, "
+            "dikey/yatay kırpılabilir kompozisyon = evet; bulanık/alakasız/çok kalabalık = hayır)\n"
+            "Sadece JSON döndür: {\"aciklama\": \"...\", \"kapak_uygun\": true/false, "
+            "\"anahtar_kelimeler\": [\"...\", \"...\"]}"
+        )
+        payload = {"contents": [{"role": "user", "parts": [
+            {"text": prompt}, {"inline_data": {"mime_type": mime, "data": b64}}]}],
+            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
+        data = None
+        for model in sw.model_candidates(key)[:3]:
+            try:
+                resp = sw.http("POST", f"{sw.API}/models/{model}:generateContent", key, payload)
+                data = sw.parse_json(sw.extract_text(resp))
+                break
+            except Exception:
+                continue
+        if not data:
+            log(f"   [otomatik görsel analizi başarısız, genel havuza düşüyor] {os.path.basename(path)}")
+            return
+        parts = [str(data.get("aciklama", ""))] + [str(k) for k in (data.get("anahtar_kelimeler") or [])]
+        if data.get("kapak_uygun"):
+            parts.append("kapak")
+        cap = " ".join(p for p in parts if p).strip()
+        if cap:
+            open(path + ".caption.txt", "w", encoding="utf-8").write(cap)
+            log(f"   [otomatik tarandı] {os.path.basename(path)}: {cap[:80]}")
+    except Exception as e:
+        log(f"   [otomatik görsel analizi atlandı] {os.path.basename(path)}: {str(e)[:100]}")
+    finally:
+        if tmp_frame and os.path.exists(tmp_frame):
+            os.remove(tmp_frame)
+
+
 def _caption_info(p):
-    """p + '.caption.txt' varsa (Furkan Telegram'dan gönderirken yazdığı not) oku: (kapak_mi, anahtar_kelimeler)."""
+    """p + '.caption.txt' varsa (elle ya da otomatik tarama) oku: (kapak_mi, anahtar_kelimeler)."""
     cp = p + ".caption.txt"
     if not os.path.exists(cp):
         return False, []
@@ -1904,11 +1960,11 @@ def _caption_info(p):
     return kapak, keys
 
 
-def local_media(dirpath):
+def local_media(dirpath, topic=""):
     """Furkan'ın bir konu klasörüne (bekleyen_konular/.../medya/) yüklediği gerçek görsel/videolar.
     Her videoyu/telifsiz görseli (Furkan'ın kendi arşivi) sahne havuzunda EN ÖNCELİKLİ kaynak yapar.
-    Telegram'dan gönderirken yazdığı caption varsa (ör. 'kapak' ya da 'Fatih mahallesi'): 'kapak' geçiyorsa
-    bu görsel kapakta kullanılmaya aday işaretlenir; diğer kelimeler sahne eşleşmesi için anahtar olur."""
+    Furkan elle caption yazdıysa (Telegram'da 'kapak' / 'Fatih mahallesi' gibi) onu kullanır; yazmadıysa
+    Gemini vision ile görseli KENDİSİ tarar (_auto_caption) — elle etiketleme ŞART DEĞİL."""
     out = []
     if not dirpath or not os.path.isdir(dirpath):
         return out
@@ -1918,11 +1974,16 @@ def local_media(dirpath):
         if not os.path.isfile(p) or low.startswith(".") or low.endswith(".caption.txt"):
             continue
         try:
+            is_video = low.endswith(VID_EXT)
+            if not (is_video or low.endswith(IMG_EXT)):
+                continue
+            if not os.path.exists(p + ".caption.txt"):
+                _auto_caption(p, topic, is_video=is_video)
             kapak, keys = _caption_info(p)
-            if low.endswith(VID_EXT):
+            if is_video:
                 out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "video": True, "duration": duration(p),
                             "local": True, "kapak": kapak, "keys": keys})
-            elif low.endswith(IMG_EXT):
+            else:
                 out.append({"path": p, "credit": "Furkan'ın kendi arşivi", "local": True, "kapak": kapak, "keys": keys})
         except Exception as e:
             log(f"   [yüklenen dosya okunamadı] {f}: {str(e)[:80]}")
@@ -3135,7 +3196,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     medya_dir = os.environ.get("MEDYA_KLASORU", "").strip()
     kapak_adaylari = []
     if medya_dir:
-        local_items = local_media(os.path.join(HERE, medya_dir))
+        local_items = local_media(os.path.join(HERE, medya_dir), topic=topic)
         if local_items:
             # caption'ında anahtar kelime varsa (Furkan'ın Telegram notu) o kelimenin geçtiği sahneye
             # öncelikli eşlensin; kelimesiz olanlar eskisi gibi genel öncelikli havuza düşer.
