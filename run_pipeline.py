@@ -462,11 +462,12 @@ def gorsel_mesaji(data, kanal, baslik, medya_rel):
     ] if v]
     if ek:
         parts.append("Ayrıca gerekebilir:\n" + "\n".join(ek))
+    link = f"https://github.com/saitfurkan/yt-otomasyon/tree/main/{medya_rel}/medya"
     parts.append(
-        f"Varsa foto/belge gönder (kişi adını caption olarak yaz) — {medya_rel}/medya'ya at ya da "
-        f"bota direkt gönder. {GORSEL_BEKLEME_SAAT} saat içinde gelirse videoya işlenir, gelmezse "
-        "sistem eski usulüyle (AI/stok görsel) devam eder; beklemeden şimdi devam etmemi istersen "
-        "/simdi_yap yaz."
+        f"Varsa foto/belge gönder (kişi adını caption olarak yaz) — bu klasöre at ya da bota direkt "
+        f"gönder:\n{link}\n\n"
+        f"{GORSEL_BEKLEME_SAAT} saat içinde gelirse videoya işlenir, gelmezse sistem eski usulüyle "
+        "(AI/stok görsel) devam eder; beklemeden şimdi devam etmemi istersen /simdi_yap yaz."
     )
     return "\n\n".join(parts)[:3900]
 
