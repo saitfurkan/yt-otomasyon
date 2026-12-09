@@ -211,6 +211,10 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         ctx.storage_state(path=STATE_PATH)
 
         page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
         _dismiss_popups(page)
         _join_if_needed(page)
 
@@ -219,7 +223,18 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
             raise ContentRewardsCampaignDead(f"Kampanya bitmiş/duraklatılmış görünüyor: {kampanya_url}")
 
         submit_btn = page.get_by_role("button", name="Submit clip").first
-        submit_btn.wait_for(state="visible", timeout=timeout_ms)
+        try:
+            submit_btn.wait_for(state="visible", timeout=timeout_ms)
+        except Exception:
+            debug_png = os.path.join(HERE, ".cr_debug.png")
+            try:
+                page.screenshot(path=debug_png)
+            except Exception:
+                debug_png = None
+            raise ContentRewardsError(
+                f"'Submit clip' butonu bulunamadı. url={page.url} title={page.title()!r} "
+                f"ilk200={metin[:200]!r} screenshot={'kaydedildi: ' + debug_png if debug_png else 'alınamadı'}"
+            )
         submit_btn.click()
         page.wait_for_timeout(500)
         _dismiss_popups(page)
