@@ -41,6 +41,10 @@ class ContentRewardsCampaignDead(ContentRewardsError):
     """Kampanya bütçesi bitmiş, duraklatılmış veya sona ermiş."""
 
 
+class ContentRewardsWindowMissed(ContentRewardsError):
+    """Video, kampanyanın 'paylaşımdan sonra N dakika içinde gönder' penceresini kaçırdı; kalıcı red."""
+
+
 DEAD_PATTERNS = (
     "out of budget",
     "campaign ended",
@@ -312,6 +316,17 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
             checkbox.click(timeout=3000)
         except Exception:
             pass
+
+        on_metin = ""
+        try:
+            on_metin = page.inner_text("body").lower()
+        except Exception:
+            pass
+        if "past that window" in on_metin or ("submitted within" in on_metin and "minutes" in on_metin):
+            raise ContentRewardsWindowMissed(
+                "Video, kampanyanın 'paylaşımdan sonra N dakika içinde gönder' penceresini kaçırmış "
+                "(ör. 30 dakika kuralı); bu klip bu kampanyaya artık gönderilemez."
+            )
 
         confirm_btn = page.get_by_role("button", name="Submit clip").last
         confirm_btn.click(timeout=timeout_ms)

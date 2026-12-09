@@ -178,6 +178,11 @@ def main():
                         kampanyalar[cid] = kamp
                         save_json(os.path.join(HERE, "kampanyalar.json"), kampanyalar)
                     cr_sonuc.append(f"🛑 Kampanya bitmiş/duraklatılmış, aktif:false yapıldı ({e})")
+                except cr_submit.ContentRewardsWindowMissed as e:
+                    # Kalıcı red: bu klip için bir daha denemeye gerek yok (sonsuz tekrar engelle).
+                    cr_gonderildi.append(platform)
+                    kayit.pop("cr_hata", None)
+                    cr_sonuc.append(f"⏭️ CR'ye gönderilemedi (zaman penceresi kaçmış, tekrar denenmeyecek): {platform}")
                 except Exception as e:
                     kayit["cr_hata"] = str(e)[:300]
                     cr_sonuc.append(f"⚠️ CR hatası ({platform}): {str(e)[:200]}")
