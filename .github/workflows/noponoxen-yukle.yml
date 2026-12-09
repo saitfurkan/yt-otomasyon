@@ -50,7 +50,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cr-debug-screenshot
-          path: noponoxen/cr_debug.png
+          path: |
+            noponoxen/cr_debug.png
+            noponoxen/cr_debug_login.png
           if-no-files-found: ignore
           retention-days: 3
       - if: always()
