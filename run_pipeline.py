@@ -384,7 +384,131 @@ def generate_and_check(system, user, out_path, previous=None, problems=None, kan
     return content, ok, problems
 
 
+GORSEL_BEKLEME_SAAT = 5  # Furkan onayı (9 Aralık): karakter/görsel listesi gönderilir, bu kadar
+# saat içinde gerçek foto gelirse video onunla, gelmezse eski usul (AI/stok) ile üretilir.
+
+
+def extract_kisiler(content, topic, kanal):
+    """Senaryo metninden gerçek kişi listesi + sahne-tipi görsel ihtiyacını çıkarır (Gemini, metin
+    tabanlı; _auto_caption ile aynı http()/model_candidates()/parse_json() altyapısı). GEMINI_API_KEY
+    yoksa ya da çağrı başarısız olursa None döner — üretim ASLA bloke edilmez, eski usule düşülür."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        import script_writer as sw
+        prompt = (
+            "Aşağıda bir belgesel/suç videosu senaryosu var. Bu olayla ilgili ÖNEMLİ GERÇEK kişileri "
+            "çıkar: ana protagonist(ler), suç ortağı/yakın çevre, kurban(lar), görevli (polis/savcı/"
+            "hakim), tanık, iş ortağı/rakip, siyasi/kurumsal temsilci (ilgiliyse). Sadece olay akışını "
+            "gerçekten etkileyen kişileri listele; sayıyı şişirtmek için isim ekleme.\n\n"
+            "Her kişi için şu alanları ver: ad, takma_ad, rol, iliski (ana protagonistle), onem "
+            "(1-2 cümle), yas_tahmini (biliniyorsa, yoksa boş), gorsel_kaynagi (nerede otantik "
+            "fotoğraf bulunabilir, tahmini kaynak adı), dogrulama (\"doğrulanmış\" ya da \"belirsiz\").\n\n"
+            "Ayrıca senaryonun gerektirdiği sahne-tipi görselleri belirle (gerçekten metinde geçenler): "
+            "tarihi_fotograf, mekan_bina, belge_kanit, nesne_arsiv (her biri kısa liste).\n\n"
+            "Sadece JSON döndür: {\"kisiler\": [...], \"gorsel_ihtiyaclari\": {\"tarihi_fotograf\": [...], "
+            "\"mekan_bina\": [...], \"belge_kanit\": [...], \"nesne_arsiv\": [...]}}\n\n"
+            f"SENARYO:\n{content[:12000]}"
+        )
+        payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                   "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
+        data = None
+        for model in sw.model_candidates(key)[:3]:
+            try:
+                resp = sw.http("POST", f"{sw.API}/models/{model}:generateContent", key, payload)
+                data = sw.parse_json(sw.extract_text(resp))
+                break
+            except Exception:
+                continue
+        if not data or not data.get("kisiler"):
+            return None
+        return data
+    except Exception as e:
+        print("[karakter tespiti atlandı, eski usule devam]", str(e)[:150])
+        return None
+
+
+def gorsel_mesaji(data, kanal, baslik, medya_rel):
+    kisiler = data.get("kisiler") or []
+    dogrulanan = [k for k in kisiler if str(k.get("dogrulama", "")).lower().startswith(("doğ", "dog"))]
+    belirsiz = [k for k in kisiler if k not in dogrulanan]
+
+    def blok(k):
+        satir = f"• {k.get('ad', '')}"
+        if k.get("takma_ad"):
+            satir += f" ({k['takma_ad']})"
+        satir += f" — {k.get('rol', '')}\n  {k.get('onem', '')}"
+        if k.get("gorsel_kaynagi"):
+            satir += f"\n  kaynak: {k['gorsel_kaynagi']}"
+        return satir
+
+    parts = [f"👥 [{kanal}] '{baslik}' için karakter/görsel listesi:"]
+    if dogrulanan:
+        parts.append("Doğrulanmış kimlikler:\n" + "\n".join(blok(k) for k in dogrulanan))
+    if belirsiz:
+        parts.append("Kimliği netleşmemiş:\n" + "\n".join(blok(k) for k in belirsiz))
+    ihtiyac = data.get("gorsel_ihtiyaclari") or {}
+    ek = [f"{ad}: {', '.join(v)}" for ad, v in [
+        ("Tarihi fotoğraf", ihtiyac.get("tarihi_fotograf") or []),
+        ("Mekan/bina", ihtiyac.get("mekan_bina") or []),
+        ("Belge/kanıt", ihtiyac.get("belge_kanit") or []),
+        ("Nesne/arşiv", ihtiyac.get("nesne_arsiv") or []),
+    ] if v]
+    if ek:
+        parts.append("Ayrıca gerekebilir:\n" + "\n".join(ek))
+    parts.append(
+        f"Varsa foto/belge gönder (kişi adını caption olarak yaz) — {medya_rel}/medya'ya at ya da "
+        f"bota direkt gönder. {GORSEL_BEKLEME_SAAT} saat içinde gelirse videoya işlenir, gelmezse "
+        "sistem eski usulüyle (AI/stok görsel) devam eder; beklemeden şimdi devam etmemi istersen "
+        "/simdi_yap yaz."
+    )
+    return "\n\n".join(parts)[:3900]
+
+
+def check_gorsel_bekleyenler():
+    """'gorsel_bekleniyor' durumundaki konularda GORSEL_BEKLEME_SAAT dolduysa render'ı tetikler.
+    Hiçbir LLM/API çağrısı yapmaz (ucuz dosya taraması); yüklenen gerçek fotoğraf varsa
+    otomatik.py/video_pipeline zaten local_media() ile onu kullanır, yoksa eski usul (AI/stok) işler."""
+    for kanal, cfg in CHANNELS.items():
+        for f in sorted(glob.glob(os.path.join(cfg["secim_dir"], "*.json"))):
+            try:
+                d = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                continue
+            if d.get("durum") != "gorsel_bekleniyor" or not d.get("senaryo"):
+                continue
+            try:
+                t0 = datetime.datetime.fromisoformat(d.get("gorsel_bekleme_baslangic", ""))
+            except Exception:
+                t0 = None
+            if t0 and (datetime.datetime.utcnow() - t0) < datetime.timedelta(hours=GORSEL_BEKLEME_SAAT):
+                continue
+            d["durum"] = "tamam"
+            d.pop("gorsel_bekleme_baslangic", None)
+            json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            git_commit_push(
+                f"Görsel bekleme süresi doldu, render tetikleniyor: {os.path.basename(f)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                [f],
+            )
+            try:
+                subprocess.run(
+                    ["gh", "api", "-X", "POST",
+                     "repos/saitfurkan/yt-otomasyon/actions/workflows/otomatik.yml/dispatches",
+                     "-f", "ref=main", "-f", f"inputs[senaryo]={d['senaryo']}", "-f", f"inputs[kanal]={kanal}",
+                     "-f", f"inputs[medya_klasoru]={d.get('medya_klasoru', '')}"],
+                    check=True, cwd=HERE,
+                )
+                telegram_say(
+                    f"⏱ [{kanal}] {GORSEL_BEKLEME_SAAT} saat doldu, '{d.get('baslik', '')}' için render "
+                    "başlatıldı (gelen gerçek görseller varsa kullanılıyor, yoksa eski usul)."
+                )
+            except Exception as e:
+                print("otomatik.yml tetiklenemedi (gorsel bekleme sonu):", e)
+
+
 def main():
+    check_gorsel_bekleyenler()  # yan etki: 5 saati dolan bekleyenleri tetikler; LLM çağırmaz, ucuz
     telegram_intake()  # yan etki: /simdi_yap + bota atilan medya; HICBIR SEYI BEKLETMEZ
 
     pend = pending_topic()
@@ -489,6 +613,45 @@ def main():
         tarihce_path = os.path.join(HERE, "assets", "sahne_gecmisi.json")
         if os.path.exists(tarihce_path):
             commit_files.append(tarihce_path)
+
+        # Karakter tespiti + görsel bekleme (Furkan onayı, 9 Aralık): senaryo yazımı durmadı (üstte
+        # "tamam" zaten yazıldı); yalnızca RENDER, gerçek foto gelsin diye GORSEL_BEKLEME_SAAT kadar
+        # ertelenir. Tespit başarısız/kapalıysa (GEMINI_API_KEY yok, hata vb.) hiçbir şey değişmez,
+        # render eskisi gibi hemen tetiklenir.
+        kisiler_data = None
+        try:
+            kisiler_data = extract_kisiler(content, topic, kanal)
+        except Exception as e:
+            print("[karakter tespiti hata, eski usule devam]", str(e)[:150])
+
+        bekletildi = False
+        if kisiler_data:
+            try:
+                medya_dir = os.path.join(HERE, topic.get("medya_klasoru", ""), "medya")
+                os.makedirs(medya_dir, exist_ok=True)
+                kisiler_path = os.path.join(medya_dir, "kisiler.json")
+                ihtiyac_path = os.path.join(medya_dir, "gorsel_ihtiyaclari.json")
+                json.dump(kisiler_data.get("kisiler") or [], open(kisiler_path, "w", encoding="utf-8"),
+                          ensure_ascii=False, indent=1)
+                json.dump(kisiler_data.get("gorsel_ihtiyaclari") or {}, open(ihtiyac_path, "w", encoding="utf-8"),
+                          ensure_ascii=False, indent=1)
+                topic["durum"] = "gorsel_bekleniyor"
+                topic["gorsel_bekleme_baslangic"] = datetime.datetime.utcnow().isoformat()
+                json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                git_commit_push(
+                    f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug} — karakter/görsel bekleniyor "
+                    f"({GORSEL_BEKLEME_SAAT}s)\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                    commit_files + [kisiler_path, ihtiyac_path],
+                )
+                telegram_say(gorsel_mesaji(kisiler_data, kanal, baslik, topic.get("medya_klasoru", "")))
+                bekletildi = True
+            except Exception as e:
+                print("[gorsel bekleme kurulamadı, eski usule devam]", str(e)[:150])
+                topic["durum"] = "tamam"  # geri al, aşağıda normal akışla devam
+
+        if bekletildi:
+            return  # render burada tetiklenmiyor; check_gorsel_bekleyenler() süre dolunca tetikler
+
         git_commit_push(
             f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
             commit_files,
