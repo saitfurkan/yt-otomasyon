@@ -25,7 +25,11 @@ jobs:
         with:
           path: .chat
           key: chat-id-v1
-      - name: Yükle (YouTube + Instagram)
+      - name: Playwright kur (Content Rewards submit için)
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: Yükle (YouTube + Instagram + Content Rewards submit)
         run: python noponoxen/yukle.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -34,6 +38,7 @@ jobs:
           YT_REFRESH_TOKEN_NOPONOXEN: ${{ secrets.YT_REFRESH_TOKEN_NOPONOXEN }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CR_STORAGE_STATE: ${{ secrets.CR_STORAGE_STATE }}
       - if: always()
         run: |
           git config user.name "noponoxen-bot"
