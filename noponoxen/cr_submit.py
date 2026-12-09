@@ -78,6 +78,21 @@ def _is_logged_in(page):
     return "/c/" in page.url and "/login" not in page.url
 
 
+def _settle(page, timeout_ms=8000):
+    """SPA, oturum yoksa domcontentloaded'dan SONRA JS ile /login'e yönlendiriyor.
+    _is_logged_in() çağrılmadan önce bu client-side yönlendirmenin oturması için bekle."""
+    try:
+        page.wait_for_load_state("networkidle", timeout=timeout_ms)
+    except Exception:
+        pass
+    # networkidle her zaman tetiklenmeyebilir; yine de kısa bir ek bekleme ile
+    # olası geç bir client-side redirect'in url'e yansımasına şans ver.
+    try:
+        page.wait_for_timeout(500)
+    except Exception:
+        pass
+
+
 def _click_first(page, names, timeout=1500, exact=True):
     for name in names:
         try:
@@ -152,6 +167,7 @@ def _login(page, timeout_ms):
         raise ContentRewardsNotConfigured("CR_EMAIL / GMAIL_APP_PASSWORD tanımlı değil ve kayıtlı oturum yok")
 
     page.goto(LOGIN_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+    _settle(page)
     print(f"[cr_login] login sayfasına gidildi: {page.url}")
     if _is_logged_in(page):
         print("[cr_login] zaten giriş yapılmış, çıkılıyor")
@@ -229,6 +245,8 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         page = ctx.new_page()
 
         page.goto(DISCOVER_URL, timeout=timeout_ms, wait_until="domcontentloaded")
+        _settle(page)
+        print(f"[cr_submit] discover sonrası url={page.url}, girişli={_is_logged_in(page)}")
         if not _is_logged_in(page):
             _login(page, timeout_ms)
 
@@ -236,15 +254,15 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         ctx.storage_state(path=STATE_PATH)
 
         page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
+        _settle(page)
+        print(f"[cr_submit] kampanya sayfası sonrası url={page.url}, girişli={_is_logged_in(page)}")
         if not _is_logged_in(page):
             # Oturum süresi dolmuş: yeniden login olup kampanya sayfasına geri dön.
             _login(page, timeout_ms)
             ctx.storage_state(path=STATE_PATH)
             page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
-        try:
-            page.wait_for_load_state("networkidle", timeout=15000)
-        except Exception:
-            pass
+            _settle(page)
+            print(f"[cr_submit] yeniden-login sonrası url={page.url}, girişli={_is_logged_in(page)}")
         _dismiss_popups(page)
         _join_if_needed(page)
 
