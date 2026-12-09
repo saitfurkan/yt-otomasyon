@@ -1,0 +1,69 @@
+name: Karakter tespiti (tek seferlik / geriye donuk)
+
+on:
+  workflow_dispatch:
+    inputs:
+      secim_dosyasi:
+        description: "konular/secim/... json yolu (ornek: konular/secim/2026-12-07.json)"
+        required: true
+      hazir_dosyasi:
+        description: "hazir/... .md senaryo yolu"
+        required: true
+      kanal:
+        description: "mobcog / noxa"
+        required: true
+        default: "mobcog"
+
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .chat
+          key: chat-id-v1
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SECIM: ${{ github.event.inputs.secim_dosyasi }}
+          HAZIR: ${{ github.event.inputs.hazir_dosyasi }}
+          KANAL: ${{ github.event.inputs.kanal }}
+        run: |
+          git config user.name "run_pipeline.py"
+          git config user.email "noreply@anthropic.com"
+          python3 - <<'PY'
+          import datetime, json, os
+          import run_pipeline as rp
+
+          secim_path, hazir_path, kanal = os.environ["SECIM"], os.environ["HAZIR"], os.environ["KANAL"]
+          topic = json.load(open(secim_path, encoding="utf-8"))
+          content = open(hazir_path, encoding="utf-8").read()
+          baslik = topic.get("baslik", "")
+
+          data = rp.extract_kisiler(content, baslik, kanal)
+          if not data:
+              rp.telegram_say(f"[{kanal}] '{baslik}' icin karakter tespiti basarisiz (GEMINI_API_KEY/model sorunu olabilir).")
+              raise SystemExit(0)
+
+          medya_dir = os.path.join(rp.HERE, topic.get("medya_klasoru", ""), "medya")
+          os.makedirs(medya_dir, exist_ok=True)
+          kisiler_path = os.path.join(medya_dir, "kisiler.json")
+          ihtiyac_path = os.path.join(medya_dir, "gorsel_ihtiyaclari.json")
+          json.dump(data.get("kisiler") or [], open(kisiler_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          json.dump(data.get("gorsel_ihtiyaclari") or {}, open(ihtiyac_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+          topic["durum"] = "gorsel_bekleniyor"
+          topic["gorsel_bekleme_baslangic"] = datetime.datetime.utcnow().isoformat()
+          json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+          rp.git_commit_push(
+              f"Karakter tespiti (geriye donuk, {kanal}): {os.path.basename(secim_path)} — gorsel bekleniyor ({rp.GORSEL_BEKLEME_SAAT}s)\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+              [secim_path, kisiler_path, ihtiyac_path],
+          )
+          rp.telegram_say(rp.gorsel_mesaji(data, kanal, baslik, topic.get("medya_klasoru", "")))
+          print("tamam")
+          PY
