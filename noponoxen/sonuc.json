@@ -31,7 +31,7 @@
     "instagram_url": "https://www.instagram.com/reel/DguLaqdqTOM/",
     "yuklenme_zamani": "2026-12-09T08:44:39Z",
     "cr_gonderildi": [],
-    "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Clip submitted\").first to be visible\n"
+    "cr_hata": "Onay sonrası 'Clip submitted' görünmedi. url=https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383 metin=\"All campaigns\\nsaitfu-93m1\\nReach\\nTJR $100,000 Clipping Campaign\\n\\nGet paid to clip TJR's content. ➡️ Youtube: https://www.youtube.com/@TJRTrades & https://www.youtube.co"
   },
   {
     "dosya": "noponoxen/kuyruk/tjr-100k-7715231670722383135.mp4",
@@ -67,6 +67,6 @@
     "instagram_url": "https://www.instagram.com/reel/DguV4YNBlxK/",
     "yuklenme_zamani": "2026-12-09T10:16:12Z",
     "cr_gonderildi": [],
-    "cr_hata": "Locator.wait_for: Timeout 45000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Clip submitted\").first to be visible\n"
+    "cr_hata": "Onay sonrası 'Clip submitted' görünmedi. url=https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383 metin=\"All campaigns\\nsaitfu-93m1\\nReach\\nTJR $100,000 Clipping Campaign\\n\\nGet paid to clip TJR's content. ➡️ Youtube: https://www.youtube.com/@TJRTrades & https://www.youtube.co"
   }
 ]
