@@ -211,6 +211,11 @@ def submit_clip(kampanya_url, video_url, timeout_ms=45000):
         ctx.storage_state(path=STATE_PATH)
 
         page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
+        if not _is_logged_in(page):
+            # Oturum süresi dolmuş: yeniden login olup kampanya sayfasına geri dön.
+            _login(page, timeout_ms)
+            ctx.storage_state(path=STATE_PATH)
+            page.goto(kampanya_url, timeout=timeout_ms, wait_until="domcontentloaded")
         try:
             page.wait_for_load_state("networkidle", timeout=15000)
         except Exception:
