@@ -124,5 +124,42 @@
    "venezu",
    "ülkeyi"
   ]
+ },
+ {
+  "senaryo": "05-si-stem-singapur-i",
+  "kanal": "noxa",
+  "kinds": [
+   "AKIS",
+   "HARITA",
+   "BAG",
+   "IFADE",
+   "ZAMAN"
+  ],
+  "title_tokens": [
+   "billio",
+   "doları",
+   "estate",
+   "gayrim",
+   "global",
+   "ingilt",
+   "into",
+   "istanb",
+   "kirli",
+   "laundr",
+   "london",
+   "londra",
+   "lüks",
+   "makine",
+   "milyar",
+   "networ",
+   "olması",
+   "para",
+   "real",
+   "singap",
+   "sistem",
+   "turned",
+   "wash",
+   "yolu"
+  ]
  }
 ]
