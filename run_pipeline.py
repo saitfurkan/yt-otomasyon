@@ -47,6 +47,18 @@ CHANNELS = {
 }
 
 
+TAKILMA_SN = 60 * 60  # run-pipeline işi en fazla 20 dk sürer; 60 dk'dır "yaziliyor" ise takılmıştır
+
+
+def _takili_mi(path, d):
+    # Eski dosyalarda yazim_baslangic yok: seçim zamanı ("zaman") yedek olarak kullanılır.
+    bas = d.get("yazim_baslangic") or d.get("zaman")
+    try:
+        return datetime.datetime.now().timestamp() - int(bas) > TAKILMA_SN
+    except (TypeError, ValueError):
+        return False
+
+
 def pending_topic():
     """Tüm kanalların secim klasörlerinde en eski "bekliyor" durumundaki dosyayı döner, yoksa None."""
     cands = []
@@ -57,6 +69,15 @@ def pending_topic():
             except Exception:
                 continue
             if d.get("durum") == "bekliyor":
+                cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
+            elif d.get("durum") == "yaziliyor" and _takili_mi(f, d):
+                # Önceki çalışma yarıda kesilmiş (iş akışı zaman aşımı vb.): otomatik yeniden dene.
+                if int(d.get("deneme_sayisi", 0)) >= 3:
+                    d["durum"] = "hata"
+                    d["hata"] = "3 kez 'yaziliyor'da takıldı, otomatik yeniden deneme bırakıldı"
+                    json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                    continue
+                print(f"[takili] {f} 'yaziliyor'da takılmış, yeniden deneniyor")
                 cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
     if not cands:
         return None
@@ -540,6 +561,8 @@ def main():
 
     # İki görev aynı işi yapmasın: hemen "yaziliyor" yap ve pushla.
     topic["durum"] = "yaziliyor"
+    topic["yazim_baslangic"] = int(datetime.datetime.now().timestamp())
+    topic["deneme_sayisi"] = int(topic.get("deneme_sayisi", 0)) + 1
     json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     git_commit_push(
         f"Senaryo yazımı başladı: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
