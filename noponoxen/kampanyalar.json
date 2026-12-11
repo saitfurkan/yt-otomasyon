@@ -20,7 +20,7 @@
     "bio_link_gerekli": false,
     "max_klip": 1,
     "stil": "crop",
-    "son_kontrol": "2026-12-09T11:03:27Z"
+    "son_kontrol": "2026-12-11T10:57:16Z"
   },
   "freecash_christmas_road_trip": {
     "aktif": true,
@@ -44,7 +44,7 @@
     "bio_link_url": "https://www.youtube.com/watch?v=FZ-5r0WKXHs&t=1519s",
     "max_klip": 1,
     "stil": "crop",
-    "son_kontrol": "2026-12-09T11:03:33Z",
+    "son_kontrol": "2026-12-11T10:57:16Z",
     "kalan_butce": 2193.0
   },
   "venice_saints_whiskey": {
@@ -69,6 +69,6 @@
     "bio_link_gerekli": false,
     "max_klip": 1,
     "stil": "crop",
-    "son_kontrol": "2026-12-09T11:03:36Z"
+    "son_kontrol": "2026-12-11T10:57:17Z"
   }
 }
