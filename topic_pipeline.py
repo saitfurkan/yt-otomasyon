@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -279,7 +280,56 @@ def already_has_pending(cfg):
     return False
 
 
-def last_list_unselected(cfg):
+AUTO_SECIM_SAAT = 36  # bu kadar saat cevapsız kalan liste kendiliğinden #1 ile devam eder (sonsuza
+# kadar tıkanmasın diye; 7-11 Aralık'ta mobcog listesi 5 gün boyunca cevapsız kaldı ve TÜM mobcog
+# otomasyonunu durdurdu — bu fonksiyon o hatayı kendiliğinden düzeltir, Furkan'a sormaz).
+
+
+def _auto_sec(cfg, kanal, dosya):
+    """KEYCAP formatlı listeden #1'i seçip secim.py'nin elle seçimle yazdığı JSON'un aynısını yazar."""
+    try:
+        lines = open(os.path.join(HERE, dosya), encoding="utf-8").read().splitlines()
+        cur, metin, baslik = None, "", None
+        for line in lines:
+            m = re.match(r"^(\d+)\.\s*(.+)$", line.strip())
+            if m:
+                if cur == 1:
+                    break
+                cur = int(m.group(1))
+                if cur == 1:
+                    baslik = m.group(2).strip()
+            elif cur == 1 and line.strip():
+                metin += line.strip() + " "
+        if not baslik:
+            return False
+        stem = os.path.splitext(os.path.basename(dosya))[0]
+        sp = os.path.join(cfg["secim_dir"], stem + ".json")
+        if os.path.exists(sp):
+            return False
+        rec = {"dosya": dosya, "secim": 1, "baslik": baslik, "ozet": metin.strip(),
+               "zaman": int(time.time()), "durum": "bekliyor", "kanal": kanal}
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        json.dump(rec, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        git("add", sp)
+        subprocess.run(["git", "-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com",
+                        "commit", "-m",
+                        f"Konu otomatik seçildi ({kanal}, {AUTO_SECIM_SAAT}s cevapsız): {stem} #1"], check=True, cwd=HERE)
+        subprocess.run("git pull --rebase && git push", shell=True, check=True, cwd=HERE)
+        try:
+            import run_pipeline as rp
+            rp.telegram_say(
+                f"⏱ [{kanal}] '{os.path.basename(dosya)}' listesine {AUTO_SECIM_SAAT} saattir cevap "
+                f"gelmedi, #1'i otomatik seçtim ve devam ediyorum: {baslik[:150]}"
+            )
+        except Exception as e:
+            print("otomatik seçim bildirimi gönderilemedi:", e)
+        return True
+    except Exception as e:
+        print(f"[{kanal}] otomatik seçim denemesi başarısız:", e)
+        return False
+
+
+def last_list_unselected(cfg, kanal="?"):
     if not os.path.exists(cfg["gonderim_path"]):
         return False
     try:
@@ -290,14 +340,19 @@ def last_list_unselected(cfg):
     if not dosya:
         return False
     base = os.path.splitext(os.path.basename(dosya))[0]
-    return not any(base in os.path.basename(f) for f in glob.glob(os.path.join(cfg["secim_dir"], "*.json")))
+    if any(base in os.path.basename(f) for f in glob.glob(os.path.join(cfg["secim_dir"], "*.json"))):
+        return False
+    yas_saat = (time.time() - g.get("zaman", time.time())) / 3600
+    if yas_saat >= AUTO_SECIM_SAAT and _auto_sec(cfg, kanal, dosya):
+        return False  # artık seçilmiş sayılır, guard() devam etsin
+    return True
 
 
 def guard(cfg, kanal):
     if already_has_pending(cfg):
         print(f"[{kanal}] bekleyen/yazılmakta bir seçim var, atlanıyor.")
         return False
-    if last_list_unselected(cfg):
+    if last_list_unselected(cfg, kanal):
         print(f"[{kanal}] son liste için Furkan henüz seçim yapmamış, atlanıyor.")
         return False
     return True
