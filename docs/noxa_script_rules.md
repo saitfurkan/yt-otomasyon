@@ -76,7 +76,7 @@ ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
 
 [NOXA INTRO]
 
-<16-24 paragraphs, each 4-7 sentences. Dec 14 fix (Furkan: "videos are boring, don't flow"):
+<20-28 paragraphs, each 4-7 sentences. Dec 14 fix (Furkan: "videos are boring, don't flow"):
 don't chain short-short-short sentences, that reads monotone/robotic when narrated. Mix 1-2 short
 punch sentences with 1-2 longer ones linked by "because", "but", "which meant", "and that's when" so
 it flows like a storyteller talking, not a bullet list. MOST (not all) paragraphs end with [duraklama] —
@@ -101,7 +101,7 @@ big reveal/number/scene change, roughly every 2-3 paragraphs, not every single o
   biri ilk anıldığında fotoğrafı ekrana çıkartma gibi gelir; ilk 2-3 kişi kapakta da yer alır. Bu yüzden en önemli
   2-3 kişiyi metinde erken an ve KİŞİLER satırında ilk sıraya yaz. Adları kaynaktaki tam yazımıyla ver.
 - Başkasının sözü her zaman çift tırnak içinde: sistem tırnak içini farklı, tanınmayan bir sesle okur.
-- Uzunluk: okuma metni 8,000-11,000 karakter (yaklaşık 10-13 dakika), 16-24 paragraf; dolgu değil derinlik.
+- Uzunluk: okuma metni 10,000-12,000 karakter (10-12 dakika; Furkan 14 Aralık: "10-12 dakika olsun, ne çok hızlı ne çok yavaş"), 20-28 paragraf; dolgu değil derinlik. (ElevenLabs kredisi kısıtlıyken `hedef_karakter` ile geçici olarak kısaltılabilir.)
 - Dosya adı: `noxa/hazir/NN-short-slug.md` (NN = noxa/hazir içindeki en büyük numara + 1; ilk dosya 01).
 
 ## Görseller (Furkan, 1 Aralık: "klasik yapay zeka görsellerini elinden geldiğince kullanma, çizimler hariç")

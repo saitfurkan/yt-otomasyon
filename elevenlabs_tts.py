@@ -21,7 +21,8 @@ import kanal
 CACHE = os.path.join(HERE, ".tts")
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_v4")          # B ayarı: duygu talimatlı v4
 FALLBACK = "eleven_multilingual_v2"                             # v4 olmazsa otomatik geçilen model
-SPEED = float(os.environ.get("ELEVEN_SPEED", "0.8"))      # 1.0 ve 0.9 hızlı geldi; 0.8 sakin anlatıcı temposu
+SPEED = float(os.environ.get("ELEVEN_SPEED", "0.85"))      # 14 Aralık (Furkan: "ne çok hızlı ne çok yavaş"):
+# 1.0/0.9 hızlı geldi, 0.8 fazla yavaş/ağır geldi; 0.85 ortası
 STABILITY = float(os.environ.get("ELEVEN_STABILITY", "0.5"))    # düşük = daha canlı ama tutarsız tonlama; Furkan
                                                                    # gereksiz yerlerde aşırı heyecan şikayet etti, yükseltildi
 STYLE = float(os.environ.get("ELEVEN_STYLE", "0.3"))             # anlatım vurgusu; abartılı tonlamayı azaltmak için düşürüldü

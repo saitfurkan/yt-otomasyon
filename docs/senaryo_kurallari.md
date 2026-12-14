@@ -23,7 +23,7 @@ kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
 - YASAK kalıplar: "Sonuç olarak", "Bu bağlamda", "Gelin birlikte inceleyelim", "Karanlık bir dünya" ve benzeri yapay zekâ klişeleri.
 - Kısa, dil dolaştırmayan cümleler. TÜM sayılar rakamla ("16 milyar", "2024").
 - Suçun mekanizması adım adım. Kilit kişilerin gerçek adları, geçmiş davaları, bugünkü durumları, gördükleri farklı muamele.
-- Süre EN AZ 7-8 dakika (okuma metni en az 7.000 karakter).
+- Süre 10-12 dakika (okuma metni ~10.000-12.000 karakter) — 14 Aralık (Furkan: "10-12 dakika olsun").
 - Kanca 10-45 saniye: ilk paragraf en fazla ~90 kelime, ilk cümlede yakalayan soru ya da çelişki.
 - Intro 3 saniye, seslendirmesiz: kanca paragrafından sonra tek başına `[MOB&COG 3 SN PREMIUM INTRO]` satırı (okunmaz; sistem intro'yu buraya koyar). Eski `[SON TANIK AÇILIŞ SESİ...]` satırı ve "Artık son tanık sizsiniz." artık KULLANILMAZ.
 - Ana hikâye tarih, yer ve atmosferle açılır; sistemin kuruluşu, para/güç ağları ve çöküşü merak kancalarıyla bağlanır.
@@ -116,7 +116,7 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 
 [SON TANIK AÇILIŞ SESİ: "Karar verilmeden önce, son sözü tanık söyler."]
 
-<12-15 paragraf, her biri 4-9 cümle. ÇOĞU (ama hepsi değil) [duraklama] ile biter — 14 Aralık düzeltmesi:
+<20-28 paragraf, her biri 4-9 cümle. ÇOĞU (ama hepsi değil) [duraklama] ile biter — 14 Aralık düzeltmesi:
 her paragrafın sonuna otomatik [duraklama] koyma, bu sabit tempo yaratıp monotonlaştırıyor. Gerçek bir
 anlatıcı gibi düşün: büyük bir bilgiden, şok edici bir rakamdan, sahne değişiminden hemen sonra nefes
 payı için [duraklama] koy; ama bir düşünceyi tamamlayan/bir sonraki cümleye doğal akan paragraflarda
@@ -130,7 +130,7 @@ payı için [duraklama] koy; ama bir düşünceyi tamamlayan/bir sonraki cümley
 ## KONTROL ET (2 dakika)
 1. ...
 ```
-- Okuma metni toplamı 7.000-9.500 karakter (yaklaşık 9-12 dakika; Furkan 30 Kasım: "6-7 dakika sınırından çıkabilirsin", örnek aldığı 140journos uzun ve derin). Uzunluk dolgu değil derinlik olsun: daha çok insan hikâyesi, dönemeç, ayrıntı ve sahne. 16-24 paragraf.
+- Okuma metni toplamı 10.000-12.000 karakter (10-12 dakika; Furkan 14 Aralık: "10-12 dakika olsun, anlatım akıcı ama ne çok hızlı ne çok yavaş"). Uzunluk dolgu değil derinlik olsun: daha çok insan hikâyesi, dönemeç, ayrıntı ve sahne. 20-28 paragraf. (ElevenLabs kredisi kısıtlıyken `hedef_karakter` ile geçici olarak kısaltılabilir; kredi yeterliyse bu aralık geçerli.)
 - Dosya adı: `hazir/NN-kisa-konu.md` (NN = hazir/ içindeki en büyük numara + 1, Türkçe karaktersiz küçük harf, tire ile).
 
 ## Ekrana hareketli grafik düşen anlar
