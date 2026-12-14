@@ -72,12 +72,21 @@ def pending_topic():
                 cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
             elif d.get("durum") == "yaziliyor" and _takili_mi(f, d):
                 # Önceki çalışma yarıda kesilmiş (iş akışı zaman aşımı vb.): otomatik yeniden dene.
-                if int(d.get("deneme_sayisi", 0)) >= 3:
-                    d["durum"] = "hata"
-                    d["hata"] = "3 kez 'yaziliyor'da takıldı, otomatik yeniden deneme bırakıldı"
-                    json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-                    continue
-                print(f"[takili] {f} 'yaziliyor'da takılmış, yeniden deneniyor")
+                # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin") - artık
+                # belirli bir deneme sayısında pes edip kalıcı "hata"ya düşürmüyoruz; süresiz
+                # yeniden dener. Çok fazla denemede sadece Telegram'dan haber veriyoruz, konuyu
+                # TERK ETMİYORUZ.
+                n = int(d.get("deneme_sayisi", 0))
+                if n >= 5 and n % 5 == 0:
+                    try:
+                        telegram_say(
+                            f"Not: '{d.get('baslik', os.path.basename(f))}' konusu {n}. kez yeniden "
+                            "deneniyor (hep aynı yerde takılıyor olabilir). Durmuyorum, denemeye "
+                            "devam ediyorum."
+                        )
+                    except Exception:
+                        pass
+                print(f"[takili] {f} 'yaziliyor'da takılmış ({n}. deneme), yeniden deneniyor")
                 cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
     if not cands:
         return None
