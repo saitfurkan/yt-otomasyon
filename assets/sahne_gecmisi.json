@@ -324,5 +324,34 @@
    "wash",
    "yolu"
   ]
+ },
+ {
+  "senaryo": "06-gundem-si-stemi-abd",
+  "kanal": "noxa",
+  "kinds": [
+   "BELGE",
+   "AKIS",
+   "BAG",
+   "BELGE",
+   "IFADE",
+   "ZAMAN",
+   "BELGE"
+  ],
+  "title_tokens": [
+   "averte",
+   "açılan",
+   "bill",
+   "copyri",
+   "fundin",
+   "gündem",
+   "handed",
+   "kapana",
+   "kapıla",
+   "office",
+   "shutdo",
+   "sistem",
+   "trump",
+   "yetkil"
+  ]
  }
 ]
