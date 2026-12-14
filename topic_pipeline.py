@@ -148,13 +148,13 @@ TR_NOISE_KW = [
 ]
 
 NOXA_CRIME_KW = [
-    # 14 Aralık pivotu: NOXA da artık eski/az bilinen suç sistemleri DEĞİL, GÜNCEL dünya
-    # gündemini (jeopolitik, ekonomi, kripto) işliyor — skorlama buna göre.
-    ("sanctions", 3), ("election", 3), ("crisis", 3), ("inflation", 3),
-    ("currency", 2), ("central bank", 3), ("crypto", 3), ("bitcoin", 2),
-    ("war", 2), ("ukraine", 2), ("russia", 2), ("china", 2), ("israel", 2),
-    ("eu ", 2), ("european union", 2), ("scandal", 3), ("resign", 3),
-    ("summit", 2), ("trade deal", 2), ("corruption", 2), ("indictment", 1),
+    # 14 Aralık pivotu: NOXA artık "sadece Amerika" — ABD güncel gündemi (iç siyaset,
+    # ekonomi, kripto) — skorlama buna göre.
+    ("congress", 3), ("senate", 3), ("white house", 3), ("trump", 3), ("biden", 2),
+    ("supreme court", 3), ("federal reserve", 3), ("fed ", 2), ("inflation", 3),
+    ("shutdown", 3), ("tariff", 3), ("crypto", 3), ("bitcoin", 2), ("election", 3),
+    ("scandal", 3), ("resign", 3), ("indictment", 2), ("lawsuit", 2), ("impeach", 3),
+    ("stock market", 2), ("layoffs", 2), ("governor", 2),
 ]
 NOXA_NOISE_KW = [
     ("sport", -5), ("celebrity", -5), ("weather", -6),
@@ -169,10 +169,14 @@ TR_FEEDS = {
     "T24": "https://t24.com.tr/rss",
 }
 NOXA_FEEDS = {
-    "InSightCrime": "https://insightcrime.org/feed/",
-    "OCCRP": "https://www.occrp.org/en/feed",
-    "Guardian World": "https://www.theguardian.com/world/rss",
-    "BBC World": "http://feeds.bbci.co.uk/news/world/rss.xml",
+    # 14 Aralık pivotu (Furkan: "noxa da sadece amerika olsun"): artık ABD dışı suç/gündem
+    # değil, SADECE ABD güncel gündemi (siyaset, ekonomi, kripto) — ABD-odaklı kaynaklar.
+    "NPR News": "https://feeds.npr.org/1001/rss.xml",
+    "BBC US & Canada": "http://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+    "The Hill": "https://thehill.com/feed/",
+    "Politico": "https://www.politico.com/rss/politicopicks.xml",
+    "CNBC Top News": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "Guardian US": "https://www.theguardian.com/us-news/rss",
     # ABD izleyicisiyle dogrudan ilgili (kartel/kacakcilik/dolandiricilik ABD'yi
     # etkiliyorsa DOJ/Treasury bunu duyurur) - ulke onceligi kurali icin malzeme.
     "DOJ Press Releases": "https://www.justice.gov/news/rss?type=press_release",
@@ -233,24 +237,16 @@ bu metinlerde YAZILI olan somut olgulara (sayı, isim, tarih, kurum) dayanarak y
 metinlerde yeterli malzeme yoksa o konuyu listeye ALMA; sayı/isim/tarih UYDURMA."""
 
 RULES_NOXA = """Sen Furkan'ın İngilizce YouTube kanalı NOXA için gündem araştırma departmanısın
-(ABD izleyicisi, ABD DIŞINDAKİ dünya gündemi).
-KURAL (14 Aralık pivotu — Furkan: "noxa da hep güncel olsun"): Artık eski/az bilinen suç sistemleri
-DEĞİL, O AN KONUŞULAN GÜNCEL dünya gündemini (jeopolitik, ekonomi, kripto, uluslararası skandallar,
-seçimler, krizler) bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış olaylar YOK.
-Bu liste türü: {tur}. 4 konunun 4'ü de bu türden olacak. Liste en az 3 farklı ülkeden konu içermeli.
-Her konu: tek bir haberin tekrarı değil, NEDEN ŞİMDİ konuştuğumuz + mekanizma (yapı, roller, para/güç
-yolu, kim kazanır kim kaybeder) + bundan sonra ne olabileceği. ABD'de geçen bir konu ana konu OLAMAZ
-(ABD'nin tepkisi/etkisi hikâyenin bir parçası olarak geçebilir). Herkesin bildiği, çok eski/kapanmış
-konuları önerme.
-ÜLKE/KONU ÖNCELİĞİ (Furkan'ın şikayeti: son listeler ABD izleyicisinin tanımadığı/önemsemediği
-küçük ülke hikâyeleriyle doluydu — ör. Moldova, Vietnam). Bundan sonra 4 konudan EN AZ İKİSİ şu
-önceliklerden olsun:
-  1) ABD izleyicisini doğrudan ilgilendiren güncel gelişmeler: ABD'yi etkileyen yaptırımlar, ticaret
-     savaşları, NATO/AB kararları, ABD şirketlerini/piyasalarını etkileyen krizler.
-  2) ABD izleyicisinin zaten aşina olduğu ülke/bölgeler: Rusya, Çin, İsrail/Ortadoğu, Ukrayna/Avrupa,
-     Meksika/Latin Amerika, Birleşik Krallık.
-Moldova, Vietnam, İran gibi ABD izleyicisinin az tanıdığı/önemsemediği küçük ülke merkezli
-hikâyeleri SADECE olayın ABD'yle çarpıcı ve doğrudan bir bağlantısı varsa öner; yoksa önerme.
+(ABD izleyicisi, ARTIK SADECE ABD gündemi — Furkan, 14 Aralık: "noxa da sadece amerika olsun").
+KURAL: Eski/az bilinen/ABD dışı suç sistemleri DEĞİL, O AN KONUŞULAN GÜNCEL ABD gündemini (iç
+siyaset — Kongre/Senato/Beyaz Saray, ekonomi — Fed/enflasyon/piyasalar, kripto, yüksek mahkeme,
+eyalet haberleri, çarpıcı/viral ABD olayları) bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış
+olaylar YOK. ABD DIŞI bir konu ana konu OLAMAZ (başka ülke yalnızca ABD'yi doğrudan etkilediği
+ölçüde yan unsur olabilir, ör. "Çin'in yeni tarifeye tepkisi ABD piyasalarını nasıl vurdu").
+Bu liste türü: {tur}. 4 konunun 4'ü de bu türden olacak, 4'ü de ABD gündemi olacak (Ülke alanına "ABD" yaz).
+Her konu: tek bir haberin tekrarı değil, NEDEN ŞİMDİ konuştuğumuz + mekanizma (kim ne yaptı, para/güç
+nasıl hareket ediyor, kim kazanır kim kaybeder) + bundan sonra ne olabileceği. Herkesin bildiği, çok
+eski/kapanmış konuları önerme.
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
 🌍 NOXA · YENİ DOSYALAR ({gun_ay}) · {tur}
 İngilizce kanal için seçtiğinin numarasını başına N koyarak yaz (ör. N2). Gerisini ben hallederim: İngilizce senaryo, video ve Noxa'ya yükleme otomatik.
@@ -433,10 +429,8 @@ def validate_noxa(text, tur):
         countries.append(m.group(3).strip().lower())
     if any(t != tur for t in turs):
         return False, f"tüm maddeler [{tur}] türünde olmalı, bulunan: {turs}"
-    if len(set(countries)) < 3:
-        return False, f"en az 3 farklı ülke olmalı, bulunan: {countries}"
-    if any(c in ("abd", "amerika", "usa", "united states") for c in countries):
-        return False, "ABD ana konu olamaz"
+    if any(c not in ("abd", "amerika", "usa", "united states", "us") for c in countries):
+        return False, f"14 Aralık pivotu: tüm maddeler ABD gündemi olmalı, bulunan: {countries}"
     return True, "ok"
 
 

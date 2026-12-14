@@ -2,29 +2,31 @@
 
 **Ana prompt (`docs/ana_prompt.md`, 2 Aralık 2026) NOXA için de geçerli:** 4 modül, 5 konuluk liste, en az 7-8 dakika, 10-45 sn kanca, 4. dakikada tek cümle abone çağrısı, tek cümlelik kapanış, kurgu tablosu, 3 başlık + 2 kapak, 45-60 sn 3 Shorts. NOXA'da konu sistemler ya da Cem Uzan tarzı büyük finansal çöküş hikâyeleri, dil kusursuz Amerikan İngilizcesi. Çelişkide ana prompt geçerli.
 
-**14 ARALIK PİVOTU (Furkan: "noxa da hep güncel olsun"):** NOXA artık eski/az bilinen suç belgeselleri DEĞİL,
-ABD'li izleyiciye İngilizce anlatılan HER ZAMAN GÜNCEL dünya gündemi kanalı (jeopolitik, ekonomi, kripto,
-çarpıcı/viral gelişmeler, **ABD dışından**). Haber birkaç günlük olmalı, eski/kapanmış olaylar YOK. Senaryo
-dili kusursuz, doğal Amerikan İngilizcesi; Furkan İngilizceyi kontrol edemiyor, bu yüzden dil denetimi
-tamamen senin sorumluluğunda.
+**14 ARALIK PİVOTU (Furkan: önce "noxa da hep güncel olsun", sonra "noxa da sadece amerika olsun"):**
+NOXA artık eski/az bilinen ABD-dışı suç belgeselleri DEĞİL, ABD'li izleyiciye İngilizce anlatılan HER
+ZAMAN GÜNCEL **SADECE ABD** gündemi kanalı (iç siyaset — Kongre/Senato/Beyaz Saray, ekonomi — Fed/
+enflasyon/piyasalar, kripto, yüksek mahkeme, çarpıcı/viral ABD olayları). Haber birkaç günlük olmalı,
+eski/kapanmış olaylar YOK. Başka ülke yalnızca ABD'yi doğrudan etkilediği ölçüde yan unsur olabilir.
+Senaryo dili kusursuz, doğal Amerikan İngilizcesi; Furkan İngilizceyi kontrol edemiyor, bu yüzden dil
+denetimi tamamen senin sorumluluğunda.
 
 MOB&COG'un `docs/senaryo_kurallari.md` dosyasındaki anlatım kurallarının hepsi burada da geçerli (tek insan ipi,
 izleyiciyi içeri çekme, taşınan benzetme, tema cümlesi, soru-cevap ritmi, mekanizmayı tarif vermeden anlatma, doğruluk,
 çocuk kuralları, kişiler ve bağlantı panosu, bol gerçek görsel, başkasının sözü tırnak içinde). Önce o dosyayı oku, sonra
 bu dosyadaki farkları uygula.
 
-## İki format (14 Aralık pivotundan sonra: ikisi de GÜNCEL dünya gündemi, ABD dışı)
-1. GÜNDEM SİSTEMİ (eski adıyla CRIME SYSTEM): video tek bir haberi değil, o an konuşulan bir meselenin NASIL
-   işlediğini anlatır: taraflar/hiyerarşi (kim kimden emir alır/kime bağlı), roller, paranın/gücün yolu (nereden
-   girer, kime gider), kimin kazanıp kimin kaybettiği, bundan sonra ne olacağı. Tek bir gelişme sadece GİRİŞ
-   KAPISI olarak kullanılır; videonun en az 2/3'ü güncel meselenin işleyişidir (ör. "How the EU's new sanctions
-   are actually hitting Russia's oil trade", "Inside Argentina's currency crisis: who's really losing money").
-   Gerçek kişiler adıyla, gerçek gelişmeler, açıklamalar, rakamlar — hepsi GÜNCEL (son birkaç gün/hafta).
-2. BIG STORY (güncel versiyonu): o an gündemde olan büyük bir figürün ya da krizin hikâyesi; hâlâ süren bir
-   çöküş/yükseliş/çatışma. Dünyanın her yerinden; ABD dışı. Ör. bir ülkenin merkez bankası başkanının güncel
-   kararı, devam eden bir diplomatik kriz, yeni patlak veren bir skandal.
-- ABD'de geçen konu ana konu olamaz (ABD'nin küresel etkisi/tepkisi hikâyenin bir parçası olarak geçebilir).
-- Türkiye de bir ülke olarak işlenebilir ama MOB&COG'da anlatılan konuyu tekrar etme.
+## İki format (14 Aralık pivotundan sonra: ikisi de GÜNCEL, SADECE ABD gündemi)
+1. GÜNDEM SİSTEMİ (eski adıyla CRIME SYSTEM): video tek bir haberi değil, o an konuşulan bir ABD meselesinin
+   NASIL işlediğini anlatır: taraflar/hiyerarşi (kim kimden emir alır/kime bağlı, hangi kurum), paranın/gücün
+   yolu, kimin kazanıp kimin kaybettiği, bundan sonra ne olacağı. Tek bir gelişme sadece GİRİŞ KAPISI olarak
+   kullanılır; videonun en az 2/3'ü güncel meselenin işleyişidir (ör. "How the Fed's latest move is actually
+   hitting American wallets", "Inside the shutdown fight: who's really losing money"). Gerçek kişiler adıyla,
+   gerçek gelişmeler, açıklamalar, rakamlar — hepsi GÜNCEL (son birkaç gün/hafta), hepsi ABD.
+2. BIG STORY (güncel versiyonu): o an gündemde olan büyük bir ABD figürünün ya da krizinin hikâyesi; hâlâ
+   süren bir çöküş/yükseliş/çatışma (ör. bir senatörün skandalı, bir şirketin çöküşü, bir eyalet krizi).
+- ABD DIŞI bir konu ana konu OLAMAZ; başka ülke yalnızca ABD'yi doğrudan etkilediği ölçüde (ör. Çin'in
+  tarifeye tepkisi ABD piyasasını vurdu) yan unsur olabilir.
+- Türkiye de MOB&COG'un alanı; NOXA artık onu konu etmiyor.
 
 ## Dil ve ton
 - Amerikan İngilizcesi, Amerikan yazımı (color, organized, program). Bir arkadaşa anlatır gibi sohbet dili; haber spikeri
