@@ -16,8 +16,18 @@ def access_token():
     data = urllib.parse.urlencode({
         "client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
         "refresh_token": os.environ["YT_REFRESH_TOKEN"].strip(), "grant_type": "refresh_token"}).encode()
-    with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=data), timeout=40) as r:
-        return json.load(r)["access_token"]
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=data), timeout=40) as r:
+            return json.load(r)["access_token"]
+    except urllib.error.HTTPError as e:
+        # 14 Aralık (Furkan): "HTTP Error 400" tek başına teşhis edilemiyordu; Google'ın asıl
+        # sebebini (ör. invalid_grant = refresh token iptal/süresi dolmuş) gövdeden okuyup
+        # hataya ekliyoruz ki bir dahaki sefere elle mi bakmak gerekiyor hemen anlaşılsın.
+        try:
+            body = e.read().decode("utf-8", "ignore")[:500]
+        except Exception:
+            body = ""
+        raise RuntimeError(f"YouTube OAuth token yenilenemedi (HTTP {e.code}): {body}") from e
 
 
 THUMB_ERR = {"msg": ""}

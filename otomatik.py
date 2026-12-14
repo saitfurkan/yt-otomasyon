@@ -148,7 +148,24 @@ def main():
         say("Video üretiminde hata oldu: " + str(e)[-500:])
         raise
     qa_ok = (info.get("qa") or {}).get("ok", True)
-    ti.publish(chat, spath, info, otomatik=True)
+    try:
+        ti.publish(chat, spath, info, otomatik=True)
+    except Exception as e:
+        # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin"): video
+        # tamamen hazır (render + QC geçti), sadece YouTube'a YÜKLEME adımı patladı (ör.
+        # OAuth refresh token sorunu). Bu saatlerce süren üretimi çöpe atmasın diye: bir kez
+        # (YUKLEME_TEKRAR henüz "1" değilken) aynı video dosyasıyla tekrar yüklemeyi dener;
+        # yine olmazsa (muhtemelen kalıcı bir kimlik bilgisi sorunu, elle bakılmalı) Telegram'a
+        # gerçek hatayı yazar, en azından bir dahaki sefere ne olduğu belli olsun.
+        if os.environ.get("YUKLEME_TEKRAR") != "1":
+            say(f"'{meta.get('BAŞLIK', sid)}' hazır ama YouTube'a yüklerken hata oldu, tekrar deniyorum: {str(e)[:300]}")
+            os.environ["YUKLEME_TEKRAR"] = "1"
+            ti.publish(chat, spath, info, otomatik=True)
+        else:
+            say(f"⚠️ '{meta.get('BAŞLIK', sid)}' videosu hazır (render+QC geçti) ama YouTube'a "
+                f"yükleme 2 denemede de başarısız oldu, muhtemelen YouTube giriş izni (YT_REFRESH_TOKEN) "
+                f"sorunlu — elle kontrol gerekebilir:\n{str(e)[:500]}")
+            raise
     if not qa_ok:
         # /tekrar burada işe yaramaz (manuel ses kaydı önbelleğine bakar, bu yolda o önbellek yok).
         # Furkan hiçbir şey yazmasın diye taze sesle (SES_YENILE=1) OTOMATİK olarak bir kez daha
