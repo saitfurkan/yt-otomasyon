@@ -656,26 +656,20 @@ def main():
             os.remove(out_path)
             deneme = topic.get("deneme_sayisi", 0) + 1
             topic["deneme_sayisi"] = deneme
-            if deneme < 5:
-                # Kendi kendine iyileşsin: insana haber vermeden "bekliyor"ya dön, bir sonraki
-                # otomatik koşuda (saatlik) baştan, yeni bir taslakla tekrar denensin.
-                topic["durum"] = "bekliyor"
-                topic.pop("hata", None)
-                json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-                git_commit_push(
-                    f"Senaryo kontrolden geçmedi (deneme {deneme}/5), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-                    [secim_path],
-                )
-                return
-            topic["durum"] = "hata"
-            topic["hata"] = f"Nemotron taslağı {deneme} denemede de kontrolden geçmedi: {problems}"[:500]
+            # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin"): artık
+            # belirli bir deneme sayısında kalıcı "hata"ya düşüp konuyu terk etmiyoruz. Her
+            # başarısızlıkta "bekliyor"ya dönüp bir sonraki otomatik koşuda yeni bir taslakla
+            # tekrar denenir; sadece çok uzadıysa (5'in katları) Telegram'dan bilgi veriyoruz.
+            topic["durum"] = "bekliyor"
+            topic.pop("hata", None)
             json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            telegram_say(
-                f"⚠️ [{kanal}] {deneme} denemede de kontrolden geçemedi, konu 'hata'da bekliyor:\n"
-                f"{baslik}\n\nSon sorun: {problems}"[:1500]
-            )
+            if deneme >= 5 and deneme % 5 == 0:
+                telegram_say(
+                    f"Not: [{kanal}] '{baslik}' {deneme} denemede de kontrolden geçemedi "
+                    f"(son sorun: {problems}). Durmuyorum, yeni taslakla denemeye devam ediyorum."[:1500]
+                )
             git_commit_push(
-                f"Senaryo kontrolden geçmedi: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                f"Senaryo kontrolden geçmedi (deneme {deneme}), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
                 [secim_path],
             )
             return
@@ -746,24 +740,18 @@ def main():
     except Exception as e:
         deneme = topic.get("deneme_sayisi", 0) + 1
         topic["deneme_sayisi"] = deneme
-        if deneme < 5:
-            topic["durum"] = "bekliyor"
-            topic.pop("hata", None)
-            json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            git_commit_push(
-                f"run_pipeline hata (deneme {deneme}/5), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
-                [secim_path],
-            )
-            return
-        topic["durum"] = "hata"
-        topic["hata"] = str(e)[:500]
+        # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin"): kalıcı
+        # "hata"ya düşürmüyoruz, her zaman "bekliyor"ya dönüp tekrar dener.
+        topic["durum"] = "bekliyor"
+        topic.pop("hata", None)
         json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        telegram_say(
-            f"⚠️ [{kanal}] {deneme} denemede de başarısız, konu 'hata'da bekliyor:\n"
-            f"{topic.get('baslik', '')}\n\nHata: {e}"[:1500]
-        )
+        if deneme >= 5 and deneme % 5 == 0:
+            telegram_say(
+                f"Not: [{kanal}] {deneme} denemede de başarısız:\n"
+                f"{topic.get('baslik', '')}\n\nHata: {e}\n\nDurmuyorum, tekrar deniyorum."[:1500]
+            )
         git_commit_push(
-            f"run_pipeline hata: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+            f"run_pipeline hata (deneme {deneme}), otomatik tekrar denenecek: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
             [secim_path],
         )
 
