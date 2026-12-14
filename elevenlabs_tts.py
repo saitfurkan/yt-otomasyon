@@ -6,9 +6,11 @@ Doğal okuma için:
   sonraki metni bilir, böylece tonlama paragraf başında sıfırlanmaz.
 """
 import hashlib
+import http.client
 import json
 import re
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -99,7 +101,9 @@ def synth(text, out_path, prev_text="", next_text="", prev_ids=None, model=None)
         if next_text:
             body["next_text"] = prep(next_text, model)[:1000]
     audio = None
-    for attempt in range(2):
+    AG_DENEME = 5  # Furkan: ag kopması/IncompleteRead gibi gecici hatalarda otomasyon DURMASIN,
+    # bekleyip ayni istegi tekrar dener; sorun kendiliginden gecerse is akisi kesintisiz devam eder.
+    for attempt in range(AG_DENEME):
         req = urllib.request.Request(
             f"https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=mp3_44100_128", data=json.dumps(body).encode(),
             headers={"xi-api-key": k, "Content-Type": "application/json", "Accept": "audio/mpeg"})
@@ -120,6 +124,16 @@ def synth(text, out_path, prev_text="", next_text="", prev_ids=None, model=None)
                     body["voice_settings"].pop("speed", None)
                 continue
             raise RuntimeError(f"ElevenLabs HTTP {e.code} ({model}): {msg}")
+        except (http.client.IncompleteRead, ConnectionError, TimeoutError, urllib.error.URLError, OSError) as e:
+            # Ağdan kaynaklı geçici kopma (ör. "IncompleteRead ... more expected"): kota/API key
+            # sorunu DEĞİL. Birkaç saniye bekleyip aynı isteği tekrar dener; son denemede de
+            # olmazsa yukarı fırlatır (orada zaten quota/401 dışı hatalar için ayrı akış var).
+            if attempt == AG_DENEME - 1:
+                raise RuntimeError(f"ElevenLabs ağ hatası ({model}, {attempt + 1} deneme sonrası): {str(e)[:200]}")
+            time.sleep(5 * (attempt + 1))
+            continue
+    if audio is None:
+        raise RuntimeError(f"ElevenLabs'ten ses alınamadı ({model})")
     open(cached, "wb").write(audio)
     open(out_path, "wb").write(audio)
     return out_path, len(text_in)
