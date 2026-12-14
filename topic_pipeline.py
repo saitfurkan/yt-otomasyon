@@ -134,15 +134,17 @@ def demo_items(lang="tr"):
 # ---------------------------------------------------------------------------
 
 TR_CRIME_KW = [
-    ("çete", 3), ("örgüt", 3), ("mafya", 3), ("kara para", 4), ("aklama", 4),
-    ("rüşvet", 4), ("yolsuzluk", 4), ("dolandırıcı", 3), ("kaçakçılık", 3),
-    ("haraç", 4), ("tefecilik", 3), ("şebeke", 3), ("vurgun", 3), ("zimmet", 3),
-    ("iddianame", 2), ("soruşturma", 2), ("operasyon", 1), ("kayyum", 2),
-    ("bahis", 2), ("kumar", 2), ("uyuşturucu", 2), ("insan kaçakçılığı", 4),
+    # 14 Aralık itibarıyla MOB&COG artık eski/az bilinen suç dosyaları DEĞİL,
+    # GÜNCEL gündemi işliyor ("Sadece ENES" tarzı) — skorlama buna göre.
+    ("erdoğan", 3), ("özgür özel", 3), ("chp", 2), ("akp", 2), ("seçim", 3),
+    ("anket", 3), ("istifa", 3), ("kabine", 2), ("zam", 3), ("enflasyon", 3),
+    ("dolar", 2), ("faiz", 2), ("kripto", 3), ("bitcoin", 2), ("merkez bankası", 3),
+    ("trump", 3), ("nato", 2), ("rusya", 2), ("ukrayna", 2), ("i̇srail", 2),
+    ("suriye", 2), ("ab ", 2), ("avrupa birliği", 2), ("skandal", 3), ("kriz", 2),
+    ("operasyon", 1), ("iddianame", 1), ("soruşturma", 1),
 ]
 TR_NOISE_KW = [
     ("burç", -8), ("hava durumu", -8), ("maç", -6), ("dizi", -5), ("magazin", -6),
-    ("seçim", -4), ("milletvekili", -3), ("meclis", -4), ("kur ", -3),
 ]
 
 NOXA_CRIME_KW = [
@@ -183,7 +185,7 @@ CHANNELS = {
         "feeds": TR_FEEDS,
         "crime_kw": TR_CRIME_KW,
         "noise_kw": TR_NOISE_KW,
-        "max_age_days": 30,
+        "max_age_days": 5,
         "lang": "tr",
         "dispatch_workflow": "konu-gonder.yml",
     },
@@ -202,28 +204,30 @@ CHANNELS = {
     },
 }
 
-RULES_MOBCOG = """Sen Furkan'ın Türkçe YouTube kanalı MOB&COG için konu araştırma departmanısın.
-KURAL (ana_prompt.md MODÜL 1 ile birebir aynı): Güncel haber DEĞİL, az bilinen, şaşırtıcı ve derin
-5 adet SUÇ SİSTEMİ bul/yaz. Tekil cinayet, tek soygun, tek dava DEĞİL: sistemin (roller, paranın
-yolu, koruma mekanizması, devletle bağlar) NASIL işlediği anlatılmalı.
-3 tanesi Türkiye (KKTC dahil), 2 tanesi yabancı ülke olacak (sırayla verilen ülke listesine göre).
-Furkan'ın REDDETTİĞİ, çok bilinen/basit konular: Seçil Erzan, Çiftlik Bank, Thodex, Sülün Osman,
-Karun hazinesi, İmar Bankası, Susurluk, sıradan sahte reçete/kurgu kaza haberleri. Bunları ÖNERME.
+RULES_MOBCOG = """Sen Furkan'ın Türkçe YouTube kanalı MOB&COG için gündem araştırma departmanısın.
+KURAL (14 Aralık pivotu — Furkan: "Sadece ENES" gibi bir kanala dönüştüreceğiz, hep güncelde
+kalacağız, eski olayları boşvereceğiz): Artık eski/az bilinen suç dosyaları DEĞİL, O AN KONUŞULAN
+GÜNCEL Türkiye ve dünya gündemini (siyaset, ekonomi, kripto, jeopolitik, çarpıcı/viral gelişmeler)
+bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış olaylar YOK.
+5 adet güncel gündem konusu yaz. En az 3 tanesi Türkiye gündemi, en fazla 2 tanesi dünya gündemi
+olsun. Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + kimin işine yaradığı/kimin
+zarar gördüğü + bundan sonra ne olabileceği açısını içermeli.
+Magazin, spor, hava durumu, burç KONU OLAMAZ. Sıradan/kapanmış/çok eski olayları ÖNERME.
+Başlık ruhu "Sadece ENES" gibi: kısa, iddialı, merak uyandıran, bazen soru şeklinde (ör. "ERDOĞAN
+2028'E RAKİPSİZ Mİ GİRECEK?", "KRİPTO NEDEN ÇÖKTÜ?").
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
-🕵️ YENİ DOSYALAR ({gun_ay}) · 3 TÜRKİYE + 2 YABANCI SİSTEM
+🔥 GÜNDEM DOSYALARI ({gun_ay}) · 3 TÜRKİYE + 2 DÜNYA
 Beğendiğinin numarasını bu sohbete yaz (ör. 2). Gerisini ben hallederim: senaryo, video ve YouTube yüklemesi otomatik.
 
-1. Türkiye - Çarpıcı Başlık: Sistemin nasıl işlediğini ve neden şaşırtıcı olduğunu anlatan 2 cümlelik özet.
+1. Türkiye - Çarpıcı Başlık: Neden şimdi konuşulduğunu ve neden önemli olduğunu anlatan 2 cümlelik özet.
 2. Türkiye - ...
 3. Türkiye - ...
-4. {ulke1} - ...
-5. {ulke2} - ...
+4. {ulke1} - ... (varsa; yoksa başka bir dünya gündemi konusu)
+5. {ulke2} - ... (varsa; yoksa başka bir dünya gündemi konusu)
 
 ÇOK ÖNEMLİ (uydurma yasağı): Aşağıda sana gerçek haber başlıkları ve özetleri veriyorum. Yalnızca
 bu metinlerde YAZILI olan somut olgulara (sayı, isim, tarih, kurum) dayanarak yaz. Verilen
-metinlerde yeterli malzeme yoksa o konuyu GENEL/BİLİNEN bir suç sistemi örüntüsü olarak, SPESİFİK
-sayı/isim/tarih UYDURMADAN, daha genel ifadelerle anlat (ör. "yüzlerce kişi", "milyonlarca lira"
-yerine metinde yazan rakamı kullan; metinde rakam yoksa rakam uydurma, genel ifade kullan)."""
+metinlerde yeterli malzeme yoksa o konuyu listeye ALMA; sayı/isim/tarih UYDURMA."""
 
 RULES_NOXA = """Sen Furkan'ın İngilizce YouTube kanalı NOXA için konu araştırma departmanısın
 (ABD izleyicisi, ABD DIŞINDAKİ suç sistemleri ve büyük suç hikâyeleri).
@@ -410,15 +414,9 @@ def validate_mobcog(text, yabanci_pair):
     for l in items:
         m = MOBCOG_ITEM_RE.match(l.strip())
         countries.append(m.group(2).strip())
-    tr_count = sum(1 for c in countries[:3] if c.lower() in ("türkiye", "kktc"))
-    if tr_count != 3:
-        return False, f"ilk 3 madde Türkiye/KKTC olmalı, bulunan: {countries[:3]}"
-    if countries[3] != yabanci_pair[0] or countries[4] != yabanci_pair[1]:
-        return False, f"4-5. madde ülkeleri {yabanci_pair} bekleniyordu, bulunan: {countries[3:5]}"
-    banned = ["çiftlik bank", "thodex", "sülün osman", "karun", "i̇mar bankası", "susurluk", "seçil erzan"]
-    low = text.lower()
-    if any(b in low for b in banned):
-        return False, "reddedilmiş/yasak basit konulardan biri geçiyor"
+    tr_count = sum(1 for c in countries if c.lower() in ("türkiye", "kktc"))
+    if tr_count < 3:
+        return False, f"en az 3 madde Türkiye/KKTC gündemi olmalı, bulunan ülkeler: {countries}"
     return True, "ok"
 
 
