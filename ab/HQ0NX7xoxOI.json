@@ -57,10 +57,17 @@
    "var": 0,
    "v0": 22,
    "t": "2026-12-10T16:04:30Z",
-   "end": null
+   "end": 123,
+   "gain": 101
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "ea0d8973c9912e637ae706f038139813|Çelik Yelekle Teslim Edilen Elebaşı: Şeytan Onur Sırbistan'dan Nasıl Döndü?"
+ "a_sig": "ea0d8973c9912e637ae706f038139813|Çelik Yelekle Teslim Edilen Elebaşı: Şeytan Onur Sırbistan'dan Nasıl Döndü?",
+ "winner": 0,
+ "avg": [
+  54.0,
+  2.0,
+  4.0
+ ]
 }

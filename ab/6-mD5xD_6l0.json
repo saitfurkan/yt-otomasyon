@@ -12,7 +12,13 @@
  ],
  "start": "2026-12-11T08:28:00Z",
  "slots": [],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "3f6c8262be83c35718ea6657ae7fe5cc|KEBAPÇIDAN KOCAİN BARONUNA: SİİRTLİ NACI'NİN SON KAZASI"
+ "a_sig": "3f6c8262be83c35718ea6657ae7fe5cc|KEBAPÇIDAN KOCAİN BARONUNA: SİİRTLİ NACI'NİN SON KAZASI",
+ "winner": 0,
+ "avg": [
+  0,
+  0,
+  0
+ ]
 }
