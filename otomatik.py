@@ -16,16 +16,30 @@ import telegram_intake as ti
 import video_pipeline as vp
 
 
-def pick():
+def pick(left=None):
+    """Sıradaki senaryoyu seçer. left verilmişse (kalan ElevenLabs kredisi) ve elle bir senaryo
+    istenmemişse: sıradaki en eski senaryo kredi için fazla büyükse atlanır, kalan krediye SIĞAN
+    ilk senaryo üretilir (Furkan: "krediyi bitirerek, ona uygun video oluşturarak devam et").
+    Hiçbiri sığmıyorsa eskisi gibi sıradaki ilk senaryo döner (çağıran taraf kredi yetersizliğini
+    bildirir)."""
     arg = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SENARYO", "")).strip()
     if arg:
         return arg[:-3] if arg.endswith(".md") else arg
     bf = kanal.BITENLER
     done = set(open(bf).read().split()) if os.path.exists(bf) else set()
-    for f in sorted(os.listdir(kanal.HAZIR)):
-        if f.endswith(".md") and f[:-3] not in done:
-            return f[:-3]
-    return ""
+    adaylar = [f[:-3] for f in sorted(os.listdir(kanal.HAZIR)) if f.endswith(".md") and f[:-3] not in done]
+    if not adaylar:
+        return ""
+    if left is None:
+        return adaylar[0]
+    for sid in adaylar:
+        try:
+            _, paras, _ = vp.parse_script(os.path.join(kanal.HAZIR, sid + ".md"))
+        except Exception:
+            continue
+        if sum(len(p) for p in paras) <= left:
+            return sid
+    return adaylar[0]
 
 
 def voice_key(paras):
@@ -77,7 +91,8 @@ def main():
     cidf = os.path.join(HERE, ".chat", "id")
     chat = open(cidf).read().strip() if os.path.exists(cidf) else None
     say = (lambda t: ti.say(chat, kanal.ETIKET + t)) if chat else print
-    sid = pick()
+    onceden_kredi = et.credits_left() if os.environ.get("KREDISIZ") != "1" and os.environ.get("SES_YENILE") != "1" else None
+    sid = pick(onceden_kredi)
     if not sid:
         print("Üretilecek yeni senaryo yok.")
         return
@@ -101,9 +116,11 @@ def main():
         say(f"'{meta.get('BAŞLIK', sid)}' için kayıtlı ses bulunamadı. Kredisiz yeniden üretim istendiği için durdum, kredi harcanmadı.")
         return
     else:
-        left = et.credits_left()
+        left = onceden_kredi
         if left is not None and left < need:
-            say(f"'{meta.get('BAŞLIK', sid)}' videosu için {need} karakter lazım, ElevenLabs'te {left} kredi kaldı. "
+            # pick() zaten kalan krediye sığan bir senaryo aramıştı; buraya düştüysek hiçbiri sığmadı demektir.
+            say(f"Sıradaki hiçbir senaryo kalan ElevenLabs kredisine ({left} karakter) sığmıyor "
+                f"(en küçüğü '{meta.get('BAŞLIK', sid)}' için {need} karakter lazım). "
                 "Üretmedim, ücretsiz sese düşmedim. Yeni API key ekleyince otomatik devam eder.")
             return
         # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
