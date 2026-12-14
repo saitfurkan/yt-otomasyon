@@ -76,7 +76,12 @@ ETİKETLER: <8-10 English tags, comma separated, last one: noxa>
 
 [NOXA INTRO]
 
-<16-24 paragraphs, each 4-7 short sentences, each ends with [duraklama]>
+<16-24 paragraphs, each 4-7 sentences. Dec 14 fix (Furkan: "videos are boring, don't flow"):
+don't chain short-short-short sentences, that reads monotone/robotic when narrated. Mix 1-2 short
+punch sentences with 1-2 longer ones linked by "because", "but", "which meant", "and that's when" so
+it flows like a storyteller talking, not a bullet list. MOST (not all) paragraphs end with [duraklama] —
+skip it after a paragraph that flows naturally into the next thought; use it for breathing room after a
+big reveal/number/scene change, roughly every 2-3 paragraphs, not every single one.>
 
 ## Kaynaklar
 - ...

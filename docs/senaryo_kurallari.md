@@ -80,7 +80,8 @@ kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
 - Büyük dönemeçlerden önce kısa bir toparlama: "Bir hatırlayalım: ...".
 - İzleyiciyle konuş: soru sor, tahmin ettir ("Sence ne oldu?"), sonra cevabı ver.
 - Yerinde, hafif espri ve ironi ("40 milyon doları 10 saatte kaldıran adam, bir araba alışverişinde yakalanıyor. Hayatın mizah anlayışı bu işte."). Mağdurlarla, ölümle, acıyla dalga geçme; espri suçlunun beceriksizliğine, ironik tesadüflere, absürt ayrıntılara olsun.
-- Paragraf başına 4-7 kısa cümle; daha az bilgi, daha çok anlatım. Uzunluk sınırını aşmamak için ayrıntı seç, her şeyi anlatma.
+- Paragraf başına 4-7 cümle; daha az bilgi, daha çok anlatım. Uzunluk sınırını aşmamak için ayrıntı seç, her şeyi anlatma.
+- CÜMLE RİTMİ (14 Aralık, Furkan: "videolar sıkıcı, bir yerde akmıyor"): art arda hep kısa-kısa-kısa cümle dizme, bu monoton/robotik bir tempo yaratıyor. Bir paragrafta kısa-uzun-kısa karışsın: 1-2 kısa vurgu cümlesi + "çünkü", "ama", "-dığı için", "hatta", "üstelik" gibi bağlaçlarla birbirine bağlanan, nefeste akan 1-2 daha uzun cümle. Amaç hâlâ netlik (tek fikir/paragraf, az rakam) ama cümleler birbirine bağlı hikaye anlatan biri gibi aksın, madde okur gibi değil.
 
 ## Suç NASIL işlendi? (Furkan: "haber sunucusu gibi anlatma")
 - "Kart kopyaladı", "sisteme sızdı", "sahtesini koydu" deyip geçme. İzleyiciye işin MEKANİZMASINI anlat: sistem normalde nasıl işliyordu, açık neredeydi, suçlu bu açığı neden fark etti, plan adım adım nasıl ilerledi, neyi hesaplamıştı, nerede risk aldı, sonunda nerede patladı ve nasıl yakalandı.
@@ -115,7 +116,11 @@ Süre: yaklaşık N dakika okuma. [duraklama] kısa nefes payı. Kaynaklar ve ko
 
 [SON TANIK AÇILIŞ SESİ: "Karar verilmeden önce, son sözü tanık söyler."]
 
-<12-15 paragraf, her biri 4-9 cümle, her biri [duraklama] ile biter>
+<12-15 paragraf, her biri 4-9 cümle. ÇOĞU (ama hepsi değil) [duraklama] ile biter — 14 Aralık düzeltmesi:
+her paragrafın sonuna otomatik [duraklama] koyma, bu sabit tempo yaratıp monotonlaştırıyor. Gerçek bir
+anlatıcı gibi düşün: büyük bir bilgiden, şok edici bir rakamdan, sahne değişiminden hemen sonra nefes
+payı için [duraklama] koy; ama bir düşünceyi tamamlayan/bir sonraki cümleye doğal akan paragraflarda
+[duraklama] koymadan devam et. Ortalama her 2-3 paragrafta bir [duraklama] atla.>
 
 <kapanış paragrafı (düşündüren son cümle + soru + Çark dönmeye devam ediyor.); abone çağrısı ortadaki bir paragrafın içinde>
 
