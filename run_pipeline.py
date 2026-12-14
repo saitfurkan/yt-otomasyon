@@ -231,11 +231,20 @@ def telegram_intake():
         return
     son_path = os.path.join(HERE, "aktif_projeler", ".son")
     medya_klasoru = open(son_path, encoding="utf-8").read().strip() if os.path.exists(son_path) else ""
+    # 14 Aralık: offset'i hic ilerletmiyoruz (secim.py de ayni gelen kutusunu okuyor), bu yuzden
+    # "/simdi_yap" gibi tek seferlik komutlar kendi basina tekrar tekrar islenip ayni Telegram
+    # mesajini sonsuza kadar spamliyordu. Sadece bu tetikleyici icin ayri bir "en son islenen id"
+    # kaydi tutup aynisini bir daha tetiklemiyoruz.
+    son_id_path = os.path.join(HERE, "aktif_projeler", ".son_simdi_yap_id")
+    son_id = int(open(son_id_path, encoding="utf-8").read().strip() or 0) if os.path.exists(son_id_path) else 0
+    max_id = son_id
     ups = tg("getUpdates", timeout=0, allowed_updates=json.dumps(["message"])) or []
     for u in ups:
+        uid_num = u.get("update_id", 0)
         m = u.get("message") or {}
         txt = (m.get("text") or m.get("caption") or "").strip().lower()
-        if "/simdi_yap" in txt or "/şimdi_yap" in txt:
+        if ("/simdi_yap" in txt or "/şimdi_yap" in txt) and uid_num > son_id:
+            max_id = max(max_id, uid_num)
             try:
                 subprocess.run(
                     ["gh", "api", "-X", "POST",
@@ -284,6 +293,13 @@ def telegram_intake():
             )
         except Exception as e:
             print("telegram medya indirilemedi:", e)
+    if max_id > son_id:
+        os.makedirs(os.path.dirname(son_id_path), exist_ok=True)
+        open(son_id_path, "w", encoding="utf-8").write(str(max_id))
+        try:
+            git_commit_push("simdi_yap islendi, tekrar tetiklenmesin", [son_id_path])
+        except Exception as e:
+            print("son_simdi_yap_id commit edilemedi (bir sonraki calismada tekrar dener):", e)
 
 
 def build_prompt(topic, kanal, hazir_dir):
