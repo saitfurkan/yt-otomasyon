@@ -134,27 +134,32 @@ def demo_items(lang="tr"):
 # ---------------------------------------------------------------------------
 
 TR_CRIME_KW = [
-    # 14 Aralık itibarıyla MOB&COG artık eski/az bilinen suç dosyaları DEĞİL,
-    # GÜNCEL gündemi işliyor ("Sadece ENES" tarzı) — skorlama buna göre.
+    # 14 Aralık pivotu (Furkan düzeltmesi: "suç dünyası da var yani işin içinde, hepsini bir
+    # arada tut"): MOB&COG artık HEM güncel gündem (siyaset/ekonomi) HEM güncel suç dünyası
+    # (çete/yolsuzluk/dolandırıcılık) — ikisi de geçerli, tek şart GÜNCEL olması, eski değil.
     ("erdoğan", 3), ("özgür özel", 3), ("chp", 2), ("akp", 2), ("seçim", 3),
     ("anket", 3), ("istifa", 3), ("kabine", 2), ("zam", 3), ("enflasyon", 3),
     ("dolar", 2), ("faiz", 2), ("kripto", 3), ("bitcoin", 2), ("merkez bankası", 3),
     ("trump", 3), ("nato", 2), ("rusya", 2), ("ukrayna", 2), ("i̇srail", 2),
     ("suriye", 2), ("ab ", 2), ("avrupa birliği", 2), ("skandal", 3), ("kriz", 2),
-    ("operasyon", 1), ("iddianame", 1), ("soruşturma", 1),
+    ("çete", 3), ("örgüt", 3), ("mafya", 3), ("kara para", 4), ("aklama", 4),
+    ("rüşvet", 4), ("yolsuzluk", 4), ("dolandırıcı", 3), ("kaçakçılık", 3),
+    ("haraç", 4), ("vurgun", 3), ("zimmet", 3), ("iddianame", 2), ("soruşturma", 2),
+    ("operasyon", 2), ("kayyum", 2), ("tutuklandı", 2), ("gözaltı", 2),
 ]
 TR_NOISE_KW = [
     ("burç", -8), ("hava durumu", -8), ("maç", -6), ("dizi", -5), ("magazin", -6),
 ]
 
 NOXA_CRIME_KW = [
-    # 14 Aralık pivotu: NOXA artık "sadece Amerika" — ABD güncel gündemi (iç siyaset,
-    # ekonomi, kripto) — skorlama buna göre.
+    # 14 Aralık pivotu: NOXA "sadece Amerika" + hem gündem HEM suç dünyası (Furkan: "suç
+    # dünyası da var yani işin içinde, hepsini bir arada tut") — tek şart GÜNCEL olması.
     ("congress", 3), ("senate", 3), ("white house", 3), ("trump", 3), ("biden", 2),
     ("supreme court", 3), ("federal reserve", 3), ("fed ", 2), ("inflation", 3),
     ("shutdown", 3), ("tariff", 3), ("crypto", 3), ("bitcoin", 2), ("election", 3),
-    ("scandal", 3), ("resign", 3), ("indictment", 2), ("lawsuit", 2), ("impeach", 3),
-    ("stock market", 2), ("layoffs", 2), ("governor", 2),
+    ("scandal", 3), ("resign", 3), ("indictment", 3), ("lawsuit", 2), ("impeach", 3),
+    ("stock market", 2), ("layoffs", 2), ("governor", 2), ("fraud", 3), ("corruption", 3),
+    ("cartel", 3), ("trafficking", 3), ("bribery", 3), ("racket", 3), ("arrest", 2),
 ]
 NOXA_NOISE_KW = [
     ("sport", -5), ("celebrity", -5), ("weather", -6),
@@ -213,15 +218,18 @@ CHANNELS = {
 
 RULES_MOBCOG = """Sen Furkan'ın Türkçe YouTube kanalı MOB&COG için gündem araştırma departmanısın.
 KURAL (14 Aralık pivotu — Furkan: "Sadece ENES" gibi bir kanala dönüştüreceğiz, hep güncelde
-kalacağız, eski olayları boşvereceğiz): Artık eski/az bilinen suç dosyaları DEĞİL, O AN KONUŞULAN
-GÜNCEL Türkiye ve dünya gündemini (siyaset, ekonomi, kripto, jeopolitik, çarpıcı/viral gelişmeler)
-bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış olaylar YOK.
-5 adet güncel gündem konusu yaz. En az 3 tanesi Türkiye gündemi, en fazla 2 tanesi dünya gündemi
-olsun. Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + kimin işine yaradığı/kimin
-zarar gördüğü + bundan sonra ne olabileceği açısını içermeli.
+kalacağız, eski olayları boşvereceğiz" + düzeltme: "suç dünyası da var yani işin içinde, hepsini
+bir arada tut"): Artık eski/az bilinen suç dosyaları DEĞİL, ama suç dünyası da dışlanmıyor — tek
+şart HER KONUNUN GÜNCEL olması (son birkaç gün). İki tür konu da geçerli ve karışık kullanılmalı:
+(a) siyaset/ekonomi/kripto/jeopolitik gündemi, (b) güncel suç dünyası (çete, yolsuzluk, operasyon,
+dolandırıcılık, gözaltı/tutuklama) — ama GÜNCEL bir olay/operasyon olmalı, eski/kapanmış/unutulmuş
+bir dosya DEĞİL.
+5 adet güncel konu yaz (gündem + suç dünyası karışık). En az 3 tanesi Türkiye, en fazla 2 tanesi
+dünya gündemi olsun. Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + mekanizma
+(kimin işine yaradığı/kimin zarar gördüğü) + bundan sonra ne olabileceği açısını içermeli.
 Magazin, spor, hava durumu, burç KONU OLAMAZ. Sıradan/kapanmış/çok eski olayları ÖNERME.
 Başlık ruhu "Sadece ENES" gibi: kısa, iddialı, merak uyandıran, bazen soru şeklinde (ör. "ERDOĞAN
-2028'E RAKİPSİZ Mİ GİRECEK?", "KRİPTO NEDEN ÇÖKTÜ?").
+2028'E RAKİPSİZ Mİ GİRECEK?", "KRİPTO NEDEN ÇÖKTÜ?", "BU ÇETE NASIL ÇÖKTÜRÜLDÜ?").
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
 🔥 GÜNDEM DOSYALARI ({gun_ay}) · 3 TÜRKİYE + 2 DÜNYA
 Beğendiğinin numarasını bu sohbete yaz (ör. 2). Gerisini ben hallederim: senaryo, video ve YouTube yüklemesi otomatik.
@@ -237,12 +245,13 @@ bu metinlerde YAZILI olan somut olgulara (sayı, isim, tarih, kurum) dayanarak y
 metinlerde yeterli malzeme yoksa o konuyu listeye ALMA; sayı/isim/tarih UYDURMA."""
 
 RULES_NOXA = """Sen Furkan'ın İngilizce YouTube kanalı NOXA için gündem araştırma departmanısın
-(ABD izleyicisi, ARTIK SADECE ABD gündemi — Furkan, 14 Aralık: "noxa da sadece amerika olsun").
-KURAL: Eski/az bilinen/ABD dışı suç sistemleri DEĞİL, O AN KONUŞULAN GÜNCEL ABD gündemini (iç
-siyaset — Kongre/Senato/Beyaz Saray, ekonomi — Fed/enflasyon/piyasalar, kripto, yüksek mahkeme,
-eyalet haberleri, çarpıcı/viral ABD olayları) bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış
-olaylar YOK. ABD DIŞI bir konu ana konu OLAMAZ (başka ülke yalnızca ABD'yi doğrudan etkilediği
-ölçüde yan unsur olabilir, ör. "Çin'in yeni tarifeye tepkisi ABD piyasalarını nasıl vurdu").
+(ABD izleyicisi, ARTIK SADECE ABD gündemi — Furkan, 14 Aralık: "noxa da sadece amerika olsun" +
+düzeltme: "suç dünyası da var yani işin içinde, hepsini bir arada tut").
+KURAL: ABD DIŞI konular yasak, ama ABD'nin suç dünyası (dolandırıcılık, kartel/trafficking, rüşvet,
+yolsuzluk, tutuklamalar) DIŞLANMIYOR — gündem (Kongre/Senato/Beyaz Saray, Fed/enflasyon/piyasalar,
+kripto, yüksek mahkeme) VE suç dünyası karışık kullanılmalı. Tek şart: HER KONU GÜNCEL olmalı (son
+birkaç gün), eski/kapanmış/unutulmuş dosya YOK. Başka ülke yalnızca ABD'yi doğrudan etkilediği
+ölçüde yan unsur olabilir (ör. "China's new tariff response is hitting US markets").
 Bu liste türü: {tur}. 4 konunun 4'ü de bu türden olacak, 4'ü de ABD gündemi olacak (Ülke alanına "ABD" yaz).
 Her konu: tek bir haberin tekrarı değil, NEDEN ŞİMDİ konuştuğumuz + mekanizma (kim ne yaptı, para/güç
 nasıl hareket ediyor, kim kazanır kim kaybeder) + bundan sonra ne olabileceği. Herkesin bildiği, çok

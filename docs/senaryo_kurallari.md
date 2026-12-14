@@ -9,11 +9,13 @@ Ana prompt'un bu sisteme uyarlanmış hâli:
 `[Numara]. [Ülke] - [Çarpıcı Başlık]: [neden şimdi konuşulduğunu ve neden önemli olduğunu anlatan 2 cümle]`.
 En az 3 tanesi Türkiye gündemi, en fazla 2 tanesi dünya gündemi.
 **14 ARALIK PİVOTU (Furkan: "Sadece ENES gibi bir kanala dönüştüreceğiz, hep güncelde kalacağız, eski
-olayları boşvereceğiz" — bu, 3 Aralık'taki "5'te 1 güncel" kuralının YERİNE geçer, onu geçersiz kılar):**
-Artık eski/az bilinen suç SİSTEMİ değil, HER ZAMAN güncel Türkiye ve dünya gündemi (siyaset, ekonomi,
-kripto, jeopolitik, çarpıcı/viral gelişmeler) — liste 5/5 güncel olsun, "GÜNCEL" etiketine gerek yok çünkü
-artık varsayılan bu. Konuda da mekanizmayı anlat (kimin işine yarıyor, kim kazanıyor/kaybediyor, bundan
-sonra ne olacak); kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
+olayları boşvereceğiz" + düzeltme: "suç dünyası da var yani işin içinde, hepsini bir arada tut" — bu,
+3 Aralık'taki "5'te 1 güncel" kuralının YERİNE geçer, onu geçersiz kılar):** Artık eski/az bilinen/
+kapanmış suç SİSTEMİ değil, ama suç dünyası DIŞLANMIYOR — gündem (siyaset, ekonomi, kripto, jeopolitik)
+VE güncel suç dünyası (çete, yolsuzluk, operasyon, dolandırıcılık) karışık kullanılır. TEK ŞART: liste
+5/5 HER ZAMAN güncel olsun (son birkaç gün); "GÜNCEL" etiketine gerek yok çünkü artık varsayılan bu.
+Konuda da mekanizmayı anlat (kimin işine yarıyor, kim kazanıyor/kaybediyor, bundan sonra ne olacak);
+kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
 
 **Modül 2, senaryo (`hazir/NN-ad.md`, OKUMA METNİ):**
 - Yakın bir arkadaşa çok gizli bir sırrı anlatan, zeki, cesur ve akıcı konuşma dili. Ara sıra ince mizah ve keskin yorum.
