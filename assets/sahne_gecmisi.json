@@ -176,6 +176,51 @@
   ]
  },
  {
+  "senaryo": "16-turkiye-yeni-parti-ankette",
+  "kanal": "mobcog",
+  "kinds": [
+   "AKIS",
+   "BELGE",
+   "ZAMAN",
+   "IFADE",
+   "AKIS",
+   "HARITA",
+   "BAG"
+  ],
+  "title_tokens": [
+   "anketi",
+   "ankett",
+   "değişi",
+   "diyenl",
+   "erdoğa",
+   "erken",
+   "geçti",
+   "girece",
+   "gündem",
+   "hazine",
+   "ihtima",
+   "ittifa",
+   "kesint",
+   "kılıyo",
+   "muhale",
+   "mühend",
+   "parti",
+   "piar",
+   "rakips",
+   "seçim",
+   "tablo",
+   "türkiy",
+   "verebi",
+   "yapıla",
+   "yardım",
+   "yasası",
+   "yeni",
+   "zorunl",
+   "çıktı",
+   "önüne"
+  ]
+ },
+ {
   "senaryo": "03-buyuk-hi-k-ye",
   "kanal": "noxa",
   "kinds": [

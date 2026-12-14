@@ -4,9 +4,10 @@
  "baslik": "Türkiye - YENİ PARTİ ANKETTE AKP'Yİ GEÇTİ: ERDOĞAN 2028'E RAKİPSİZ Mİ GİRECEK?: PİAR'ın 8-11 Aralık yapılan anketinde Yeni Parti %29,1 ile AKP'nin (%28,1) önüne geçti, \"oy verebilirim\" diyenler %60,8'e çıktı. Seçim yasası değişiklikleri ve hazine yardımı kesintisi gündemdeyken bu tablo, erken seçim ihtimalini ve muhalefet ittifakı mühendisliğini zorunlu kılıyor.",
  "ozet": "",
  "zaman": 1797243642,
- "durum": "yaziliyor",
+ "durum": "tamam",
  "kanal": "mobcog",
  "medya_klasoru": "aktif_projeler/mobcog-2026-12-14_turkiye-yeni-parti-ankette",
  "yazim_baslangic": 1797243741,
- "deneme_sayisi": 1
+ "deneme_sayisi": 1,
+ "senaryo": "16-turkiye-yeni-parti-ankette"
 }
