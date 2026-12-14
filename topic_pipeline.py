@@ -148,13 +148,16 @@ TR_NOISE_KW = [
 ]
 
 NOXA_CRIME_KW = [
-    ("cartel", 4), ("mafia", 4), ("smuggl", 4), ("launder", 4), ("racket", 4),
-    ("trafficking", 4), ("bribery", 3), ("corruption", 3), ("syndicate", 3),
-    ("organized crime", 4), ("extortion", 4), ("kickback", 3), ("shell compan", 3),
-    ("indictment", 2), ("investigation", 1), ("smuggling ring", 4),
+    # 14 Aralık pivotu: NOXA da artık eski/az bilinen suç sistemleri DEĞİL, GÜNCEL dünya
+    # gündemini (jeopolitik, ekonomi, kripto) işliyor — skorlama buna göre.
+    ("sanctions", 3), ("election", 3), ("crisis", 3), ("inflation", 3),
+    ("currency", 2), ("central bank", 3), ("crypto", 3), ("bitcoin", 2),
+    ("war", 2), ("ukraine", 2), ("russia", 2), ("china", 2), ("israel", 2),
+    ("eu ", 2), ("european union", 2), ("scandal", 3), ("resign", 3),
+    ("summit", 2), ("trade deal", 2), ("corruption", 2), ("indictment", 1),
 ]
 NOXA_NOISE_KW = [
-    ("sport", -5), ("celebrity", -5), ("weather", -6), ("election", -3),
+    ("sport", -5), ("celebrity", -5), ("weather", -6),
 ]
 
 TR_FEEDS = {
@@ -198,7 +201,7 @@ CHANNELS = {
         "feeds": NOXA_FEEDS,
         "crime_kw": NOXA_CRIME_KW,
         "noise_kw": NOXA_NOISE_KW,
-        "max_age_days": 45,
+        "max_age_days": 5,
         "lang": "en",
         "dispatch_workflow": "konu-gonder.yml",
     },
@@ -229,27 +232,25 @@ Beğendiğinin numarasını bu sohbete yaz (ör. 2). Gerisini ben hallederim: se
 bu metinlerde YAZILI olan somut olgulara (sayı, isim, tarih, kurum) dayanarak yaz. Verilen
 metinlerde yeterli malzeme yoksa o konuyu listeye ALMA; sayı/isim/tarih UYDURMA."""
 
-RULES_NOXA = """Sen Furkan'ın İngilizce YouTube kanalı NOXA için konu araştırma departmanısın
-(ABD izleyicisi, ABD DIŞINDAKİ suç sistemleri ve büyük suç hikâyeleri).
+RULES_NOXA = """Sen Furkan'ın İngilizce YouTube kanalı NOXA için gündem araştırma departmanısın
+(ABD izleyicisi, ABD DIŞINDAKİ dünya gündemi).
+KURAL (14 Aralık pivotu — Furkan: "noxa da hep güncel olsun"): Artık eski/az bilinen suç sistemleri
+DEĞİL, O AN KONUŞULAN GÜNCEL dünya gündemini (jeopolitik, ekonomi, kripto, uluslararası skandallar,
+seçimler, krizler) bul. Haber en fazla birkaç günlük olmalı, eski/kapanmış olaylar YOK.
 Bu liste türü: {tur}. 4 konunun 4'ü de bu türden olacak. Liste en az 3 farklı ülkeden konu içermeli.
-SİSTEM: tek olay değil, bir suç düzeninin (yapı, roller, para yolu, koruma, devletle bağlar) nasıl
-işlediği. BÜYÜK HİKÂYE: büyük bir figürün kurduğu düzenin yükseliş-çöküş hikâyesi (ör. Cem Uzan
-dosyası gibi). ABD'de geçen bir düzen ana konu OLAMAZ. Herkesin bildiği basit konuları önerme
-(Pablo Escobar'ın genel hayatı, El Chapo'nun kaçışı, Madoff vb.).
+Her konu: tek bir haberin tekrarı değil, NEDEN ŞİMDİ konuştuğumuz + mekanizma (yapı, roller, para/güç
+yolu, kim kazanır kim kaybeder) + bundan sonra ne olabileceği. ABD'de geçen bir konu ana konu OLAMAZ
+(ABD'nin tepkisi/etkisi hikâyenin bir parçası olarak geçebilir). Herkesin bildiği, çok eski/kapanmış
+konuları önerme.
 ÜLKE/KONU ÖNCELİĞİ (Furkan'ın şikayeti: son listeler ABD izleyicisinin tanımadığı/önemsemediği
 küçük ülke hikâyeleriyle doluydu — ör. Moldova, Vietnam). Bundan sonra 4 konudan EN AZ İKİSİ şu
 önceliklerden olsun:
-  1) Sistemin ABD'yi doğrudan etkilediği hikâyeler: uyuşturucu/insan kaçakçılığı ABD'ye giriyor,
-     paravan şirketler/kurbanlar ABD bankalarını veya ABD vatandaşlarını kullanıyor, ABD'li
-     şirketler/kurumlar dolandırılıyor, dava ABD mahkemesinde görülüyor.
-  2) ABD izleyicisinin zaten aşina olduğu ülke/suç tipleri: Meksika ve Kolombiya karteller,
-     İtalya (Sicilya/Calabria/Napoli mafyası), Rusya (oligark ağları, mafya), Arnavutluk/Balkanlar,
-     Çin (kaçakçılık, fentanil hammadde zinciri), Nijerya (romance/419 dolandırıcılığı), Japonya
-     (Yakuza), Kuzey Kore (siber/kripto hırsızlık), Birleşik Krallık (Londra'daki kirli para),
-     Dubai/BAE (kaçak servet saklama).
+  1) ABD izleyicisini doğrudan ilgilendiren güncel gelişmeler: ABD'yi etkileyen yaptırımlar, ticaret
+     savaşları, NATO/AB kararları, ABD şirketlerini/piyasalarını etkileyen krizler.
+  2) ABD izleyicisinin zaten aşina olduğu ülke/bölgeler: Rusya, Çin, İsrail/Ortadoğu, Ukrayna/Avrupa,
+     Meksika/Latin Amerika, Birleşik Krallık.
 Moldova, Vietnam, İran gibi ABD izleyicisinin az tanıdığı/önemsemediği küçük ülke merkezli
-hikâyeleri SADECE olayın ABD'yle çarpıcı ve doğrudan bir bağlantısı varsa öner (ör. kurbanlar
-arasında Amerikalılar var, ABD bankaları/doları kullanılmış, ABD'de yargılanmış); yoksa önerme.
+hikâyeleri SADECE olayın ABD'yle çarpıcı ve doğrudan bir bağlantısı varsa öner; yoksa önerme.
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
 🌍 NOXA · YENİ DOSYALAR ({gun_ay}) · {tur}
 İngilizce kanal için seçtiğinin numarasını başına N koyarak yaz (ör. N2). Gerisini ben hallederim: İngilizce senaryo, video ve Noxa'ya yükleme otomatik.

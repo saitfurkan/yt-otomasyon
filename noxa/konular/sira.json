@@ -1,26 +1,24 @@
 {
  "dongu": [
-  "SİSTEM",
-  "SİSTEM",
-  "BÜYÜK HİKÂYE"
+  "GÜNDEM SİSTEMİ",
+  "GÜNDEM SİSTEMİ",
+  "BIG STORY"
  ],
  "dongu_sira": 0,
- "sonraki": "SİSTEM",
+ "sonraki": "GÜNDEM SİSTEMİ",
  "ulke_sirasi": [
-  "İtalya",
-  "Brezilya",
-  "Meksika",
-  "Japonya",
-  "Kolombiya",
-  "Hong Kong",
-  "Arnavutluk",
   "Rusya",
-  "Nijerya",
-  "Hollanda",
-  "Güney Afrika",
-  "Fransa"
+  "Çin",
+  "İsrail",
+  "Ukrayna",
+  "Avrupa Birliği",
+  "Birleşik Krallık",
+  "Meksika",
+  "Brezilya",
+  "Hindistan",
+  "Güney Kore"
  ],
- "son_ulke": "Moldova, Vietnam, İran, Almanya",
+ "son_ulke": "ABD dışı, güncel",
  "islenenler": [],
- "not": "Furkan 1 Aralık 2026: NOXA, İngilizce, ABD izleyicisi, ABD dışı konular. Haftada 2 SİSTEM (bir ülkedeki suç sisteminin perde arkası) + 1 BÜYÜK HİKÂYE (Cem Uzan dosyası gibi büyük bir figürün/olayın yükseliş-çöküş hikâyesi, dünyanın her yerinden, ABD dışı). Liste 4 seçenekli, 4'ü de aynı türden. Seçim Telegram'da 'N' + numara (ör. N2). Yayın: Salı, Perşembe, Cumartesi 12:00 New York (20:00 TR). Furkan 2 Aralık: ülkeler karışık, her listede en az 3 farklı ülke (İtalya, Brezilya, Türkiye vb.); ulke_sirasi sadece fikir listesi, zorunlu sıra değil."
+ "not": "14 Aralık pivotu (Furkan): NOXA artık eski/az bilinen suç sistemleri değil, GÜNCEL dünya gündemi (jeopolitik, ekonomi, kripto). Haftada 2 GÜNDEM SİSTEMİ + 1 BIG STORY, hepsi güncel (son birkaç gün/hafta). Liste 4 seçenekli, 4'ü de aynı türden. Seçim Telegram'da 'N' + numara (ör. N2). ulke_sirasi sadece fikir listesi, zorunlu sıra değil; her listede en az 3 farklı ülke."
 }

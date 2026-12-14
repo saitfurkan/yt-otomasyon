@@ -6,9 +6,14 @@ Furkan'ın yeni ana prompt'u `docs/ana_prompt.md` dosyasında. O dosya ile bu do
 Ana prompt'un bu sisteme uyarlanmış hâli:
 
 **Modül 1, konu listesi (`konular/YYYY-AA-GG.md`, Telegram'a gider):** 5 konu, her satır
-`[Numara]. [Ülke] - [Çarpıcı Başlık]: [sistemin nasıl işlediğini ve neden şaşırtıcı olduğunu anlatan 2 cümle]`.
-Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ülke. Güncel haber yok, tekil cinayet/soygun yok, az bilinen suç SİSTEMLERİ.
-**GÜNCEL KONU (Furkan, 3 Aralık 2026; ana prompt'taki "güncel haber yok" kuralını bu ölçüde değiştirir):** Her 3 videodan 1'i güncel, gündemde ilgi çeken bir konu olabilir; yalnız yakalanma/iade haberi değil, gündemde ne varsa (operasyon, dava, iddianame, iade, çarpıcı bir suç olayı). Bu yüzden her konu listesinin 5 maddesinden en az 1'i son günlerin gündeminden olsun ve başlıkta "GÜNCEL" diye işaretlensin. Güncel konuda da sistemi anlat (olayın arkasındaki mekanizma, kişiler, bedel); kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle. Örnek: `hazir/12-seytan-onur-iadesi.md` (Alaettin Onur Çavuşoğlu'nun Sırbistan'dan iadesi).
+`[Numara]. [Ülke] - [Çarpıcı Başlık]: [neden şimdi konuşulduğunu ve neden önemli olduğunu anlatan 2 cümle]`.
+En az 3 tanesi Türkiye gündemi, en fazla 2 tanesi dünya gündemi.
+**14 ARALIK PİVOTU (Furkan: "Sadece ENES gibi bir kanala dönüştüreceğiz, hep güncelde kalacağız, eski
+olayları boşvereceğiz" — bu, 3 Aralık'taki "5'te 1 güncel" kuralının YERİNE geçer, onu geçersiz kılar):**
+Artık eski/az bilinen suç SİSTEMİ değil, HER ZAMAN güncel Türkiye ve dünya gündemi (siyaset, ekonomi,
+kripto, jeopolitik, çarpıcı/viral gelişmeler) — liste 5/5 güncel olsun, "GÜNCEL" etiketine gerek yok çünkü
+artık varsayılan bu. Konuda da mekanizmayı anlat (kimin işine yarıyor, kim kazanıyor/kaybediyor, bundan
+sonra ne olacak); kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
 
 **Modül 2, senaryo (`hazir/NN-ad.md`, OKUMA METNİ):**
 - Yakın bir arkadaşa çok gizli bir sırrı anlatan, zeki, cesur ve akıcı konuşma dili. Ara sıra ince mizah ve keskin yorum.
@@ -60,9 +65,9 @@ Her 3 videonun 2'si Türkiye, 1'i İtalya/Brezilya/Meksika/Hong Kong gibi bir ü
 - ABONE ÇAĞRISI VİDEONUN ORTASINDA (sonunda DEĞİL): metnin yaklaşık %40-60'ında, bir merak/gerilim anının hemen ardından, tek-iki kısa cümle, doğal ve samimi; sonra hikâyeye hemen dön. Örnek: "Bu arada buraya kadar geldiysen, kanala abone olup videoyu beğenirsen bana çok destek olursun. Neyse, kaldığımız yerden devam edelim: ..." Her videoda kelimeleri biraz değiştir, kalıp gibi durmasın.
 - KAPANIŞ gerçekçi ve hikâyenin içinden: son bir düşündüren cümle/ironi, izleyiciye tek bir soru ("Sen olsan...? Yorumlara yaz.") ve imza: (sözlü imza YOK; video siyahtan beliren MOB&COG yazısıyla biter) Kapanışta abone/beğen/destek çağrısı YOK.
 
-## İki format
-1. TEK DOSYA: bir kişinin/olayın hikâyesi (ör. Segate).
-2. SUÇ SİSTEMİ: bir yeraltı ekonomisinin perde arkası (ör. "Türkiye'de yasa dışı bahis ağı nasıl işliyor?"). Akış: izleyicinin hayatına dokunan giriş (telefonuna gelen bahis reklamı, kiralık hesap teklifi) → sistemin parçaları (para nasıl girer, nasıl aklanır, kim kazanır) → gerçek operasyonlar ve davalar (tarih, rakam, ne bulundu) → sistemin bedeli (kim yakalandı, kim mağdur oldu) → izleyiciye soru. Kişileri ancak haberde/mahkeme kaydında geçtiği kadarıyla, "şüpheli/sanık/hükümlü" ayrımına dikkat ederek an. Sistemi "nasıl işliyor" düzeyinde anlat, "nasıl kurulur" düzeyinde değil.
+## İki format (14 Aralık pivotundan sonra: ikisi de GÜNCEL gündem konusu üzerine)
+1. TEK DOSYA: tek bir güncel olayın/kişinin hikâyesi (ör. bir skandal, bir kriz anı).
+2. GÜNDEM SİSTEMİ: güncel bir meselenin perde arkası (ör. "Zam neden bu kadar büyüdü, parayı kim kazanıyor?"). Akış: izleyicinin hayatına dokunan giriş → meselenin parçaları (kim ne yaptı, para/güç nasıl hareket ediyor, kim kazanır) → gerçek gelişmeler (tarih, rakam, açıklama) → bedel/sonuç (kim ne kaybetti/kazandı) → izleyiciye soru. Kişileri yalnızca haberde geçtiği kadarıyla, hüküm vermeden an.
 
 ## Anlaşılırlık (Furkan: "çok hızlı ilerliyor, bir şey anlaşılmıyor")
 - Her paragraf TEK bir fikir/olay anlatsın. Bir paragrafa en fazla 2-3 rakam. Rakam yığma.

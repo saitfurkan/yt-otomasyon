@@ -2,28 +2,28 @@
 
 **Ana prompt (`docs/ana_prompt.md`, 2 Aralık 2026) NOXA için de geçerli:** 4 modül, 5 konuluk liste, en az 7-8 dakika, 10-45 sn kanca, 4. dakikada tek cümle abone çağrısı, tek cümlelik kapanış, kurgu tablosu, 3 başlık + 2 kapak, 45-60 sn 3 Shorts. NOXA'da konu sistemler ya da Cem Uzan tarzı büyük finansal çöküş hikâyeleri, dil kusursuz Amerikan İngilizcesi. Çelişkide ana prompt geçerli.
 
-NOXA, ABD'li izleyiciye İngilizce anlatan bir suç belgeseli kanalı. Konular: dünyanın suç sistemleri ve büyük suç hikâyeleri,
-**ABD dışından**. Senaryo dili kusursuz, doğal Amerikan İngilizcesi; Furkan İngilizceyi kontrol edemiyor, bu yüzden dil
-denetimi tamamen senin sorumluluğunda.
+**14 ARALIK PİVOTU (Furkan: "noxa da hep güncel olsun"):** NOXA artık eski/az bilinen suç belgeselleri DEĞİL,
+ABD'li izleyiciye İngilizce anlatılan HER ZAMAN GÜNCEL dünya gündemi kanalı (jeopolitik, ekonomi, kripto,
+çarpıcı/viral gelişmeler, **ABD dışından**). Haber birkaç günlük olmalı, eski/kapanmış olaylar YOK. Senaryo
+dili kusursuz, doğal Amerikan İngilizcesi; Furkan İngilizceyi kontrol edemiyor, bu yüzden dil denetimi
+tamamen senin sorumluluğunda.
 
 MOB&COG'un `docs/senaryo_kurallari.md` dosyasındaki anlatım kurallarının hepsi burada da geçerli (tek insan ipi,
 izleyiciyi içeri çekme, taşınan benzetme, tema cümlesi, soru-cevap ritmi, mekanizmayı tarif vermeden anlatma, doğruluk,
 çocuk kuralları, kişiler ve bağlantı panosu, bol gerçek görsel, başkasının sözü tırnak içinde). Önce o dosyayı oku, sonra
 bu dosyadaki farkları uygula.
 
-## İki format (haftalık döngü: 2 SİSTEM + 1 BÜYÜK HİKÂYE)
-1. CRIME SYSTEM (Furkan, 2 Aralık: "suç sistemi anlatacağız, suç değil"): video tek bir olayı değil, SİSTEMİN NASIL
-   ÇALIŞTIĞINI anlatır: yapı ve hiyerarşi (kim kimden emir alır), roller (toplayıcı, kurye, muhasebeci, avukat, memur),
-   adam toplama, paranın yolu (nereden girer, nasıl aklanır, kime gider), koruma (rüşvet, şiddet, sessizlik), devletle ilişki,
-   neden çökmediği. Tek bir olay ya da kişi sadece GİRİŞ KAPISI ve örnek olarak kullanılır; videonun en az 2/3'ü düzenin
-   işleyişidir. Bir yeraltı ekonomisinin perde arkası (ör. "How the 'Ndrangheta moves cocaine through
-   Gioia Tauro", "Inside Brazil's PCC: a prison gang that runs like a corporation", "Japan's yakuza and the front-company
-   economy"). Gerçek kişiler adıyla, gerçek operasyonlar, davalar, rakamlar.
-2. BIG STORY: tek bir büyük figürün ya da olayın yükseliş-çöküş hikâyesi; Cem Uzan dosyası gibi (imparatorluk kuran,
-   devletle, bankalarla, uluslararası şirketlerle çarpışan, kaçan, yargılanan biri). Dünyanın her yerinden; ABD dışı.
-   Ör. bir ülkenin bankasını boşaltan iş insanı, bir futbol kulübünü kara para aracına çeviren patron, hükümet devirmeye
-   kalkan dolandırıcı, kendi şehrinde devlet kuran mafya babası.
-- ABD'de geçen dava ana konu olamaz (ABD makamları, FBI/DEA soruşturmaları hikâyenin bir parçası olarak geçebilir).
+## İki format (14 Aralık pivotundan sonra: ikisi de GÜNCEL dünya gündemi, ABD dışı)
+1. GÜNDEM SİSTEMİ (eski adıyla CRIME SYSTEM): video tek bir haberi değil, o an konuşulan bir meselenin NASIL
+   işlediğini anlatır: taraflar/hiyerarşi (kim kimden emir alır/kime bağlı), roller, paranın/gücün yolu (nereden
+   girer, kime gider), kimin kazanıp kimin kaybettiği, bundan sonra ne olacağı. Tek bir gelişme sadece GİRİŞ
+   KAPISI olarak kullanılır; videonun en az 2/3'ü güncel meselenin işleyişidir (ör. "How the EU's new sanctions
+   are actually hitting Russia's oil trade", "Inside Argentina's currency crisis: who's really losing money").
+   Gerçek kişiler adıyla, gerçek gelişmeler, açıklamalar, rakamlar — hepsi GÜNCEL (son birkaç gün/hafta).
+2. BIG STORY (güncel versiyonu): o an gündemde olan büyük bir figürün ya da krizin hikâyesi; hâlâ süren bir
+   çöküş/yükseliş/çatışma. Dünyanın her yerinden; ABD dışı. Ör. bir ülkenin merkez bankası başkanının güncel
+   kararı, devam eden bir diplomatik kriz, yeni patlak veren bir skandal.
+- ABD'de geçen konu ana konu olamaz (ABD'nin küresel etkisi/tepkisi hikâyenin bir parçası olarak geçebilir).
 - Türkiye de bir ülke olarak işlenebilir ama MOB&COG'da anlatılan konuyu tekrar etme.
 
 ## Dil ve ton
