@@ -109,9 +109,26 @@ def git_commit_push(message, files, retries=5):
         if push.returncode == 0:
             return
         print(f"[git_commit_push] push basarisiz (deneme {attempt}/{retries}):\n{push.stdout}")
-        if attempt == retries:
-            raise subprocess.CalledProcessError(push.returncode, push.args, push.stdout)
-        sh("git", "pull", "--rebase", "origin", "main")
+        rebase = subprocess.run(
+            ["git", "pull", "--rebase", "origin", "main"], cwd=HERE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        if rebase.returncode == 0:
+            continue
+        # Furkan (14 Aralık): rebase gercek bir celiskiye (ayni dosyada cakisma) girdiyse
+        # pipeline DURMASIN - bu commit'i (cogunlukla durum/deneme_sayisi gibi ikincil bir
+        # bilgi) vazgecip origin'e hizalanir, is akisina devam eder. Kritik uretim zaten
+        # kendi commit'inde ayrica gidiyor.
+        print(f"[git_commit_push] rebase cakisti, bu commit vazgeciliyor (deneme {attempt}/{retries}):\n{rebase.stdout}")
+        subprocess.run(["git", "rebase", "--abort"], cwd=HERE)
+        subprocess.run(["git", "fetch", "origin", "main"], cwd=HERE, check=True)
+        subprocess.run(["git", "reset", "--hard", "origin/main"], cwd=HERE, check=True)
+        return
+    # 5 denemede de push basarisiz oldu (ag vb.): yerel degisikligi birak, origin'e hizalan,
+    # pipeline yine de calismaya devam etsin.
+    print("[git_commit_push] tum denemeler tukendi, bu commit vazgecilip devam ediliyor.")
+    subprocess.run(["git", "fetch", "origin", "main"], cwd=HERE, check=True)
+    subprocess.run(["git", "reset", "--hard", "origin/main"], cwd=HERE, check=True)
 
 
 def next_hazir_number(hazir_dir):
