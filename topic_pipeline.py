@@ -453,6 +453,20 @@ def git(*args):
     subprocess.run(["git", *args], check=True, cwd=HERE)
 
 
+def git_push_retry(tries=5):
+    """14 Aralık: mobcog/noxa aynı anda ya da Claude'un elle push'uyla çakışırsa (non-fast-forward),
+    sessizce pull --rebase + tekrar push dener; böylece üretilen konu/senaryo kaybolmaz."""
+    for i in range(tries):
+        try:
+            git("push", "origin", "main")
+            return
+        except subprocess.CalledProcessError:
+            if i == tries - 1:
+                raise
+            subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True, cwd=HERE)
+            time.sleep(3)
+
+
 def run_mobcog(demo=False):
     cfg = CHANNELS["mobcog"]
     if not guard(cfg, "mobcog"):
@@ -521,7 +535,7 @@ def run_mobcog(demo=False):
     if r.returncode == 0:
         return
     git("commit", "-m", "Konu önerileri (NVIDIA, otomatik)\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>")
-    git("push", "origin", "main")
+    git_push_retry()
     rel = os.path.relpath(out_path, HERE)
     subprocess.run(["gh", "api", "-X", "POST",
                     "repos/saitfurkan/yt-otomasyon/actions/workflows/konu-gonder.yml/dispatches",
@@ -593,7 +607,7 @@ def run_noxa(demo=False):
     if r.returncode == 0:
         return
     git("commit", "-m", "Noxa konu önerileri (NVIDIA, otomatik)\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>")
-    git("push", "origin", "main")
+    git_push_retry()
     rel = os.path.relpath(out_path, HERE)
     subprocess.run(["gh", "api", "-X", "POST",
                     "repos/saitfurkan/yt-otomasyon/actions/workflows/konu-gonder.yml/dispatches",
