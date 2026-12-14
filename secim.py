@@ -215,15 +215,6 @@ def main():
         except Exception as e:
             print("seçim: telegram getUpdates hatası (atlanıyor):", e)
             ups = []
-        try:
-            ups_all = tg("getUpdates", timeout=0).get("result", [])
-        except Exception as e:
-            ups_all = []
-        print(f"[debug] {len(ups)} update(msg), {len(ups_all)} update(tüm tür), son 8(tüm): " +
-              repr([(list(u.keys()), (u.get('message') or u.get('edited_message') or {}).get('text'),
-                     (u.get('message') or u.get('edited_message') or {}).get('date'),
-                     str((u.get('message') or u.get('edited_message') or {}).get('chat', {}).get('id')))
-                    for u in ups_all[-8:]]) + f" | cid={cid!r}")
         done = True
         for ad, gp, sdir, pick_re, when_txt in KANALLAR:
             try:
