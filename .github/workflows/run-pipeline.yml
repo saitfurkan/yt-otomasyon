@@ -24,7 +24,7 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35  # 14 Aralık: uzunluk kısıtlı yeniden yazım + QC tekrar denemeleri 20 dk'yı aşabiliyor, yarıda öldürülüp sıraya geri düşmesin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
