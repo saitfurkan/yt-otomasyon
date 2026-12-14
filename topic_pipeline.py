@@ -473,7 +473,7 @@ def run_mobcog(demo=False):
     system = RULES_MOBCOG.format(gun_ay=gun_ay_tr(), ulke1=u1, ulke2=u2)
     user = f"Ham haber malzemesi:\n{material}\n\nYukarıdaki kurallara göre listeyi yaz."
     try:
-        text = nvidia_llm.generate(system=system, user=user, max_tokens=2500, temperature=0.8)
+        text = nvidia_llm.generate(system=system, user=user, max_tokens=4000, temperature=0.8)
     except nvidia_llm.NvidiaCreditExhausted as e:
         nvidia_llm.fallback_alert(f"mobcog konu önerisi: {e}", HERE)
         print(f"[mobcog] NVIDIA kredisi/limiti bitti; bu turda konu üretilemedi: {e}")
@@ -492,7 +492,7 @@ def run_mobcog(demo=False):
               "Lütfen bu hatayı düzelterek, kurallara tam uyan listeyi YENİDEN yaz."
         )
         try:
-            text = nvidia_llm.generate(system=system, user=user_retry, max_tokens=2500, temperature=0.8)
+            text = nvidia_llm.generate(system=system, user=user_retry, max_tokens=4000, temperature=0.8)
         except Exception as e:
             print(f"[mobcog] tekrar denemede NVIDIA hatası, dosya YAZILMADI: {e}")
             return
