@@ -7,7 +7,8 @@ Ana prompt'un bu sisteme uyarlanmış hâli:
 
 **Modül 1, konu listesi (`konular/YYYY-AA-GG.md`, Telegram'a gider):** 5 konu, her satır
 `[Numara]. [Ülke] - [Çarpıcı Başlık]: [neden şimdi konuşulduğunu ve neden önemli olduğunu anlatan 2 cümle]`.
-En az 3 tanesi Türkiye gündemi, en fazla 2 tanesi dünya gündemi.
+14 Aralık pivotu (Furkan: "mob&cog sadece türkiyede olan gündemler olsun"): HEPSİ (5/5) Türkiye
+gündemi — dünya gündemi artık YOK, bunu zaten NOXA karşılıyor.
 **14 ARALIK PİVOTU (Furkan: "Sadece ENES gibi bir kanala dönüştüreceğiz, hep güncelde kalacağız, eski
 olayları boşvereceğiz" + düzeltme: "suç dünyası da var yani işin içinde, hepsini bir arada tut" — bu,
 3 Aralık'taki "5'te 1 güncel" kuralının YERİNE geçer, onu geçersiz kılar):** Artık eski/az bilinen/

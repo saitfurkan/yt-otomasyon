@@ -20,7 +20,7 @@ Tüm talimatları tek bir karmaşık metin olarak değil, aşağıda tanımlanan
 ---
 
 ## MODÜL 1: KONU ARAŞTIRMA DEPARTMANI (TELEGRAM FORMATI)
-* **Kural (14 Aralık pivotu):** MOB&COG için Türkiye+dünya, NOXA için SADECE ABD — HER ZAMAN güncel,
+* **Kural (14 Aralık pivotu):** MOB&COG için SADECE TÜRKİYE, NOXA için SADECE ABD — HER ZAMAN güncel,
   o an konuşulan 5 konu bul; gündem (siyaset, ekonomi, kripto, jeopolitik) VE suç dünyası (çete,
   yolsuzluk, operasyon, dolandırıcılık) karışık kullanılır, ikisi de geçerli. Eski/az bilinen/kapanmış
   olaylar YOK — tek şart güncel olması. Tekil haberin tekrarı değil; NEDEN şimdi konuşulduğuna ve

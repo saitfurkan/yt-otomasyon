@@ -224,21 +224,22 @@ bir arada tut"): Artık eski/az bilinen suç dosyaları DEĞİL, ama suç dünya
 (a) siyaset/ekonomi/kripto/jeopolitik gündemi, (b) güncel suç dünyası (çete, yolsuzluk, operasyon,
 dolandırıcılık, gözaltı/tutuklama) — ama GÜNCEL bir olay/operasyon olmalı, eski/kapanmış/unutulmuş
 bir dosya DEĞİL.
-5 adet güncel konu yaz (gündem + suç dünyası karışık). En az 3 tanesi Türkiye, en fazla 2 tanesi
-dünya gündemi olsun. Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + mekanizma
-(kimin işine yaradığı/kimin zarar gördüğü) + bundan sonra ne olabileceği açısını içermeli.
+5 adet güncel konu yaz (gündem + suç dünyası karışık), HEPSİ Türkiye gündemi (Furkan, 14 Aralık:
+"mob&cog sadece türkiyede olan gündemler olsun" — dünya gündemi artık YOK, NOXA zaten onu
+karşılıyor). Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + mekanizma (kimin
+işine yaradığı/kimin zarar gördüğü) + bundan sonra ne olabileceği açısını içermeli.
 Magazin, spor, hava durumu, burç KONU OLAMAZ. Sıradan/kapanmış/çok eski olayları ÖNERME.
 Başlık ruhu "Sadece ENES" gibi: kısa, iddialı, merak uyandıran, bazen soru şeklinde (ör. "ERDOĞAN
 2028'E RAKİPSİZ Mİ GİRECEK?", "KRİPTO NEDEN ÇÖKTÜ?", "BU ÇETE NASIL ÇÖKTÜRÜLDÜ?").
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
-🔥 GÜNDEM DOSYALARI ({gun_ay}) · 3 TÜRKİYE + 2 DÜNYA
+🔥 GÜNDEM DOSYALARI ({gun_ay}) · TÜRKİYE
 Beğendiğinin numarasını bu sohbete yaz (ör. 2). Gerisini ben hallederim: senaryo, video ve YouTube yüklemesi otomatik.
 
 1. Türkiye - Çarpıcı Başlık: Neden şimdi konuşulduğunu ve neden önemli olduğunu anlatan 2 cümlelik özet.
 2. Türkiye - ...
 3. Türkiye - ...
-4. {ulke1} - ... (varsa; yoksa başka bir dünya gündemi konusu)
-5. {ulke2} - ... (varsa; yoksa başka bir dünya gündemi konusu)
+4. Türkiye - ...
+5. Türkiye - ...
 
 ÇOK ÖNEMLİ (uydurma yasağı): Aşağıda sana gerçek haber başlıkları ve özetleri veriyorum. Yalnızca
 bu metinlerde YAZILI olan somut olgulara (sayı, isim, tarih, kurum) dayanarak yaz. Verilen
@@ -421,8 +422,8 @@ def validate_mobcog(text, yabanci_pair):
         m = MOBCOG_ITEM_RE.match(l.strip())
         countries.append(m.group(2).strip())
     tr_count = sum(1 for c in countries if c.lower() in ("türkiye", "kktc"))
-    if tr_count < 3:
-        return False, f"en az 3 madde Türkiye/KKTC gündemi olmalı, bulunan ülkeler: {countries}"
+    if tr_count < 5:
+        return False, f"14 Aralık pivotu: tüm maddeler Türkiye/KKTC gündemi olmalı, bulunan: {countries}"
     return True, "ok"
 
 
