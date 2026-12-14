@@ -315,12 +315,20 @@ def build_prompt(topic, kanal, hazir_dir):
     except Exception as e:
         print("reference_blueprint uygulanamadı (üretim engellenmedi):", e)
     dil_notu = "Senaryo dili kusursuz, doğal Amerikan İngilizcesi olmalı.\n\n" if kanal == "noxa" else ""
+    hedef = topic.get("hedef_karakter")
+    uzunluk_notu = (
+        f"ÖNEMLİ UZUNLUK KISITI: 'OKUMA METNİ' bölümündeki tüm paragrafların TOPLAM karakter sayısı "
+        f"{hedef} karakteri GEÇMESİN (ElevenLabs kredisi sınırlı; biraz altında kalmak sorun değil, "
+        "üstüne çıkma). Bunu sahne/Short sayısını azaltarak değil, anlatımı daha yoğun/öz tutarak sağla; "
+        "KURGU TABLOSU ve SHORTS bölümleri yine de tam ve tutarlı olmalı (son sahne dahil, kapanış eksik kalmasın).\n\n"
+        if hedef else ""
+    )
     user = (
         f"KONU BAŞLIĞI: {topic.get('baslik', '')}\n"
         f"ÖZET: {topic.get('ozet') or topic.get('baslik', '')}\n\n"
         f"ÖNERİ DOSYASI İÇERİĞİ:\n{kaynak_metin}\n\n"
         f"KAYNAK ARAŞTIRMA NOTLARI:\n{kaynak_kaynaklari}\n\n"
-        + dil_notu +
+        + dil_notu + uzunluk_notu +
         "GÖREV: Yukarıdaki ANA PROMPT ve kurallara harfiyen uyarak, Modül 2 (senaryo/okuma "
         "metni), Modül 3 (KURGU TABLOSU) ve Modül 4 (META + SHORTS) içeren TEK bir Markdown dosyası üret. "
         "Çıktı DOĞRUDAN hazir/NN-ad.md dosyasının tam içeriği olmalı: üstte META satırları (BAŞLIK, BAŞLIK B, "
