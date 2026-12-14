@@ -23,4 +23,4 @@ jobs:
       - name: Cevabi bekle
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: python3 secim.py --bekle 19800
+        run: python3 -u secim.py --bekle 19800
