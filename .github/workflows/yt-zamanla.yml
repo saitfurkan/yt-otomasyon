@@ -14,6 +14,10 @@ on:
         description: "video_id yerine: zamanlanmis videolar arasinda basligi bu metni icerenin id'sini bulur"
         required: false
         default: ""
+      sil:
+        description: "1 = bulunan/verilen video_id'yi KALICI SIL (when gormezden gelinir)"
+        required: false
+        default: "0"
 jobs:
   z:
     runs-on: ubuntu-latest
@@ -31,6 +35,7 @@ jobs:
           VIDEO_ID: ${{ inputs.video_id }}
           WHEN: ${{ inputs.when }}
           TITLE_CONTAINS: ${{ inputs.title_contains }}
+          SIL: ${{ inputs.sil }}
         run: |
           python - <<'PY'
           import datetime, os, youtube_upload as yu, telegram_intake as ti
@@ -41,6 +46,7 @@ jobs:
           vid = os.environ.get("VIDEO_ID", "").strip()
           when = os.environ.get("WHEN", "").strip()
           tc = os.environ.get("TITLE_CONTAINS", "").strip().lower()
+          sil = os.environ.get("SIL", "0").strip() == "1"
           tok = yu.access_token()
           if tc and not vid:
               # Turkce "İ" Python'da .lower() ile "i" + noktali isaret olusturuyor (i-dotless
@@ -49,15 +55,24 @@ jobs:
               def norm(s):
                   return s.replace("İ", "i").replace("I", "i").lower()
               tcn = norm(tc)
-              for i, t, _, p in yu.scheduled(tok):
-                  if tcn in norm(t):
-                      vid = i
-                      break
-              if not vid:
+              eslesen = [(i, t, p) for i, t, _, p in yu.scheduled(tok) if tcn in norm(t)]
+              if not eslesen:
                   basliklar = "\n".join(t for _, t, _, _ in yu.scheduled(tok))
                   ti.say(chat, f"'{tc}' içeren zamanlanmış video bulamadım. Zamanlanmış başlıklar:\n{basliklar}")
                   raise SystemExit(1)
-          if vid and when == "simdi":
+              if len(eslesen) > 1:
+                  # 15 Aralik: ayni basliga sahip (ör. eski hatali + yeni duzeltilmis) birden fazla video
+                  # varken hangisinin silinecegi/zamanlanacagi BELLI DEGILSE, yanlislikla DOGRU videoyu
+                  # silmemek icin burada durup listeyi gosteriyoruz; tam video_id ile tekrar cagrilmali.
+                  liste = "\n".join(f"{i} | {tr(p)} | {t[:70]}" for i, t, p in eslesen)
+                  ti.say(chat, f"'{tc}' ile BİRDEN FAZLA zamanlanmış video eşleşti, hangisini istediğimi "
+                               f"bilemem — video_id'yi tam belirtip tekrar çalıştır:\n{liste}")
+                  raise SystemExit(1)
+              vid = eslesen[0][0]
+          if vid and sil:
+              yu.delete_video(tok, vid)
+              ti.say(chat, f"Video silindi: {vid}")
+          elif vid and when == "simdi":
               yu._api(tok, f"https://www.googleapis.com/youtube/v3/videos?part=status", "PUT",
                       {"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}})
               ti.say(chat, f"Hemen yayına açıldı: https://youtu.be/{vid}")

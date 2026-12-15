@@ -206,6 +206,11 @@ def slots(n_shorts, tok=None):
     return [_iso(x) for x in out]
 
 
+def delete_video(tok, vid):
+    """Videoyu kalıcı olarak siler (ör. hatalı bulunup düzeltilerek yeniden yüklenen eski kopya)."""
+    _api(tok, f"https://www.googleapis.com/youtube/v3/videos?id={vid}", "DELETE")
+
+
 def set_publish(tok, vid, when):
     _api(tok, "https://www.googleapis.com/youtube/v3/videos?part=status", "PUT",
          {"id": vid, "status": {"privacyStatus": "private", "publishAt": when, "selfDeclaredMadeForKids": False}})
