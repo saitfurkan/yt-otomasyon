@@ -81,7 +81,13 @@ don't chain short-short-short sentences, that reads monotone/robotic when narrat
 punch sentences with 1-2 longer ones linked by "because", "but", "which meant", "and that's when" so
 it flows like a storyteller talking, not a bullet list. MOST (not all) paragraphs end with [duraklama] —
 skip it after a paragraph that flows naturally into the next thought; use it for breathing room after a
-big reveal/number/scene change, roughly every 2-3 paragraphs, not every single one.>
+big reveal/number/scene change, roughly every 2-3 paragraphs, not every single one.
+STYLE VARIETY (Dec 15, Furkan: "you're doing the same style every time, we never said always do this"):
+the rules above are a floor/standard, not one fixed formula. Pick, per script, one of: hook with a
+QUESTION vs. a SHOCKING FACT/NUMBER vs. dropping straight into a SCENE; a slow-building tension vs.
+starting mid-action with a flashback; a more ironic/wry tone vs. a more serious/measured one. Vary it so
+consecutive videos don't read identically — but never drop length, sourcing/accuracy, banned-cliche or
+subscribe-placement standards below.>
 
 ## Kaynaklar
 - ...

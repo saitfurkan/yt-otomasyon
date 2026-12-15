@@ -82,6 +82,11 @@ kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
 - Yerinde, hafif espri ve ironi ("40 milyon doları 10 saatte kaldıran adam, bir araba alışverişinde yakalanıyor. Hayatın mizah anlayışı bu işte."). Mağdurlarla, ölümle, acıyla dalga geçme; espri suçlunun beceriksizliğine, ironik tesadüflere, absürt ayrıntılara olsun.
 - Paragraf başına 4-7 cümle; daha az bilgi, daha çok anlatım. Uzunluk sınırını aşmamak için ayrıntı seç, her şeyi anlatma.
 - CÜMLE RİTMİ (14 Aralık, Furkan: "videolar sıkıcı, bir yerde akmıyor"): art arda hep kısa-kısa-kısa cümle dizme, bu monoton/robotik bir tempo yaratıyor. Bir paragrafta kısa-uzun-kısa karışsın: 1-2 kısa vurgu cümlesi + "çünkü", "ama", "-dığı için", "hatta", "üstelik" gibi bağlaçlarla birbirine bağlanan, nefeste akan 1-2 daha uzun cümle. Amaç hâlâ netlik (tek fikir/paragraf, az rakam) ama cümleler birbirine bağlı hikaye anlatan biri gibi aksın, madde okur gibi değil.
+- STİL ÇEŞİTLİLİĞİ (15 Aralık, Furkan: "hep aynı tarzda yapıyorsun, hep bunu yap demedik"): yukarıdaki kurallar SINIR/standart, tek bir kalıp değil. Her senaryoda şunlardan birini SEÇ ve o videoya göre uygula, art arda aynısını tekrarlama:
+  - Kanca tarzı: ya çarpıcı bir SORU ile aç, ya şok edici bir RAKAM/OLGU ile aç, ya da doğrudan bir SAHNE/AN'ın içine düşerek aç (üçü de geçerli, hangisi o konuya daha çok yakışıyorsa).
+  - Anlatı temposu: bazı videolarda gerilim yavaş yavaş, sakin bir inşa ile yükselsin; bazılarında daha ilk dakikadan çarpıcı bir ayrıntıyla başlayıp geriye dönüşle anlatılsın (flashback). İkisi de doğru, konuya göre seç.
+  - Ton dengesi: bazı videolarda ironi/mizah biraz daha öne çıksın, bazılarında daha ciddi/soğukkanlı bir ton olsun (konunun ağırlığına göre).
+  - Amaç: art arda izleyen biri "hep aynı kalıp" demesin. Ama uzunluk, kaynak/doğruluk, yasak kalıplar, abone çağrısı yeri gibi SAYILAN standartlardan sapma.
 
 ## Suç NASIL işlendi? (Furkan: "haber sunucusu gibi anlatma")
 - "Kart kopyaladı", "sisteme sızdı", "sahtesini koydu" deyip geçme. İzleyiciye işin MEKANİZMASINI anlat: sistem normalde nasıl işliyordu, açık neredeydi, suçlu bu açığı neden fark etti, plan adım adım nasıl ilerledi, neyi hesaplamıştı, nerede risk aldı, sonunda nerede patladı ve nasıl yakalandı.
