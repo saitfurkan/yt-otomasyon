@@ -219,6 +219,36 @@
   ]
  },
  {
+  "senaryo": "17-turkiye-ci-nsi-yet",
+  "kanal": "mobcog",
+  "kinds": [
+   "IFADE",
+   "AKIS",
+   "HARITA",
+   "IFADE",
+   "BELGE",
+   "AKIS",
+   "ZAMAN",
+   "BAG"
+  ],
+  "title_tokens": [
+   "ameliy",
+   "cinsiy",
+   "dahil",
+   "değişi",
+   "doktor",
+   "fabrik",
+   "gozalt",
+   "kişi",
+   "raporl",
+   "sahte",
+   "türkiy",
+   "uzman",
+   "yapılm",
+   "çökert"
+  ]
+ },
+ {
   "senaryo": "03-buyuk-hi-k-ye",
   "kanal": "noxa",
   "kinds": [
