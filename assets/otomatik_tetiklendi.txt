@@ -1,2 +1,3 @@
 mobcog:12-seytan-onur-iadesi
 mobcog:15-turkiye-cokesli-tarikatin-turk
+noxa:07-gundem-si-stemi-abd
