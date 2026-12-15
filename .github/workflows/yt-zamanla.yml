@@ -1,6 +1,15 @@
 name: Yayin takvimini duzenle
 on:
   workflow_dispatch:
+    inputs:
+      video_id:
+        description: "Bos birakirsan: tum zamanlanmislari Pzt/Car/Cum'a yeniden dizer. Doluysa: sadece bu video_id'nin yayin zamanini ayarlar."
+        required: false
+        default: ""
+      when:
+        description: "video_id doluysa: yeni yayin zamani (UTC ISO, orn. 2026-12-16T09:00:00Z)"
+        required: false
+        default: ""
 jobs:
   z:
     runs-on: ubuntu-latest
@@ -15,12 +24,21 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          WHEN: ${{ inputs.when }}
         run: |
           python - <<'PY'
-          import datetime, youtube_upload as yu, telegram_intake as ti
-          plan = yu.reschedule_all()
+          import datetime, os, youtube_upload as yu, telegram_intake as ti
           def tr(s):
               d = datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=3)
               return d.strftime("%d.%m %H:%M")
-          ti.say(open(".chat/id").read().strip(), "Yayın takvimi düzenlendi (Türkiye saati):\n" + "\n".join(f"{tr(w)}  {t[:60]}" for _, t, w in plan))
+          vid = os.environ.get("VIDEO_ID", "").strip()
+          when = os.environ.get("WHEN", "").strip()
+          if vid and when:
+              tok = yu.access_token()
+              yu.set_publish(tok, vid, when)
+              ti.say(open(".chat/id").read().strip(), f"Yayın zamanı ayarlandı: https://youtu.be/{vid} -> {tr(when)} (TR)")
+          else:
+              plan = yu.reschedule_all()
+              ti.say(open(".chat/id").read().strip(), "Yayın takvimi düzenlendi (Türkiye saati):\n" + "\n".join(f"{tr(w)}  {t[:60]}" for _, t, w in plan))
           PY
