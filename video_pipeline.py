@@ -2891,7 +2891,11 @@ def make_thumbnail(frame_png, text, out_jpg, tag=None, keep_color=True, people=N
         font = ImageFont.truetype(FB, size)
     track = int(size * 0.04)
     lh = int(size * 0.92)
-    y = (H - lh * len(lines)) // 2 + 40
+    # 15 Aralık (Furkan: "kapak hep aynı tarzda, hep bunu yap demedik"): metin bloğunun dikey konumu
+    # video bazlı (metne göre sabit/deterministik) 3 düzen arasında dönsün; standartlar (yazı tipi/renk/okunurluk) sabit.
+    import zlib
+    _variant = zlib.crc32(text.encode("utf-8")) % 3
+    y = {0: (H - lh * len(lines)) // 2 + 40, 1: int(H * 0.62) - lh * len(lines) // 2, 2: int(H * 0.30)}[_variant]
     txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     td = ImageDraw.Draw(txt)
     maxw = 0
