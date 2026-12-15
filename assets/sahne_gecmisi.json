@@ -383,5 +383,42 @@
    "trump",
    "yetkil"
   ]
+ },
+ {
+  "senaryo": "07-gundem-si-stemi-abd",
+  "kanal": "noxa",
+  "kinds": [
+   "AKIS",
+   "BELGE",
+   "BAG",
+   "IFADE"
+  ],
+  "title_tokens": [
+   "alınma",
+   "amid",
+   "beyaz",
+   "claims",
+   "cook",
+   "dinlem",
+   "doland",
+   "düzenl",
+   "federa",
+   "fraud",
+   "govern",
+   "görevd",
+   "gündem",
+   "hearin",
+   "house",
+   "iddial",
+   "işbank",
+   "lisa",
+   "mortga",
+   "reserv",
+   "saray",
+   "sistem",
+   "target",
+   "white",
+   "üyesi"
+  ]
  }
 ]
