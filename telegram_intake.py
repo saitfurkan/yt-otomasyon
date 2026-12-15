@@ -46,10 +46,14 @@ def LATEST():
 
 
 def say(chat, text):
+    # 15 Aralık: bu metin yalnız Telegram'a gidiyordu, GH Actions log'unda hiç görünmüyordu (stdout
+    # buffer'a takılıyordu) — teşhis için artık stderr'e flush'lı da yazılıyor, Telegram göndermeyi etkilemez.
+    import sys
+    print("[ti.say]", text[:500], file=sys.stderr, flush=True)
     try:
         tg("sendMessage", chat_id=chat, text=text[:3900])
     except Exception as e:
-        print("mesaj gönderilemedi:", e)
+        print("mesaj gönderilemedi:", e, file=sys.stderr, flush=True)
 
 
 def send_audio(chat, path, caption=""):
