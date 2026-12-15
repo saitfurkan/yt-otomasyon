@@ -3354,14 +3354,28 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             vmap = lambda t: t + IDENT_SECONDS if t >= t_hook else t
             # şemalar: paragraf okunurken, düğümler adı söylendiği anda belirir
             sema_clips, spans = [], []
-            for si, (pi, kind, title, items) in enumerate(parse_diagrams(script_path)):
+            diag_list = parse_diagrams(script_path)
+            for si, (pi, kind, title, items) in enumerate(diag_list):
                 if pi >= len(ptimes) or pi < hook_n or kind == "piramit":
                     continue
                 t0, t1 = ptimes[pi]
                 t1 = min(t1, t0 + 40.0)
-                if t1 - t0 < 3.0:
-                    log(f"Şema atlandı (paragraf çok kısa): {kind} '{title}'")
-                    continue
+                # 15 Aralık (Furkan: "tablo yapıyorsun yine akıp gidiyor"): sabit 3 sn eşiği, düğüm sayısından
+                # bağımsızdı — ör. 5 öğeli bir [ŞEMA] paragrafı yalnız 5 sn sürünce düğümler okunamayacak
+                # hızda art arda beliriyordu. Artık gereken minimum süre öğe sayısına göre hesaplanıyor; paragraf
+                # yetmezse, bir sonraki şemanın başlangıcını geçmeden bir sonraki paragrafın içine taşınıyor.
+                min_dur = 3.0 if kind == "ifade" else max(6.0, 1.7 * len(items) + 2.0)
+                if t1 - t0 < min_dur:
+                    sonraki_pi = next((p2 for p2, _, _, _ in diag_list[si + 1:] if p2 > pi), None)
+                    taban = (ptimes[sonraki_pi][0] - 0.3) if sonraki_pi is not None and sonraki_pi < len(ptimes) \
+                        else (ptimes[-1][1] if ptimes else t1)
+                    yeni_t1 = min(t0 + min_dur, taban)
+                    if yeni_t1 - t0 >= 3.0:
+                        log(f"Şema süresi uzatıldı ({t1 - t0:.1f} -> {yeni_t1 - t0:.1f} sn, {len(items)} öğe): {kind} '{title}'")
+                        t1 = yeni_t1
+                    else:
+                        log(f"Şema atlandı (paragraf çok kısa, {len(items)} öğe için {min_dur:.1f} sn gerekiyor): {kind} '{title}'")
+                        continue
                 app = grafik.appear_times(items, disp_words, disp_times, t0, t1, kind)
                 gp = os.path.join(workdir, "grafik", f"sema{si}.mov")
                 os.makedirs(os.path.dirname(gp), exist_ok=True)
