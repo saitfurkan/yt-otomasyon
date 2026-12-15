@@ -54,12 +54,29 @@ def find(name):
     return None
 
 
+def _coklu_kelime_gercek_mi(ad, text):
+    """Çok kelimeli bir adın ('Özgür Özel' gibi) metinde GERÇEKTEN özel isim olarak mı geçtiğini kontrol
+    eder (her kelimenin ilk harfi büyük). 15 Aralık (Furkan: "cinsiyet değişimi fabrikası" videosunda
+    konuyla alakasız Özgür Özel çıkartması çıktı): adın kelimeleri Türkçede çok yaygın sıradan sözcüklerse
+    (örn. "özgür" = free, "özel" = private) birbirine bitişik geçtikleri her yerde slug-eşleşmesi yanlışlıkla
+    o kişiyi tetikliyordu; artık yalnızca gerçekten Özel İsim gibi (Büyük Harfli) yazıldığı yerler sayılır."""
+    parts = [p for p in re.split(r"[^\wçğıöşüÇĞİÖŞÜ]+", ad, flags=re.UNICODE) if p]
+    if len(parts) < 2:
+        return True                                   # tek kelimelik ad/lakapta eski davranış (slug yeterli)
+    pat = re.compile(r"\b" + r"\s+".join(re.escape(p) for p in parts) + r"\b", re.IGNORECASE | re.UNICODE)
+    for m in pat.finditer(text):
+        words = re.split(r"\s+", text[m.start():m.end()])
+        if len(words) == len(parts) and all(w[:1] == w[:1].upper() and w[:1].isalpha() for w in words):
+            return True
+    return False
+
+
 def credits(text):
     """Metinde adı geçen ve fotoğrafı kullanılan kişilerin kaynak satırları."""
     low = slug(text)
     out = []
     for path, keys, meta in _all():
-        if any(k and k in low for k in keys):
+        if any(k and k in low for k in keys) and _coklu_kelime_gercek_mi(meta.get("ad") or "", text):
             out.append(f"{meta.get('ad', os.path.basename(path))}: {meta.get('kaynak') or 'kaynak belirtilmedi'}")
     return out
 
@@ -69,6 +86,8 @@ def people_in(text, limit=3):
     low = slug(text)
     hits = []
     for path, keys, meta in _all():
+        if not _coklu_kelime_gercek_mi(meta.get("ad") or "", text):
+            continue
         pos = [low.find(k) for k in keys if k and k in low]
         if pos:
             hits.append((min(pos), path, meta.get("ad", "")))
@@ -102,6 +121,15 @@ def cutout(path, cache_dir):
         return None
 
 
+def _ozel_isim_mi(w):
+    """Kelime gerçekten Büyük Harfle mi başlıyor (özel isim gibi)? 15 Aralık: soyadı/isim tek başına da
+    sayıldığından (ör. 'Özel'), Türkçede çok yaygın sıradan bir kelimeyle (özel=private) aynı olduğunda
+    cümle içinde HER geçtiğinde yanlışlıkla o kişiyi tetikliyordu; artık yalnız büyük harfle yazıldığı
+    yerler (gerçek özel isim kullanımı) sayılır."""
+    c = w[:1]
+    return bool(c) and c.isalpha() and c == c.upper() and c != c.lower()
+
+
 def mentions(words, times, t_from, t_to):
     """Konuşmada her kişinin İLK geçtiği an: [(an, foto, ad)]."""
     toks = [slug(w) for w in words]
@@ -115,7 +143,7 @@ def mentions(words, times, t_from, t_to):
                 ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
                 if ti < t_from or ti > t_to:
                     continue
-                if all(toks[i + j].startswith(parts[j]) for j in range(n)):
+                if _ozel_isim_mi(words[i]) and all(toks[i + j].startswith(parts[j]) for j in range(n)):
                     best = ti if best is None else min(best, ti)
                     break
         if best is not None:
@@ -288,13 +316,14 @@ def all_mentions(words, times, t_from, t_to, gap=25.0, per_person=4):
             n = len(parts)
             for i in range(len(toks) - n + 1):
                 ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
-                if t_from <= ti <= t_to and all(toks[i + j].startswith(parts[j]) for j in range(n)):
+                if t_from <= ti <= t_to and _ozel_isim_mi(words[i]) and all(toks[i + j].startswith(parts[j]) for j in range(n)):
                     hits.append(ti)
-            # soyadı tek başına da sayılır (ör. "Atız", "Gökdemir")
+            # soyadı tek başına da sayılır (ör. "Atız", "Gökdemir") — ama ancak Büyük Harfle yazıldıysa
+            # (küçük harfle "özel", "atış" gibi sıradan kelimelerle karışmasın)
             if n >= 2 and len(parts[-1]) >= 4:
                 for i in range(len(toks)):
                     ti = times[i][0] if isinstance(times[i], (tuple, list)) else times[i]
-                    if t_from <= ti <= t_to and toks[i].startswith(parts[-1]):
+                    if t_from <= ti <= t_to and _ozel_isim_mi(words[i]) and toks[i].startswith(parts[-1]):
                         hits.append(ti)
         last = None
         sira = 0

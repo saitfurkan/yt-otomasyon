@@ -528,8 +528,26 @@ def snap_onsets(wav, times):
     return out
 
 
+_ALINTI_FIIL = (          # 15 Aralık (Furkan: "kim konuştuğunu biliyorsan değiştir, bilmiyorsan değiştirme"):
+    "dedi", "söyledi", "açıkladı", "belirtti", "yazdı", "paylaştı", "ifade etti", "vurguladı",   # TR atıf fiilleri
+    "ekledi", "savundu", "itiraz etti", "sordu", "cevapladı", "yanıtladı", "iddia etti", "diyor", "diyerek",
+    "said", "says", "stated", "wrote", "told", "added", "argued", "argues", "calls it", "claimed",  # EN
+    "according to", "asked", "replied", "answered", "tweeted", "posted",
+)
+
+
+def _alintili_mi(words, start):
+    """Tırnağın hemen öncesinde bir atıf fiili ('dedi', 'said'...) ya da 'İsim:' kalıbı var mı? Yoksa bu
+    konuşanın kendi vurgu tırnağıdır (gerçekten başka biri konuşmuyor), ses değiştirilmemeli."""
+    back = " ".join(words[max(0, start - 8):start]).lower()
+    if back.rstrip().endswith(":"):
+        return True
+    return any(f in back for f in _ALINTI_FIIL)
+
+
 def quote_spans(words):
-    """Tırnak içindeki (başkasının ağzından) sözlerin kelime aralıkları: [(ilk, son)]"""
+    """Tırnak içindeki, KİME AİT OLDUĞU BELLİ (atıf fiili/'İsim:' ile önceden tanıtılmış) sözlerin kelime
+    aralıkları: [(ilk, son)]. Atfı belirsiz tırnaklar (anlatıcının kendi vurgusu) artık ses değiştirmiyor."""
     spans, start = [], None
     for i, w in enumerate(words):
         opens = w[:1] in ('"', "“", "«")
@@ -542,7 +560,7 @@ def quote_spans(words):
         elif start is not None and closes:
             spans.append((start, i))
             start = None
-    return [(a, b) for a, b in spans if b - a >= 3]        # en az 4 kelime: tek terim/lakap tırnakları sayılmaz
+    return [(a, b) for a, b in spans if b - a >= 3 and _alintili_mi(words, a)]
 
 
 def disguise_ranges(wav, ranges, out_wav):

@@ -68,34 +68,50 @@ def _pace():
         pass
 
 
-_VLM_MODEL_CACHE = {"id": None}
+_VLM_MODEL_CACHE = {"id": None, "adaylar": None, "denendi": set()}
 
 
 def _pick_vlm_model():
     """Aktif bir görsel (vision/VLM) modeli seçer: önce NVIDIA_VLM_MODEL ortam değişkeni, yoksa
-    /v1/models listesinden adında vl/vision/neva/vila geçen ilk model. Bulunamazsa None döner
-    (çağıran verify_image o zaman sessizce atlar, mevcut görsel akışını bozmaz)."""
-    if _VLM_MODEL_CACHE["id"]:
+    /v1/models listesinden adında vl/vision/neva/vila geçen, henüz 404 vermemiş ilk model.
+    Bulunamazsa None döner (çağıran verify_image o zaman sessizce atlar, mevcut görsel akışını bozmaz).
+    15 Aralık: önceden seçilen tek model /chat/completions'ta 404 verirse (adı /v1/models'ta
+    listelenip o endpoint'te artık yayında olmayan modeller için olur) tüm çalıştırma boyunca sessizce
+    hiçbir görsel doğrulanmıyordu; artık 404 veren model "denendi" sayılıp listedeki bir sonrakine geçilir."""
+    if _VLM_MODEL_CACHE["id"] and _VLM_MODEL_CACHE["id"] not in _VLM_MODEL_CACHE["denendi"]:
         return _VLM_MODEL_CACHE["id"]
     forced = os.environ.get("NVIDIA_VLM_MODEL", "").strip()
-    if forced:
+    if forced and forced not in _VLM_MODEL_CACHE["denendi"]:
         _VLM_MODEL_CACHE["id"] = forced
         return forced
     key = os.environ.get("NVIDIA_API_KEY", "").strip()
     if not key:
         return None
-    try:
-        req = urllib.request.Request(f"{BASE_URL}/models", headers={"Authorization": f"Bearer {key}"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read())
-        for m in data.get("data", []):
-            mid = m.get("id", "")
-            if any(tok in mid.lower() for tok in ("vl", "vision", "neva", "vila")):
-                _VLM_MODEL_CACHE["id"] = mid
-                return mid
-    except Exception as e:
-        print("NVIDIA /v1/models okunamadı (VLM doğrulama bu çalıştırmada atlanacak):", e)
+    if _VLM_MODEL_CACHE["adaylar"] is None:
+        adaylar = []
+        try:
+            req = urllib.request.Request(f"{BASE_URL}/models", headers={"Authorization": f"Bearer {key}"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.loads(r.read())
+            adaylar = [m.get("id", "") for m in data.get("data", [])
+                       if any(tok in m.get("id", "").lower() for tok in ("vl", "vision", "neva", "vila"))]
+        except Exception as e:
+            print("NVIDIA /v1/models okunamadı (VLM doğrulama bu çalıştırmada atlanacak):", e)
+        _VLM_MODEL_CACHE["adaylar"] = adaylar
+    for mid in _VLM_MODEL_CACHE["adaylar"]:
+        if mid not in _VLM_MODEL_CACHE["denendi"]:
+            _VLM_MODEL_CACHE["id"] = mid
+            return mid
     return None
+
+
+def _vlm_model_basarisiz(mid):
+    """verify_image bir modelden 404 (model artık yok/yanlış endpoint) alınca çağırır: o model bir
+    daha denenmez, bir sonraki adaya geçilir (çalıştırma ortasında sessiz tam iptal yerine)."""
+    if mid:
+        _VLM_MODEL_CACHE["denendi"].add(mid)
+        if _VLM_MODEL_CACHE["id"] == mid:
+            _VLM_MODEL_CACHE["id"] = None
 
 
 def verify_image(path, expectation, max_tokens=12):
@@ -147,8 +163,18 @@ def verify_image(path, expectation, max_tokens=12):
         if text.startswith("N"):
             return False
         return None
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            pass
+        print(f"NVIDIA VLM doğrulaması atlandı (model: {model}, HTTP {e.code}): {body}")
+        if e.code == 404:                     # model artık o endpoint'te yok: bir daha denenmesin, bir sonrakine geç
+            _vlm_model_basarisiz(model)
+        return None
     except Exception as e:
-        print("NVIDIA VLM doğrulaması atlandı (fail-open, görsel elenmedi):", str(e)[:150])
+        print(f"NVIDIA VLM doğrulaması atlandı (fail-open, görsel elenmedi, model: {model}):", str(e)[:150])
         return None
 
 
