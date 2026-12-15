@@ -1,0 +1,5 @@
+# Türkiye - CİNSİYET DEĞİŞİMİ "FABRİKASI" ÇÖKERTİLDİ: 4 UZMAN DOKTOR DAHİL 39 KİŞİ GOZALTINDA, 25 AMELİYAT SAHTE RAPORLA YAPILMIŞ
+
+Adalet Bakanı Akın Gürlek'in "yasal şartlar sağlanmadan, sahte sağlık raporlarıyla" diyerek doğrudan hedef aldığı operasyonda, 13 ilde eş zamanlı baskın yapılarak cinsiyet değişikliği ameliyatı yapan 4 uzman doktor ve 35 diğer şüpheli gözaltına alındı. Soruşturma sadece "rüşvet" veya "hırsızlık" değil, sağlık sisteminin boşluklarının bir suç örgütü tarafından sistematik istismar edilmesini ve bu yoluyla kimlik kayıtlarının değiştirilmesini hedef alıyor; bakanın müdahalesi bu dosyanın sadece polisiye bir olayı değil, idari bir temizlik harekatı olduğunu gösteriyor.
+
+Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini `medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.
