@@ -7,7 +7,11 @@ on:
         required: false
         default: ""
       when:
-        description: "video_id doluysa: yeni yayin zamani (UTC ISO, orn. 2026-12-16T09:00:00Z)"
+        description: "Yeni yayin zamani (UTC ISO, orn. 2026-12-16T09:00:00Z) ya da 'simdi' = hemen yayina ac"
+        required: false
+        default: ""
+      title_contains:
+        description: "video_id yerine: zamanlanmis videolar arasinda basligi bu metni icerenin id'sini bulur"
         required: false
         default: ""
 jobs:
@@ -26,19 +30,34 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           VIDEO_ID: ${{ inputs.video_id }}
           WHEN: ${{ inputs.when }}
+          TITLE_CONTAINS: ${{ inputs.title_contains }}
         run: |
           python - <<'PY'
           import datetime, os, youtube_upload as yu, telegram_intake as ti
           def tr(s):
               d = datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=3)
               return d.strftime("%d.%m %H:%M")
+          chat = open(".chat/id").read().strip()
           vid = os.environ.get("VIDEO_ID", "").strip()
           when = os.environ.get("WHEN", "").strip()
-          if vid and when:
-              tok = yu.access_token()
+          tc = os.environ.get("TITLE_CONTAINS", "").strip().lower()
+          tok = yu.access_token()
+          if tc and not vid:
+              for i, t, _, p in yu.scheduled(tok):
+                  if tc in t.lower():
+                      vid = i
+                      break
+              if not vid:
+                  ti.say(chat, f"'{tc}' içeren zamanlanmış video bulamadım.")
+                  raise SystemExit
+          if vid and when == "simdi":
+              yu._api(tok, f"https://www.googleapis.com/youtube/v3/videos?part=status", "PUT",
+                      {"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}})
+              ti.say(chat, f"Hemen yayına açıldı: https://youtu.be/{vid}")
+          elif vid and when:
               yu.set_publish(tok, vid, when)
-              ti.say(open(".chat/id").read().strip(), f"Yayın zamanı ayarlandı: https://youtu.be/{vid} -> {tr(when)} (TR)")
+              ti.say(chat, f"Yayın zamanı ayarlandı: https://youtu.be/{vid} -> {tr(when)} (TR)")
           else:
               plan = yu.reschedule_all()
-              ti.say(open(".chat/id").read().strip(), "Yayın takvimi düzenlendi (Türkiye saati):\n" + "\n".join(f"{tr(w)}  {t[:60]}" for _, t, w in plan))
+              ti.say(chat, "Yayın takvimi düzenlendi (Türkiye saati):\n" + "\n".join(f"{tr(w)}  {t[:60]}" for _, t, w in plan))
           PY
