@@ -43,13 +43,20 @@ jobs:
           tc = os.environ.get("TITLE_CONTAINS", "").strip().lower()
           tok = yu.access_token()
           if tc and not vid:
+              # Turkce "İ" Python'da .lower() ile "i" + noktali isaret olusturuyor (i-dotless
+              # sorunu tersi), bu yuzden normal ascii "i" ile eslesmiyordu - "İ"/"I" harflerini
+              # once duz "i"ye ceviriyoruz ki arama calissin.
+              def norm(s):
+                  return s.replace("İ", "i").replace("I", "i").lower()
+              tcn = norm(tc)
               for i, t, _, p in yu.scheduled(tok):
-                  if tc in t.lower():
+                  if tcn in norm(t):
                       vid = i
                       break
               if not vid:
-                  ti.say(chat, f"'{tc}' içeren zamanlanmış video bulamadım.")
-                  raise SystemExit
+                  basliklar = "\n".join(t for _, t, _, _ in yu.scheduled(tok))
+                  ti.say(chat, f"'{tc}' içeren zamanlanmış video bulamadım. Zamanlanmış başlıklar:\n{basliklar}")
+                  raise SystemExit(1)
           if vid and when == "simdi":
               yu._api(tok, f"https://www.googleapis.com/youtube/v3/videos?part=status", "PUT",
                       {"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}})
