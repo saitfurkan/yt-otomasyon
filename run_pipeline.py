@@ -422,6 +422,15 @@ def qc(path, kanal=None, topic_title=None):
         problems.append(f"okunacak etiket kalmış: {leftover[:2]}")
     if not meta.get("FOTOLAR"):
         problems.append("FOTOLAR boş")
+    # 15 Aralık (Furkan: "yapay zeka görselleri konuşulana uymuyor, alakasız görsel giriyor"): bir videoda
+    # (17-turkiye-ci-nsi-yet) GÖRSELLER alanı 377 anahtara kadar şişmiş, konuyla hiç alakası olmayan
+    # (ör. araba turbo/ECU/karbon parça anahtar kelimeleri) yüzlerce fazladan satır içeriyordu — üretim
+    # modelinin bir döngüye girip aynı kalıbı (ör. "ECU2","ECU3"...) art arda üretmesinden kaynaklanıyor.
+    # Bu görseller gerçek görüntü havuzuna indirilip paragrafla alakasız sahnelerde çıkabiliyordu.
+    gparts = [p for p in (meta.get("GÖRSELLER") or "").split(";") if p.strip()]
+    if len(gparts) > 70:
+        problems.append(f"GÖRSELLER anormal uzun ({len(gparts)} anahtar, >70 — üretim döngüye girmiş, "
+                         "konuyla alakasız anahtar kelimeler sahneye karışabilir)")
     yasak = ["sonuç olarak", "bu bağlamda", "gelin birlikte inceleyelim", "karanlık bir dünya"]
     low = open(path, encoding="utf-8").read().lower()
     for y in yasak:
