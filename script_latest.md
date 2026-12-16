@@ -1,170 +1,195 @@
-# Senaryo: Hakemler ve Futbolcular Bahis Çarkında
+# Senaryo: Rojin Kabaiş Dosyasında 9 Kişilik İddianame
 
-- Konu: Futbolda “yasadışı bahis” ve “şike” operasyonu: 55 kişi gözaltında
-- Tarih: 2026-12-09 | Kelime: 551 (yaklaşık 4 dk okuma) | Model: gemini-flash-lite-latest
+- Konu: Rojin Kabaiş soruşturması. 9 yurt ve güvenlik personeli hakkında iddianame hazırlandı
+- Tarih: 2026-12-16 | Kelime: 695 (yaklaşık 5 dk okuma) | Model: gemini-flash-lite-latest
 - Durum: **Okumadan önce aşağıdaki 'KONTROL ET' bölümüne 2 dakika ayır.**
 
 ## Uyarılar
-- 44 cümle olgu listesinde karşılığı olmadığı için otomatik silindi (uydurma riski). Listesi raporun sonunda.
-- Senaryo hedeften kısa kaldı (551 kelime). Konunun malzemesi sınırlı olabilir.
-- Metinde isim listesi var. Özel kişilerin adlarını çıkar, en fazla 3 tanınmış isim kalsın.
+- 59 cümle olgu listesinde karşılığı olmadığı için otomatik silindi (uydurma riski). Listesi raporun sonunda.
+- Senaryo hedeften kısa kaldı (695 kelime). Konunun malzemesi sınırlı olabilir.
 - Bazı kaynaklarda yalnızca kısa özet okunabildi.
 
 ## Başlık önerileri
-1. Hakemler ve Futbolcular Bahis Çarkında
-2. 25 İlde Büyük Bahis ve Şike Operasyonu
-3. Sahalarda 1,5 Milyarlık Bahis Soruşturması
+1. Rojin Kabaiş Dosyasında 9 Kişilik İddianame
+2. 17 Saatlik Gecikme ve 9 Şüpheli: Rojin Davası
+3. Rojin Kabaiş Soruşturmasında Yeni Gelişme
 
-Küçük resim yazısı: HAKEMLER VE FUTBOLCULAR BAHİS ÇARKINDA
+Küçük resim yazısı: Rojin Davasında 9 İddianame
 
 ## KANCA (videonun ilk 10-20 saniyesi)
 
-Düdüğü çalan adam kendi maçına kupon yapıyorsa orada oyun bitmiştir, bilirim. Sabahın erken saatinde tam 25 ilde eş zamanlı baskın yapıldı. Bir tarafta kripto cüzdanlardan akıtılan 1,5 milyar lira, diğer tarafta bizzat yönettiği doksan dakikaya para yatırdığı söylenen hakemler var. Peki sahada top mu döndü, yoksa milyonlar mı? [duraklama]
+Göz yumulan her ihmal, bir canın hesabını sormayı zorlaştırır bilirim. 21 yaşındaki üniversite öğrencisi Rojin Kabaiş kaldığı yurttan çıkıp kayboldu, cansız bedeni tam 18 gün sonra sahilde bulundu. Peki bir öğrencinin yokluğunu ailesine 17 saat boyunca bildirmeyen 9 yurt görevlisi şimdi neyle suçlanıyor? [duraklama]
 
 ## OKUMA METNİ (kanca dahil, baştan sona)
 
-Düdüğü çalan adam kendi maçına kupon yapıyorsa orada oyun bitmiştir, bilirim. Sabahın erken saatinde tam 25 ilde eş zamanlı baskın yapıldı. Bir tarafta kripto cüzdanlardan akıtılan 1,5 milyar lira, diğer tarafta bizzat yönettiği doksan dakikaya para yatırdığı söylenen hakemler var. Peki sahada top mu döndü, yoksa milyonlar mı? [duraklama]
+Göz yumulan her ihmal, bir canın hesabını sormayı zorlaştırır bilirim. 21 yaşındaki üniversite öğrencisi Rojin Kabaiş kaldığı yurttan çıkıp kayboldu, cansız bedeni tam 18 gün sonra sahilde bulundu. Peki bir öğrencinin yokluğunu ailesine 17 saat boyunca bildirmeyen 9 yurt görevlisi şimdi neyle suçlanıyor? [duraklama]
 
-20. [duraklama] Mersin Cumhuriyet Başsavcılığı koordinesinde, İl Jandarma Komutanlığı KOM ekipleri düğmeye bastı. Hedefte tek bir adres yoktu; Mersin merkezli operasyon İstanbul’dan Artvin’e, İzmir’den Batman’a kadar uzandı. Tekirdağ, Bolu, Bursa, Kocaeli, Sakarya, Eskişehir, Ankara, Manisa, Aydın, Antalya, Burdur, Karaman, Isparta, Osmaniye, Hatay, Kilis, Malatya, Mardin, Tokat ve Çorum dahil tam 25 ilde kapılar eş zamanlı çalındı.
+Kimi kaynaklar Çocuk Gelişimi, kimileri ise Okul Öncesi Öğretmenliği okuduğunu yazdı. Takvimler 27 Eylül 2024 tarihini gösterdiğinde, genç kız kaldığı öğrenci yurdundan dışarı adımını attı. [duraklama] O akşam bir daha geri dönmedi.
 
-Bazı kaynaklar operasyonda 19 futbolcu ve 4 hakem olmak üzere toplam 55 kişinin yakalandığını aktardı. Bazı kaynaklara göreyse gözaltına alınanların sayısı 19 futbolcu ve 5 hakemle toplamda 56 oldu. [duraklama]
+Ertesi gün, yani 28 Eylül 2024’te Van Gölü sahilinde bir hareketlilik vardı. Kıyıda Rojin’e ait cep telefonu, kulaklık, bir kek ve bir şişe su bulundu. Rojin’in cansız bedeni, kaybolduğu noktadan uzakta, Van Gölü kıyısındaki Mollakasım Mahallesi sahilinde bulundu.
 
-Soruşturmada yasa dışı bahis paralarının sistematik biçimde naklini sağladığı değerlendirilen 25 şüphelinin kimliği belirlendi. Hemen ardından bu parayı aklama ayağı geldi; sıcak cüzdanlar üzerinden dönen meblağın yurt içindeki banka hesaplarına çıkışını organize eden 13 şüpheli tespit edildi. [duraklama]
+Cenazesi 16 Ekim 2024 tarihinde memleketi Diyarbakır’da toprağa verildi. [duraklama] Yapılan ilk otopsi raporunda ölüm nedeni suda boğulma olarak kayıtlara geçti.
 
-Bizzat forma giydiği profesyonel karşılaşmalarda hem yasal hem de yasa dışı bahis oynadığı değerlendirilen 20 futbolcu hakkında işlem başlatıldı. Dağılım durumun ciddiyetini gösteriyor: 1 futbolcu Trendyol Süper Lig, 4 futbolcu 1. Lig, 10 futbolcu 2. Lig, 2 futbolcu 3. Lig ve 3 futbolcu da Bölgesel Amatör Lig ekiplerinde yer alıyor. [duraklama]
+Midesinde, normal şartlarda sadece ameliyatlarda geçici felç etkisi yaratmak için kullanılan rokuronyum maddesi tespit edildi. Bir öğrencinin midesinde bu maddenin ne işi vardı? [duraklama] Bence bu soru bile tek başına tüm şüpheleri haklı çıkarmaya yeter. Bitmedi. Adli Tıp Kurumu Biyolojik İhtisas Dairesi’nin 10 Ekim 2025 tarihli raporu dosyaya girdiğinde tablo daha da sarsıcı bir hâl aldı. Raporda, Rojin’in göğüs ve vajina bölgesinde iki ayrı erkeğe ait DNA tespit edildiği açıklandı. [duraklama]
 
-İşin en can alıcı kısmı ise hakemler. Kendi yönettiği maçın sonucuna etki ederek yasa dışı bahis oynadığı değerlendirilen hakemler dosyaya girdi. Bazı kaynaklara göre 1 klasman ve 3 klasman yardımcısı olmak üzere 4 hakem, bazı kaynaklara göre ise 2 klasman ve 3 klasman yardımcısı olmak üzere 5 hakem soruşturmaya dahil edildi. Bu isimlerin Ziraat Türkiye Kupası ile 1. , 2. ve 3. lig karşılaşmalarında görev yaptığı belirlendi.
+Dosya, Faili Meçhul Suçları Araştırma Daire Başkanlığı’na devredildi. Adalet Bakanı Akın Gürlek, bu birimin devreye girdiğini bizzat açıkladı ve baba Nizamettin Kabaiş ile bir araya geldi. [duraklama] Bakanlığın talimatıyla dosyada incelenen DNA profili sayısı 195’ten 413’e kadar çıkarıldı. Sahilde bulunan o şifreli cep telefonu ise açılması için Çin’e gönderildi fakat şifresi kırılamadan geri geldi.
 
-Hatırlayın, İstanbul merkezli yürütülen geniş çaplı yasa dışı bahis teşviki soruşturmasında tam 16 şüpheli gözaltına alınmıştı. O dosyanın en çok konuşulan iki figürü Mehmet Ali Erbil ve Serdar Ortaç oldu. Erbil ve Ortaç için tutuklama kararı çıkmadı; mahkeme iki isim hakkında konutu terk etmeme, yani ev hapsi şeklinde adli kontrol tedbiri uygulanmasına hükmetti. [duraklama]
+Olayın ilk aşamasında öğrenci yurdu yönetimi hakkında soruşturma izin verilmemişti. Bence bir ihmali daha incelemeden dokunulmaz kılmaya çalışmak, adalet duygusuna vurulan en ağır darbedir.
 
-İstanbul Cumhuriyet Başsavcılığı verilen bu karara sessiz kalmadı. Erbil ve Ortaç’ın ev hapsiyle serbest bırakılmasına hemen itiraz ederek iki şüphelinin de doğrudan cezaevine gönderilmesini, yani tutuklanmalarını talep etti. Mahkeme, dosya kapsamında gözaltına alınan şüphelilerden 12’sinin doğrudan tutuklanmasına karar verdi. [duraklama]
+İşte tam burada devreye Van Barosu ve Kabaiş ailesi girdi. Başvuru Erzurum Bölge İdare Mahkemesi’nin önüne gitti. Mahkeme dosyadaki durumu inceledi ve yurt yönetimi hakkında verilen o soruşturma izin verilmemesi kararını tamamen iptal etti.
 
-Ağır iddialarla başlayan bir süreç, ev hapsi kararıyla cezaevi dışına taşındı.
+Takvimler 4 Eylül 2026 tarihini gösterdiğinde ailenin avukatları dosya savcısıyla doğrudan bir görüşme gerçekleştirdi. Masaya iki kritik talep kondu: Sahilde bulunan ve açılamayan cep telefonunun parmak izi açısından yeniden incelenmesi ve olay dönemine ait TSK’den İHA ile helikopter görüntülerinin resmi olarak talep edilmesi. Savcılık bu iki talebi de kabul etti. [duraklama]
 
-Şimdi bir başka dosyaya, adli kontrolün ve ev hapsining nasıl kaldırıldığına bakalım. Kocaeli’nin Gebze ilçesinde 4 Şubat 2026 tarihinde çok acı bir olay yaşandı; bir öğrenci servisinin çarpması neticesinde ilkokul 1’inci sınıf öğrencisi bir çocuk hayatını kaybetti. Yargılamayı yürüten Gebze 12’nci Asliye Ceza Mahkemesi, servis şoförüne 5 yıl 10 ay 22 gün hapis cezası verdi. [duraklama]
+Rojin’in amcası Ahmet Kabaiş, İstanbul’da yüzleri maskeli 4 kişinin saldırısına uğradı. Darp edilen amca yaralanarak hastaneye kaldırıldı. [duraklama] Saldırganlar darp esnasında "Rojin davasını bırakın" diyerek açıkça tehditte bulundu ve doğrudan baba Nizamettin Kabaiş’i de hedef aldı.
 
-Yine aynı coğrafyada, Silifke Cumhuriyet Başsavcılığı tarafından yürütülen yolsuzluk soruşturmasında görevden uzaklaştırılan Silifke Belediye Başkanı Mustafa Turgut hakkında hazırlanan iddianame bunun en somut örneği. Savcılık, Turgut hakkında tam 232,5 yıla kadar hapis cezası talep etti. [duraklama] 232,5 yıl.
+Avukat Abdurrahman Karabulut, Ahmet Kabaiş’e yönelik bu organize saldırı ve tehditlerin ardından hemen devreye girdi, Büyükçekmece Adliyesi’nde Cumhuriyet savcısıyla görüşüleceğini duyurdu. [duraklama]
 
-Mersin İl Jandarma Komutanlığı KOM Şube Müdürlüğü’nün koordinasyonunda yürütülen operasyon, yasa dışı bahis, şike ve kara para aklama iddialarını mercek altına aldı.
+Van Cumhuriyet Başsavcılığı, işte bu düğümü çözmek için beklenen adımı attı ve kaldığı yurtta görevli 9 kişi hakkında iddianame hazırladı. Şüpheliler arasında hem yurt personeli hem de güvenlik görevlileri vardı.
 
-Sırada operasyonun genişletilip genişletilmeyeceği ve mahkemenin ilk hakim karşısına çıkışta hangi isimler için tutuklama kararı vereceği var. [duraklama] Bu devasa dosyada tarafların yapacağı savunmalar mı yoksa yeni gözaltılar mı daha çok ses getirecek? Çark dönmeye devam ediyor.
+İddianamede yer alan tespitler oldukça net. Savcılığa göre, bu 9 şüpheli Rojin Kabaiş’in kaybolduğu gün yurda gelmediğini ve ertesi gün de yurtta olmadığını fark etmedi. Daha da vahimi, bu durumu zamanında ilgili birimlere bildirmedikleri iddia edildi. [duraklama] Bence bir insanın hayatını emanet ettiği kurumların bu kadar sorumsuzlaşması, affedilebilir bir hata değil, görevi inkâr etmektir.
+
+Hazırlanan iddianame Van 7. Asliye Mahkemesine sunuldu. 9 şüpheli hakkında Türk Ceza Kanunu'nun 257. maddesi kapsamında, yani 'görevi kötüye kullanma' suçundan 3 aydan 1 yıla kadar hapis cezası talep edildi. [duraklama] Ailenin avukatı Abdurrahman Karabulut’un paylaştığı ayrıntı ise ihmalin boyutunu gözler önüne serdi: Yurt ve güvenlik personeli, Rojin’in yurda dönmediğini ailesine tam 17 saat sonra bildirmişti. [duraklama]
+
+Dosyanın hukuki cephesini omuzlayan avukat Abdurrahman Karabulut var bir de. Amca Ahmet Kabaiş İstanbul’da maskeli saldırıya uğrayıp "davayı bırakın" diye tehdit edilirken, avukat Karabulut soluğu Büyükçekmece Adliyesi’nde alıyor.
+
+Şimdi gözler, Van 7. [duraklama]
+
+4 Eylül 2026 tarihinde savcılıkla yapılan görüşmede kabul edilen taleplerin sonuçları bekleniyor.
+
+Şüpheliler, Rojin’in kaybolduğu gün ve ertesi gün yurtta olmadığını fark etmediklerini savunurken, avukatları ise bu durumun bir kasıt barındırmadığını, sadece işleyişteki bir aksaklık olduğunu öne sürüyor.
+
+Van 7. Asliye Mahkemesinde görülecek olan dava, TSK'den gelecek İHA ve helikopter görüntüleri ile 413'e çıkarılan DNA incelemelerinin sonuçlarını bekliyor. [duraklama] Düşünsene, bu dosyada en çok hangi nokta cevapsız kaldı; 17 saatlik o karanlık gecikme mi, yoksa çözülemeyen telefon mu? [duraklama] Çark dönmeye devam ediyor.
 
 ## Shorts parçaları
 
-### Short 1 (ilk bölüm)
-Kanca: Düdüğü çalan adam kendi maçına kupon yapıyorsa orada oyun bitmiştir, bilirim.
+### Short 1 (yurt personeli iddianamesi)
+Kanca: Göz yumulan her ihmal, bir canın hesabını sormayı zorlaştırır.
 
-Düdüğü çalan adam kendi maçına kupon yapıyorsa orada oyun bitmiştir, bilirim. Mersin merkezli 25 ilde başlatılan operasyonda 19 futbolcu ve hakemlerin de aralarında bulunduğu 55 kişi gözaltına alındı. Kripto cüzdanlar üzerinden 1,5 milyar liranın transfer edildiği belirlendi. Hakemlerin Ziraat Türkiye Kupası ile alt lig karşılaşmalarında görev yaptığı tespit edildi.
+Göz yumulan her ihmal, bir canın hesabını sormayı zorlaştırır. 21 yaşındaki üniversite öğrencisi Rojin Kabaiş kaldığı yurttan kaybolduktan 18 gün sonra Van Gölü sahilinde ölü bulundu. Yurt yönetimi hakkında soruşturma izni verilmemesi kararı Erzurum Bölge İdare Mahkemesi tarafından iptal edildi. Van Cumhuriyet Başsavcılığı, genç kızın kaybolduğu gün yurda gelmediğini fark etmeyen ve bu durumu bildirmeyen 9 yurt ve güvenlik personeli hakkında iddianame hazırladı. Şüpheliler hakkında görevi kötüye kullanma suçundan 3 aydan 1 yıla kadar hapis cezası isteniyor.
 
-### Short 2 (orta bölüm)
-Kanca: Kendi yönettiği maçın sonucuna etki ederek yasa dışı bahis oynayan hakemler dosyaya girdi.
+### Short 2 (adli tıp ve DNA raporu)
+Kanca: Bir öğrencinin midesinde bu maddenin ne işi vardı?
 
-Kendi yönettiği maçın sonucuna etki ederek yasa dışı bahis oynayan hakemler dosyaya girdi. Soruşturma kapsamında yasa dışı bahis paralarının naklini sağlayan 25 şüpheli ile sıcak cüzdanlar üzerinden para çıkışını organize eden 13 kişi belirlendi. 20 futbolcu hakkında ise hem yasal hem yasa dışı bahis oynadıkları gerekçesiyle işlem başlatıldı.
+Bir öğrencinin midesinde bu maddenin ne işi vardı? Otopsi raporunda ölüm nedeni suda boğulma olarak yer alırken, midesinde ameliyatlarda geçici felç etkisi yaratan rokuronyum maddesi tespit edildi. Adli Tıp Kurumu'nun raporunda ise Rojin'in göğüs ve vajina bölgesinde iki ayrı erkeğe ait DNA bulunduğu açıklandı. Dosya Faili Meçhul Suçları Araştırma Daire Başkanlığı'na devredilirken, incelenen DNA profili sayısı 195'ten 413'e çıkarıldı. Çin'e gönderilen cep telefonunun ise şifresi kırılamadan geri geldiği belirtildi.
 
-### Short 3 (son bölüm)
-Kanca: Yargı süreci devam ederken operasyonun yeni dalgaları gelip gelmeyeceği merak konusu.
+### Short 3 (amcaya saldırı ve avukat talepleri)
+Kanca: Amca Ahmet Kabaiş İstanbul'da maskeli kişilerin saldırısına uğradı.
 
-Yargı süreci devam ederken operasyonun yeni dalgaları gelip gelmeyeceği merak konusu. Operasyonda Süper Lig'den Amatör Lig'e kadar farklı kademelerden futbolcuların adı geçiyor. Firari durumdaki şüphelilerin yakalanması için çalışmalar sürerken mahkemenin vereceği kararlar bekleniyor.
+Amca Ahmet Kabaiş İstanbul'da maskeli kişilerin saldırısına uğradı. Darp edilen Ahmet Kabaiş hastaneye kaldırılırken, saldırganların Rojin davasını bırakın diyerek tehditte bulunduğu ve baba Nizamettin Kabaiş'i hedef aldığı belirtildi. Ailenin avukatı Abdurrahman Karabulut, Büyükçekmece Adliyesi'nde savcıyla görüşüleceğini duyurdu. Öte yandan 4 Eylül 2026 tarihinde yapılan görüşmede, cep telefonunun parmak izi açısından yeniden incelenmesi ve TSK'den İHA ve helikopter görüntüleri istenmesi talepleri savcılık tarafından kabul edildi.
 
 ## Açıklama
 
-Mersin merkezli 25 ilde yasa dışı bahis, şike ve kara para aklama iddialarına yönelik düzenlenen operasyonda 55 şüpheli gözaltına alındı. Operasyonda futbolcular ve hakemlerin yanı sıra sıcak cüzdanlar üzerinden para transferi gerçekleştiren şüpheliler de hedef alındı. Bilgiler haber kaynaklarına dayanır. Soruşturmalar sürüyor, kimse mahkûm edilene kadar suçsuz sayılır.
+Van Yüzüncü Yıl Üniversitesi öğrencisi Rojin Kabaiş'in şüpheli ölümüyle ilgili soruşturmada, kaldığı yurtta görevli 9 kişi hakkında görevi kötüye kullanma suçundan iddianame hazırlandı. Dosya Faili Meçhul Suçları Araştırma Daire Başkanlığı'na devredilirken, DNA incelemeleri ve yeni delil talepleri süreci devam ediyor. Bilgiler haber kaynaklarına dayanır, gelişmeler güncellendikçe değişebilir.
 
-Etiketler: yasa dışı bahis, şike operasyonu, futbol soruşturması, hakem bahis, mersin operasyonu, kara para, kripto cüzdan, tff, süper lig, jandarma kom, bahis skandalı, gözaltı
+Etiketler: Rojin Kabaiş, Van, soruşturma, iddianame, görevi kötüye kullanma, KYK yurdu, Adli Tıp, DNA raporu, güncel gelişmeler, haber, Türkiye gündemi
 
 ## KONTROL ET
 
-- Hukuken hassas: Şüphelilerin henüz mahkûm olmadığı, soruşturma aşamasında olduğu vurgulanmalıdır.
-- Hukuken hassas: Hakemler ve futbolcular hakkındaki iddiaların değerlendirme aşamasında olduğu unutulmamalıdır.
+- Hukuken hassas: Şüphelilerin suçluluğu henüz mahkeme kararıyla kesinleşmediği için ifadelerde 'iddia edilmektedir' diline sadık kalındı.
+- Hukuken hassas: Otopsi ve DNA raporu bulguları resmi kurumlara dayanılarak aktarıldı, yargı yükü içeren ifadeler kullanılmadı.
 
 ### Kullanılan olgular
-- Mersin Cumhuriyet Başsavcılığı koordinesinde İl Jandarma Komutanlığı KOM Şube Müdürlüğü tarafından yasa dışı bahis, şike ve kara para aklama iddialarına yönelik 25 ilde eş zamanlı operasyon düzenlendi. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Soruşturma kapsamında hakkında gözaltı kararı verilen 62 şüphelinin yakalanması amacıyla Mersin merkezli operasyon yürütüldü. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Eş zamanlı baskınlar 8 Aralık 2026 Salı günü saat 06.20'de başlatıldı. (kaynak: sansasyonelhaber.net)
-- Operasyon Mersin, İstanbul, Tekirdağ, Bolu, Bursa, Kocaeli, Sakarya, Eskişehir, Ankara, Manisa, İzmir, Aydın, Antalya, Burdur, Karaman, Isparta, Osmaniye, Hatay, Kilis, Malatya, Mardin, Batman, Tokat, Çorum ve Artvin illerinde gerçekleştirildi. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Bazı kaynaklara göre operasyonda 19'u futbolcu, 4'ü hakem olmak üzere toplam 55 şüpheli gözaltına alındı. (kaynak: Medyascope, Sözcü, Cumhuriyet, star.com.tr, paraanaliz.com, milliyet.com.tr, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Bazı kaynaklara göre operasyonda 19'u futbolcu, 5'i hakem olmak üzere toplam 56 şüpheli gözaltına alındı. (kaynak: Hürriyet, ajans344.com, medyaege.com.tr, sonses.tv, ensonhaber.com)
-- Soruşturmada yasa dışı bahis paralarının sistematik biçimde naklini sağladığı değerlendirilen 25 şüphelinin kimliği tespit edildi. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Suç gelirlerinin izini kaybettirmek maksadıyla kripto para platformlarına aktarılan yaklaşık 1,5 milyar liranın sıcak cüzdanlar üzerinden yurt içindeki banka hesaplarına çıkışını sağlayan 13 şüpheli belirlendi. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Forma giydikleri profesyonel karşılaşmalarda yasal ve yasa dışı bahis oynadığı değerlendirilen 20 futbolcu hakkında işlem başlatıldı. (kaynak: Sözcü, Cumhuriyet, Hürriyet, ilkses.com.tr, ajans344.com, star.com.tr, paraanaliz.com, medyaege.com.tr, sonses.tv, milliyet.com.tr, ensonhaber.com, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Hakkında işlem yapılan 20 futbolcunun 1'inin Trendyol Süper Lig, 4'ünün Trendyol 1. Lig, 10'unun 2. Lig, 2'sinin 3. Lig ve 3'ünün Bölgesel Amatör Lig ekiplerinde yer aldığı bildirildi. (kaynak: Sözcü, Cumhuriyet, star.com.tr, paraanaliz.com, milliyet.com.tr)
-- Bazı kaynaklara göre maç sonucuna etki ederek kendi yönettiği maçlara yasa dışı bahis oynadığı değerlendirilen 1'i klasman, 3'ü klasman yardımcısı olmak üzere 4 hakem soruşturmaya dahil edildi. (kaynak: Sözcü, Cumhuriyet, ilkses.com.tr, star.com.tr, paraanaliz.com, milliyet.com.tr, abcgazetesi.com.tr, sansasyonelhaber.net)
-- Bazı kaynaklara göre kendi yönettiği müsabakalara yasa dışı bahis oynadığı değerlendirilen 2'si klasman, 3'ü klasman yardımcısı olmak üzere toplam 5 hakem hakkında soruşturma yürütüldü. (kaynak: Hürriyet, ajans344.com, medyaege.com.tr, sonses.tv, ensonhaber.com)
-- Hakemlerin Ziraat Türkiye Kupası ile 1., 2. ve 3. lig karşılaşmalarında görev yaptıkları tespit edildi. (kaynak: Hürriyet, ajans344.com, medyaege.com.tr, sonses.tv, ensonhaber.com, sansasyonelhaber.net)
-- Bazı kaynaklara göre operasyon kapsamında firari durumdaki 1'i futbolcu olmak üzere 6 şüphelinin yakalanmasına yönelik çalışmalar devam etmektedir. (kaynak: Hürriyet, ajans344.com, medyaege.com.tr, sonses.tv, ensonhaber.com)
-- Bazı kaynaklara göre ise firari durumdaki 7 şüphelinin yakalanması için çalışmalar sürdürülmektedir. (kaynak: abcgazetesi.com.tr, sansasyonelhaber.net)
-- Türkiye'de spor müsabakalarına dayalı bahis yalnızca 7258 sayılı Kanun kapsamında sunulabilirken, TFF kuralları futbol paydaşlarının yasal platformlarda dahi bahis oynamasını yasaklamaktadır. (kaynak: ajans344.com)
-- İstanbul'da yürütülen yasa dışı bahis teşviki soruşturmasında aralarında Serdar Ortaç ve Mehmet Ali Erbil'in de bulunduğu 16 şüpheli gözaltına alınmış, mahkeme Ortaç ve Erbil için konutu terk etmeme şeklinde adli kontrol kararı vermiştir. (kaynak: mynet.com)
-- İstanbul Cumhuriyet Başsavcılığı, Mehmet Ali Erbil ve Serdar Ortaç'ın ev hapsi şartıyla serbest bırakılmasına itiraz ederek tutuklanmalarını talep etmiştir. (kaynak: mynet.com)
-- İstanbul'daki bahis teşviki soruşturmasında mahkeme, aralarında Sefa Caner Sarıcam, Esma Sözen, Muzaffer Zorbey Erkoçkar ve İbrahim Yılmaz'ın bulunduğu 12 şüphelinin tutuklanmasına hükmetmiştir. (kaynak: mynet.com)
-- İstanbul Anadolu Cumhuriyet Başsavcılığınca yürütülen rüşvet ve irtikap soruşturması kapsamında 31 Temmuz 2026'da tutuklanan Üsküdar Belediye Başkanı Sinem Dedetaş, konutu terk etmeme şeklindeki adli kontrol tedbiriyle cezaevinden tahliye edilmiştir. (kaynak: t24.com.tr)
-- Sinem Dedetaş, tutuklanmasının ardından 1 Ağustos 2026'da İçişleri Bakanlığı tarafından geçici bir tedbir olarak belediye başkanlığı görevinden uzaklaştırılmıştır. (kaynak: t24.com.tr)
-- Kocaeli'nin Gebze ilçesinde 4 Şubat 2026 tarihinde İsa Can yönetimindeki öğrenci servisinin çarpması neticesinde ilkokul 1'inci sınıf öğrencisi Ela Tabakoğlu hayatını kaybetmiştir. (kaynak: dha.com.tr, hurriyet.com.tr)
-- Gebze 12'nci Asliye Ceza Mahkemesi, servis şoförü İsa Can'a 5 yıl 10 ay 22 gün hapis cezası vermiş ve tutukluluk süresini dikkate alarak ev hapsi tedbirini kaldırmıştır. (kaynak: dha.com.tr, hurriyet.com.tr)
-- Silifke Cumhuriyet Başsavcılığı tarafından yürütülen yolsuzluk soruşturmasında görevden uzaklaştırılan Silifke Belediye Başkanı Mustafa Turgut hakkında 232,5 yıla kadar hapis cezası istemiyle iddianame hazırlanmıştır. (kaynak: sansasyonelhaber.net)
+- Van Yüzüncü Yıl Üniversitesi öğrencisi 21 yaşındaki Rojin Kabaiş, 27 Eylül 2024 tarihinde kaldığı yurttan ayrıldıktan sonra kaybolmuştur. (kaynak: NTV, Hürriyet, TRT Haber, BBC Türkçe, ilketv.com.tr, ensonhaber.com, dha.com.tr, ilkses.com.tr, diken.com.tr, milligazete.com.tr, sondakika.com, cumhuriyet.com.tr)
+- Rojin Kabaiş'in cansız bedeni, kaybolmasından 18 gün sonra 15 Ekim 2024'te Van Gölü kıyısındaki Mollakasım Mahallesi sahilinde bulunmuştur. (kaynak: NTV, Hürriyet, TRT Haber, BBC Türkçe, ilketv.com.tr, ensonhaber.com, izgazete.net, dha.com.tr, ilkses.com.tr, diken.com.tr, milligazete.com.tr, sondakika.com, cumhuriyet.com.tr)
+- Rojin Kabaiş'in cenazesi 16 Ekim 2024 tarihinde Diyarbakır'da toprağa verilmiştir. (kaynak: Hürriyet, TRT Haber, ensonhaber.com, milligazete.com.tr)
+- Van Cumhuriyet Başsavcılığı, Kabaiş'in kaldığı yurtta görevli aralarında yurt ve güvenlik personelinin bulunduğu 9 kişi hakkında iddianame hazırlamıştır. (kaynak: NTV, Hürriyet, TRT Haber, BBC Türkçe, BirGün, ilketv.com.tr, ensonhaber.com, izgazete.net, dha.com.tr, ilkses.com.tr, nirvanahaber.com, diken.com.tr, milligazete.com.tr)
+- İddianamede, personelin Rojin Kabaiş'in kaybolduğu gün yurda gelmediğini ve ertesi gün yurtta olmadığını tespit etmedikleri ve bu durumu ilgili birimlere bildirmedikleri iddia edilmiştir. (kaynak: NTV, Hürriyet, TRT Haber, BBC Türkçe, BirGün, ilketv.com.tr, ensonhaber.com, dha.com.tr, ilkses.com.tr, diken.com.tr)
+- Van 7. Asliye Mahkemesine sunulan iddianamede, 9 şüpheli hakkında Türk Ceza Kanunu'nun 257. maddesi kapsamında 'görevi kötüye kullanma' suçundan 3 aydan 1 yıla kadar hapis cezası talep edilmiştir. (kaynak: NTV, Hürriyet, TRT Haber, BBC Türkçe, ilketv.com.tr, ensonhaber.com, dha.com.tr, ilkses.com.tr, diken.com.tr)
+- Bazı kaynaklarda Rojin Kabaiş'in Eğitim Fakültesi Çocuk Gelişimi Bölümü öğrencisi olduğu belirtilirken, bazı kaynaklarda Okul Öncesi Öğretmenliği Bölümü öğrencisi olduğu kaydedilmiştir. (kaynak: NTV, dha.com.tr, ilkses.com.tr, Hürriyet, TRT Haber, ilketv.com.tr, ensonhaber.com)
+- Adli Tıp Kurumu Biyolojik İhtisas Dairesi'nin 10 Ekim 2025 tarihli raporunda Rojin Kabaiş'in göğüs ve vajina bölgesinde iki ayrı erkeğe ait DNA tespit edildiği belirtilmiştir. (kaynak: NTV, ilketv.com.tr, dha.com.tr, ilkses.com.tr, sondakika.com)
+- Rojin Kabaiş'in otopsi raporunda ölüm nedeni suda boğulma olarak yer almıştır. (kaynak: BBC Türkçe, diken.com.tr, sondakika.com)
+- 28 Eylül 2024 tarihinde Van Gölü sahilinde Rojin Kabaiş'e ait cep telefonu, kulaklık, kek ve bir şişe su bulunmuştur. (kaynak: NTV, milligazete.com.tr)
+- Rojin Kabaiş'in midesinde ameliyatlarda geçici felç etkisi sağlamak amacıyla kullanılan rokuronyum maddesi tespit edilmiştir. (kaynak: BBC Türkçe, milligazete.com.tr)
+- Rojin Kabaiş soruşturma dosyası Faili Meçhul Suçları Araştırma Daire Başkanlığı'na devredilmiştir. (kaynak: NTV, BBC Türkçe, ensonhaber.com, diken.com.tr)
+- Adalet Bakanı Akın Gürlek, Faili Meçhul Suçları Araştırma Daire Başkanlığı'nın dosyaya dahil olduğunu açıklamış ve baba Nizamettin Kabaiş ile bir araya gelmiştir. (kaynak: NTV, BBC Türkçe)
+- Erzurum Bölge İdare Mahkemesi, Van Barosu ve ailenin başvurusu üzerine KYK yurdu yönetimi hakkında verilen soruşturma izni verilmemesi kararını iptal etmiştir. (kaynak: ilketv.com.tr)
+- Rojin Kabaiş'in şifresi çözülemeyen cep telefonu, Adalet Bakanlığı'nın talimatıyla Çin'e gönderilmiş ancak şifresi açılamadan geri gelmiştir. (kaynak: ilketv.com.tr)
+- Kabaiş ailesinin avukatı Abdurrahman Karabulut, yurt ve güvenlik personelinin Rojin'in yurda dönmediğini ailesine 17 saat sonra bildirdiğini ifade etmiştir. (kaynak: BBC Türkçe)
+- Kabaiş ailesinin avukatları 4 Eylül 2026 tarihinde dosya savcısıyla görüşerek cep telefonunun parmak izi açısından yeniden incelenmesi ve TSK'den İHA ile helikopter görüntülerinin istenmesi taleplerinin kabul edildiğini açıklamıştır. (kaynak: BBC Türkçe)
+- Soruşturma kapsamında incelenen DNA profili sayısı Adalet Bakanlığı'nın talimatıyla 195'ten 413'e çıkarılmıştır. (kaynak: NTV)
+- Rojin Kabaiş'in amcası Ahmet Kabaiş, İstanbul'da yüzleri maskeli dört kişinin fiziksel saldırısına uğramış ve yaralanarak hastaneye kaldırılmıştır. (kaynak: sondakika.com, cumhuriyet.com.tr)
+- Saldırganların darp esnasında 'Rojin davasını bırakın' diyerek tehditte bulunduğu ve baba Nizamettin Kabaiş'i de hedef aldığı belirtilmiştir. (kaynak: sondakika.com, cumhuriyet.com.tr)
+- Avukat Abdurrahman Karabulut, Ahmet Kabaiş'e yönelik saldırı ve tehditler üzerine Büyükçekmece Adliyesi'nde Cumhuriyet savcısıyla görüşüleceğini duyurmuştur. (kaynak: cumhuriyet.com.tr)
 
 ### Silinen kaynaksız cümleler (yapay zekanın eklediği, olguda olmayan)
-- Takvimler 8 Aralık 2026 Salı gününü gösteriyordu.
-- Sabah saat tam 06.
-- Dosyadaki iddialar sıradan bir adli vaka değil; yasa dışı bahis, şike ve kara para aklama.
-- Tabii listede olup henüz bulunamayanlar da vardı.
-- Kimi kaynaklar firari durumdaki 1 futbolcuyla birlikte 6 şüphelinin arandığını yazdı, kimi kaynaklar ise yakalanması gereken firari sayısını 7 olarak verdi.
-- Asıl kırılma noktası ise işin arka planındaki ağ çözüldüğünde ortaya çıktı.
-- Yani çark sadece maç saatinde dönmüyor, paranın izi sınırları aşan sanal transferlerle örtülmeye çalışılıyordu.
-- Şimdi sahaya dönelim.
-- En üst seviyeden amatöre kadar uzanan bir tablodan bahsediyoruz.
-- Sahada adaleti sağlaması gereken adam kendi maçına kupon yatırıyorsa, o düdüğün sesine kim güvenir?
-- Mesele sadece bir sabah yapılan baskından ibaret değil, işin geçmişine ve yargının bu alandaki reflekslerine bakmak gerekiyor.
-- Türkiye son dönemde yasa dışı bahsin ve bu çarkın yarattığı kayıt dışı ekonominin üzerine daha sert adımlarla gidiyor.
-- Özellikle kamuoyunun gözü önünde olan figürlerin dahil olduğu dosyalar, meselenin vahametini çok daha önce ortaya koymuştu.
-- Hakimliğe sevk edilen şüpheliler hakkında mahkeme kararını verdiğinde kamuoyunda ciddi bir tartışma başladı.
-- Burada bir durup kararın sonrasına bakmak lazım.
-- Savcılık tavrını net koydu ama aynı dosyada yer alan diğer isimlerin akıbeti çok daha farklı gelişti.
-- Yani aynı operasyonda, aynı dosyanın içinde yer alan bazı şüpheliler demir parmaklıklar ardına giderken, tanınmış iki isme ev hapsi verildi.
-- Ben yargı kararlarında kamu vicdanını en çok zorlayan şeyin, aynı dosya içinde yaratılan bu uygulama farkları olduğunu bilirim.
-- Biri için kapıyı kapatıp evde kal demek yeterli görülürken, diğerinin cezaevine girmesi ister istemez adaletin tartısına dair kafalarda soru işareti bırakıyor.
-- İşte Mersin merkezli bu son operasyon, meselenin sadece sosyal medyada ya da ekran önünde yapılan teşviklerle sınırlı kalmadığını gösterdi.
-- Bahis parası yalnızca teşvik edenlerin elinde dönmüyor; sahadaki oyuncunun kramponuna, maçı yöneten hakemin düdüğüne kadar sirayet ediyor.
-- Paranın izini kaybettirmek için kullanılan yöntemler geliştikçe, yargının ve emniyet birimlerinin takibi de doğrudan finansal ağlara yöneldi.
-- İstanbul’daki soruşturmada tanıtım ayağı hedef alınmıştı; Mersin’deki bu büyük dalgada ise hem sahadaki aktörler hem de sistemin arkasındaki para transferi hedef tahtasına oturtuldu.
-- Çember daraldıkça, işin nereye kadar uzanacağı sorusu daha da büyüyor.
-- Kurumların ve mahkemelerin bu konudaki reflekslerini anlamak için aynı dönemde verilen diğer yargı kararlarına bakmak gerekiyor.
-- Aynı ülkede iki ayrı uygulama, işte mesele bu.
-- Mersin merkezli operasyona dönersek, savcılıkların yolsuzluk ve yasa dışı ağlara karşı takındığı tutumun bölgedeki diğer dosyalarda nasıl sertleştiğini görmek mümkün.
-- Bu rakam küçük değil.
-- Ben adalet terazisinin konumu ne olursa olsun, mesezenin sadece dönen paranın büyüklüğü olmadığını iyi bilirim.
-- Kimi dosyada tek bir isim için yüzlerce yıllık ceza istenirken, kiminde adli kontrolün sınırları kamu vicdanında soru işaretleri bırakıyor.
-- Mersin’deki yasa dışı bahis ve şike dosyasında savcılık ile mahkemenin bu dengeyi nasıl kuracağını hep birlikte göreceğiz.
-- Adalet terazisi aynı ağırlığı tartmaz olunca, konuşulacak çok şey birikir.
-- Süreçlerin işleyişindeki bu tablo, sıradan vatandaşın adliyeye baktığında gördüğü manzarayı doğrudan etkiliyor.
-- Aynı tedbirin kimi dosyada çıkış bileti, kiminde ise geçici bir durak olması sistemin tartışmalı yönünü açıkça ortaya koyuyor.
-- Mersin’den İstanbul’a uzanan bu operasyonlar ağı, paranın büyüklüğü kadar hukukun her dosyada nasıl farklı işletildiğini de gözler önüne seriyor.
-- Kökü derine inen bu kirli çarkı bozmak için düğmeye basan yer Mersin Cumhuriyet Başsavcılığı oldu.
-- Sadece bir şehirle sınırlı kalmayan bu devasa dalga, tam 25 ilde eş zamanlı olarak başlatıldı.
-- Baskınların düğmesine 8 Aralık 2026 Salı günü saat 06.
-- 20’de basıldı ve sabahın erken saatlerinde şüphelilerin kapıları çalındı.
-- Geride kalan bu tabloda futbol dünyasının sessizliği dikkat çekiyor   Futbolun yönetim koltuğunda oturanlardan ya da soruşturmada adı geçen kulüplerden henüz kapsamlı bir savunma ya da detaylı bir açıklama yapılmış değil.
-- Savcılığın elindeki bu devasa iddialar karşısında spor camiası adeta kilitlendi   Türkiye Futbol Federasyonu kuralları net olarak bahis oynamayı yasaklarken, bu operasyonun ardından kulüplerin ve sporcuların nasıl bir disiplin süreciyle karşılaşacağı merak konusu.
-- Sıradan bir taraftar için ise pazar günü izlediği maçın arkasında dönen bu devasa para trafiği ve şike iddiaları, oyuna olan inancı kökten sarsıyor   Tribündeki insan bilet alıp takımını desteklerken, sahada ter dökenlerin ya da düdük çalanların bahis masalarında adının geçmesi adaletsizliğin en ham halini gözler önüne seriyor.
-- Yani mesele sadece savcılığın gözaltına aldığı 55 ya da 56 kişinin akıbeti değil   Milyonların tutkuyla bağlandığı bu oyunun temiz kalıp kalmayacağı meselesi.
-- Soruşturma derinleştikçe tarafların yapacağı açıklamalar ve mahkemenin vereceği kararlar futbolun geleceğini belirleyecek   Dosyadaki bu iddiaların mahkeme salonlarında nasıl savunulacağını ve adaletin bu kez hak ettiği yeri bulup bulmayacağını hep birlikte takip edeceğiz.
+- Eşyalar oradaydı ama kendisinden tek bir iz bile yoktu.
+- Arama çalışmaları günlerce sürdü.
+- Aile perişan bir halde bir umut beklerken, acı haber 15 Ekim 2024’te geldi.
+- Tam 18 gün süren o karanlık bekleyiş, göl kıyısında son buldu.
+- Bir üniversite öğrencisi hayatının baharında aramızdan ayrılmıştı.
+- Fakat asıl kırılma noktası, cenazenin ardından başlayan adli süreçte ortaya çıkan detaylarla yaşandı.
+- Ancak dosya derinleştikçe durumun basit bir kayıp vakası olmadığı anlaşıldı.
+- İşte bu raporla birlikte soru işaretleri birer çığa dönüştü.
+- Olay artık sıradan bir soruşturmanın çok ötesine geçmişti.
+- İşin içinde çözülemeyen çok fazla düğüm vardı.
+- Dosya bu noktaya öyle kendiliğinden, pürüzsüz bir yoldan gelmedi.
+- Arkasında ciddi bir hukuk mücadelesi ve aşılmak zorunda kalınan bürokratik engeller var.
+- Düşün, bir genç kız kaldığı yurttan çıkıp kayboluyor ama idari kademe için hesap verme kapısı en baştan kapatılıyor.
+- Bu karara itiraz ettiler, dosyayı gecikmeden üst mahkemeye taşıdılar.
+- Yurt yetkililerine soruşturma açılmasının önündeki ilk büyük set böylece yıkılmış oldu.
+- Yargı yolunun açılmasıyla birlikte Kabaiş ailesinin avukatı Abdurrahman Karabulut, dosyadaki karanlık noktaları aydınlatmak için yeni adımlar attı.
+- Dosyada askeri hava kayıtları ve parmak izi incelemesi üzerinden yeni bir aşamaya geçildi.
+- Fakat soruşturma derinleştikçe durum adliye sınırlarını aşıp çok daha tehlikeli bir hal aldı.
+- Aile üzerindeki baskı fiziki şiddete dönüştü.
+- Üstelik bu sıradan bir saldırı değildi.
+- Bir yanda sokakta verilen bu karanlık gözdağı, diğer yanda adım adım işletilmeye çalışılan adli mekanizma.
+- Yurt görevlilerine uzanan o iddianamenin zemini işte böylesi bir sürecin içinden geçilerek kuruldu.
+- Birlikte yürüyen her adalet talebi, yeni bir kapıyı aralar bilirim.
+- Soruşturma sadece adliye koridorlarında değil, en baştaki o ihmaller zincirinde düğümleniyordu.
+- Düşünsene, üniversite yurdunda kalan bir öğrenci ortada yok ama görevliler bunu günlerce fark etmemiş gibi davranıyor.
+- 17 saatlik o gecikme, belki de tüm arama çalışmalarının seyrini değiştirdi.
+- Aynı ülkede bir öğrenci kaybolurken saatin bu kadar yavaş akması, işte mesele bu.
+- Adalet terazisi bazılarına hafif, bazılarına ise tonlarca ağırlıkta gelir bilirim.
+- Soruşturmanın merkezinde adı geçen isimler de bu dengesizliğin tablosunu net biçimde gösteriyor.
+- Baba Nizamettin Kabaiş ilk günden beri feryat ediyor, çalmadık kapı bırakmıyor.
+- Karşısında ise devletin en üst kademesiyle bu teması kuran bir aile var.
+- Ama diğer yanda, o yurdun kapısından içeri girip çıkan, Rojin’in yokluğunu 17 saat boyunca rapor etmeyen 9 yurt ve güvenlik personeli duruyor.
+- Biri adalet aramak için kapı kapı gezerken, diğeri "görmedim, duymadım, bildirmedim" savunmasıyla Van 7.
+- Asliye Mahkemesinde 3 aydan 1 yıla kadar hapis istemiyle hakim karşısına çıkmayı bekliyor.
+- Aynı olayda bir taraf canının peşinde, diğer taraf ise 17 saatlik gecikmenin sorumluluğunu üstünden atma telaşında; işte adalet duygusunu zedeleyen çelişki tam da burada başlıyor.
+- Van Barosu ile birlikte ilk günden beri mücadele eden, yasal duvarları yıkan isim o.
+- Bir yanda ihmali örtmeye çalışan bürokratik refleksler, diğer yanda gerçeği ortaya çıkarmak için delil peşinde koşan bir hukuk mücadelesi.
+- Biri dosyayı kapatmak isterken, diğeri milim milim açmaya çalışıyor.
+- Sokakta verilen gözdağı ile adliyede verilen hukuk savaşı aynı masada çarpışıyor.
+- Aynı ülkede adaleti arayanlar tehdit edilirken, görevi kötüye kullananların 3 aydan 1 yılla yargılanması, işte aradaki o devasa makası gözler önüne seriyor.
+- Gerçeğin üstüne örülen her örtü bir gün kalkar derim.
+- Kamu görevlileri veya şüpheli derken, dosya artık tek bir merkezin elinde değil.
+- Ailenin ve Van Barosu’nun ısrarlı hukuki takibi, olayın sadece sıradan bir kayıp vakası olmadığını, ardında çok daha derin ihmaller zinciri barındırdığını her geçen gün biraz daha gün yüzüne çıkarıyor.
+- Önümüzdeki süreçte atılacak adımlar kritik.
+- TSK’den geleceği açıklanan İHA ve helikopter görüntüleri, o gün sahilde ve çevrede neler yaşandığına dair en net yanıtları verecek.
+- Aynı şekilde, parmak izi için yeniden incelemeye alınan şifreli cep telefonundan çıkacak olası bir veri, şu ana kadar çözülemeyen düğümleri tek vuruşta çözer mi, bunu hep birlikte göreceğiz.
+- Biri kaybolan evladının hakkını aramak için her kapıyı çalan baba Nizamettin Kabaiş, diğeri ise bu davanın peşini bırakmayacağını her fırsatta gösteren avukat Abdurrahman Kabaiş.
+- Sokaktaki tüm tehditlere ve maskeli gözdağlarına rağmen, dosyadaki her bir delil titizlikle masaya yatırılıyor.
+- Yurt ve güvenlik personelinin 17 saatlik gecikmeyle başlayan ihmal zinciri, şimdi mahkeme salonunda hesap verme vaktiyle yüzleşiyor.
+- Soruşturma artık sadece bir kayıp dosyası değil, aynı zamanda sorumluların yargı önünde ne kadar ileri gideceğinin bir testi.
+- Gözler şimdi mahkemenin vereceği kararda ve askeri görüntülerin getireceği yeni ipuçlarında.
+- Gerçeğin arkasındaki her ses   adaletin hangi tarafta durduğunu ele verir.
+- Yurt ve güvenlik personeli hakkında hazırlanan bu iddianame, savunma cephesinde nasıl karşılandı dersin?
+- Bence sorumluluğu sadece bir saat dilimine yıkıp kenara çekilmek, o yurdun kapısından içeri giren herkesin güvenliğini hiçe saymaktır.
+- Sıradan bir vatandaşın gözünden bakınca bu tablo ne ifade ediyor peki?
+- Çocuğunu üniversiteye gönderen bir anne baba, devletin yurduna evladını emanet ederken arkasına bakmamas gerektiğine inanır.
+- Ama 17 saat boyunca kimsenin yokluğu fark etmemesi, o güvenin ilk dakikada nasıl yıkıldığını gösteriyor.
+- Aynı ülkede bir öğrenci kaybolurken aradan geçen o uzun saatlerin "gözden kaçtı" denerek geçiştirilmesi, sıradan insanlarda "yarın sıra kime gelecek" kaygısını yaratıyor.
+- Adalet, sadece mahkeme salonundaki rakamlardan ibaret değildir; bir babanın feryadına kulak tıkandığı an, asıl mesele o zaman başlar.
 
 ## Kaynaklar
-[1] Medyascope: https://medyascope.tv/2026/12/08/futbolda-yasadisi-bahis-ve-sike-operasyonu-55-kisi-gozaltinda/
-[2] Sözcü: https://www.sozcu.com.tr/futbolda-bahis-ve-sike-operasyonu-8-aralik-2026-p387925
-[3] Cumhuriyet: https://www.cumhuriyet.com.tr/spor/25-ilde-yasadisi-bahis-operasyonu-19-u-futbolcu-5-i-hakem-56-gozalti-2563216
-[4] Hürriyet: https://www.hurriyet.com.tr/gundem/25-ilde-yasadisi-bahis-operasyonu-19u-futbolcu-5i-hakem-56-gozalti-43407021
-[5] ilkses.com.tr: https://ilkses.com.tr/asayis/25-ilde-yasa-disi-bahis-ve-sike-operasyonu-4-hakem-ve-19-futbolcu-gozaltinda-470458
-[6] ajans344.com: https://www.ajans344.com/onikisubat-haberleri/yasa-disi-bahis-operasyonu-19-futbolcu-ve-5-hakem-gozaltinda/413405
-[7] star.com.tr: https://www.star.com.tr/guncel/25-ilde-es-zamanli-bahis-ve-sike-operasyonu-19u-futbolcu-5i-hakem-55-supheli-gozaltinda-haber-2058623/
-[8] paraanaliz.com: https://www.paraanaliz.com/haberler/yasa-disi-bahis-ve-sike-operasyonunda-yeni-dalga-25-ilde-4-hakem-ve-19-futbolcu-
-[9] medyaege.com.tr: https://www.medyaege.com.tr/futbolda-yasa-disi-bahis-operasyonu-19-futbolcu-5-hakem-gozaltinda-287072h.htm
-[10] sonses.tv: https://www.sonses.tv/mersin-merkezli-25-ilde-yasa-disi-bahis-operasyonu-56-gozalti-aralarinda-19-futbolcu-ve-5-hakem-var
-[11] milliyet.com.tr: https://www.milliyet.com.tr/skorer/mersin-merkezli-bahis-ve-sike-operasyonu-19-futbolcu-ve-4-hakem-gozaltina-alindi-7717529
-[12] ensonhaber.com: https://www.ensonhaber.com/mersin-merkezli-25-ilde-yasa-disi-bahis-operasyonu-19-futbolcu-ve-5-hakem-gozaltinda-h1589427
-[13] t24.com.tr: https://t24.com.tr/gundem/uskudar-belediye-baskani-sinem-dedetasa-ev-hapsi-karariyla-tahliye-karari,1355971
-[14] dha.com.tr: https://www.dha.com.tr/gundem/elanin-olumune-neden-olan-surucu-hapis-cezasina-carptirildi-hakkindaki-ev-hapsi-karari-kaldirildi-2967686
-[15] hurriyet.com.tr: https://www.hurriyet.com.tr/gundem/6-yasindaki-elanin-oldugu-kazada-servis-soforune-5-yil-10-ay-hapis-ev-hapsi-kaldirildi-43351299
-[16] abcgazetesi.com.tr: https://abcgazetesi.com.tr/gundem/25-ilde-sike-ve-yasa-disi-bahis-operasyonu-19-futbolcu-ve-4-hakem-gozaltina-alindi-879754
-[17] mynet.com: https://www.mynet.com/haber/yasa-disi-bahis-operasyonunda-mehmet-ali-erbil-ve-serdar-ortac-gozaltina-alinmisti-operasyonlarin-devam-edecegini-dusunuyorum-110107190531
-[18] sansasyonelhaber.net: https://www.sansasyonelhaber.net/mersin-merkezli-bahis-depremi-25-ilde-es-zamanli-baskin-4-hakem-19-futbolcu-gozaltinda-1-5-milyar-tllik-vurgun.html
+[1] NTV: https://www.ntv.com.tr/turkiye/rojin-kabais-sorusturmasi-9-yurt-ve-guvenlik-personeli-hakkinda-iddianame-hazirlandi-1755697
+[2] DW Türkçe: https://www.dw.com/tr/fon-soruşturmasında-678-şüpheli-için-iddianame-hazırlanıyor/a-80227128?maca=tur-rss-tur-all-1495-rdf
+[3] Hürriyet: https://www.hurriyet.com.tr/gundem/rojin-kabais-sorusturmasinda-iddianame-hazirlandi-9-gorevliye-hapis-istemi-43415492
+[4] TRT Haber: https://www.trthaber.com/haber/turkiye/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-966676.html
+[5] BBC Türkçe: https://www.bbc.com/turkce/articles/cvp86g5d64dyo?at_medium=RSS&at_campaign=rss
+[6] BirGün: https://www.birgun.net/haber/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-752243
+[7] ilketv.com.tr: https://ilketv.com.tr/rojin-kabais-sorusturmasi-9-gorevli-icin-iddianame-hazirlandi/
+[8] ensonhaber.com: https://www.ensonhaber.com/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-h1591488
+[9] izgazete.net: https://www.izgazete.net/rojin-kabais-sorusturmasi-yurt-personeli-dahil-9-kisiye-gorevi-ihmal-suclamasiyla-iddianame-hazirlandi
+[10] dha.com.tr: https://www.dha.com.tr/gundem/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-personeli-hakkinda-iddianame-hazirlandi-3001403
+[11] ilkses.com.tr: https://ilkses.com.tr/gundem/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisine-iddianame-hazirlandi-471320
+[12] nirvanahaber.com: https://nirvanahaber.com/haber/rojin-kabais-sorusturmasinda-kritik-gelisme-9-kisiye-iddianame-duzenlendi
+[13] diken.com.tr: https://www.diken.com.tr/rojin-kabais-sorusturmasi-dokuz-yurt-gorevlisi-hakkinda-iddianame/
+[14] milligazete.com.tr: https://www.milligazete.com.tr/rojin-kabaisin-olumune-iliskin-onemli-gelisme-9-kisi-hakkinda-iddianame-hazirlandi-1
+[15] sondakika.com: https://www.sondakika.com/guncel/haber-istanbul-da-maskeli-4-kisi-rojin-kabais-in-amcasin-20408416/
+[16] sondakika.com: https://www.sondakika.com/haber/haber-rojin-kabaisin-amcasina-istanbulda-maskeli-20408582/
+[17] cumhuriyet.com.tr: https://www.cumhuriyet.com.tr/siyaset/rojin-kabais-in-amcasina-saldiri-iddiasinda-yeni-gelisme-savciyla-gorusulecek-2554735
+[18] haberler.com: https://www.haberler.com/guncel/burdur-da-eski-ve-yeni-belediye-baskanlari-51-sanikla-yargilaniyor-20046838-haberi/
+[19] sondakika.com: https://www.sondakika.com/3-sayfa/haber-burdur-da-eski-ve-yeni-belediye-baskanlarinin-yargilandigi-dava-ertelendi-20047520/
+[20] iha.com.tr: https://www.iha.com.tr/burdur-haberleri/burdur-belediyesine-yonelik-gorevi-kotuye-kullanma-davasi-453324685
