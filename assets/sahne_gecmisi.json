@@ -465,5 +465,37 @@
    "white",
    "üyesi"
   ]
+ },
+ {
+  "senaryo": "08-big-story-abd-trump",
+  "kanal": "noxa",
+  "kinds": [
+   "AKIS",
+   "IFADE",
+   "HARITA",
+   "BELGE",
+   "BAG",
+   "IFADE",
+   "AKIS"
+  ],
+  "title_tokens": [
+   "920",
+   "920m",
+   "corrup",
+   "deal",
+   "demand",
+   "dolar",
+   "ihbar",
+   "kongre",
+   "milyon",
+   "probe",
+   "reeks",
+   "soruşt",
+   "story",
+   "tower",
+   "trump",
+   "vietna",
+   "çağrıs"
+  ]
  }
 ]
