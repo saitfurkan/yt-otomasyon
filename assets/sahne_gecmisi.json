@@ -249,6 +249,51 @@
   ]
  },
  {
+  "senaryo": "18-turkiye-yeni-yil-oncesi",
+  "kanal": "mobcog",
+  "kinds": [
+   "AKIS",
+   "BAG",
+   "HARITA",
+   "IFADE"
+  ],
+  "title_tokens": [
+   "alındı",
+   "ankara",
+   "arkınd",
+   "binler",
+   "cinaye",
+   "eden",
+   "ekiple",
+   "gecesi",
+   "geçiri",
+   "gozalt",
+   "gözalt",
+   "içki",
+   "kapatı",
+   "kaçakç",
+   "litre",
+   "muğla",
+   "sahte",
+   "sayıda",
+   "sayısı",
+   "sezonl",
+   "sıfırl",
+   "tarafı",
+   "tekrar",
+   "türkiy",
+   "yargıy",
+   "yeni",
+   "yüzler",
+   "zehirl",
+   "öncesi",
+   "örgütl",
+   "üretil",
+   "şubesi",
+   "şüphel"
+  ]
+ },
+ {
   "senaryo": "03-buyuk-hi-k-ye",
   "kanal": "noxa",
   "kinds": [
