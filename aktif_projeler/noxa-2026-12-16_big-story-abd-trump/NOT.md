@@ -1,0 +1,5 @@
+# [BIG STORY · ABD] Trump Tower Vietnam: $920M Deal 'Reeks of Corruption,' Top Dem Demands Probe — Trump Tower Vietnam: 920 Milyon Dolar İhbar ve Kongre Soruşturması Çağrısı
+
+Demokritik Kotuş'un yeni başkanı Ted Lieu, Vietnam'ın Trump ailesine onayladığı 920 milyon dolarlık Trump Tower projesini "yolsuzluk kokuyor" diyerek doğrudan hedef aldı. Lieu, kararın arka planındaki etkileşim ve para akışlarının şeffaf olmadığını savunarak Kongre soruşturması talep etti. Beyaz Saray'ın gelecekteki ticaret politikaları ile bu özel proje arasındaki olası quid pro quo (karşılıklı çıkar) ilişkisi, yolsuzluk suçlamalarının merkezinde. Kongre'in araştırma yetkisi devreye girdiğinde Trump organizasyonunun dış finansman kanalları ne kadar dayanabilecek?
+
+Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini `medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.
