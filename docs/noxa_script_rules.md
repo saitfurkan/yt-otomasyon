@@ -102,6 +102,13 @@ subscribe-placement standards below.>
   `[BELGE: Document | line | *highlighted line]`, `[ZAMAN: Title | 1987: event > 2004: event]`,
   `[BAĞ: Title | Name: role | Name - Name: relation]`, `[İFADE: who (role) | "short quote"]`. İçerikleri İngilizce.
   Haritada yer adları İngilizce (Naples, Bogotá, Rotterdam, Hong Kong).
+- `[KARŞILAŞTIR: Title | CLAIM > point1 > point2 > point3 | REALITY > point1 > point2 > point3]` (16 Aralık, yeni): iki taraflı
+  karşılaştırma (official claim/what really happened, before/after). Her taraf en fazla 8 madde, ilk madde o tarafın başlığı.
+  Uygun olduğu her videoda kullan (STİL ÇEŞİTLİLİĞİ kuralıyla birlikte, hep aynı akış/zaman şemasına sıkışıp kalma).
+- STOK GÖRÜNTÜ SINIRI (16 Aralık, Furkan: "stock videoları kenara bırakacağız, kendini geliştir"): GÖRSELLER satırı yalnız
+  gerçek kişi, gerçek yer/bina ve somut tek nesne/belge için; soyut kavramlar (para akışı, süreç, karşılaştırma, ağ/yapı)
+  jenerik stok görüntüyle değil yukarıdaki şema araçlarından biriyle anlatılır. Yeni şema türleri (KARŞILAŞTIR gibi)
+  zamanla eklenecek; mevcut türleri de tekdüze kullanma.
 - KİŞİLER (Furkan, 2 Aralık: "anlattığın kişilerin görsellerini kapakta ve videonun içinde kullan"): hikâyede adı geçen
   bütün kilit yetişkin kamu figürlerini yaz (lider, yöneticiler, savcı, hâkim, polis şefi, siyasetçi, iş insanı). Her
   biri ilk anıldığında fotoğrafı ekrana çıkartma gibi gelir; ilk 2-3 kişi kapakta da yer alır. Bu yüzden en önemli

@@ -45,8 +45,19 @@ kaynakta olmayanı uydurma, bilinmeyeni "henüz bilinmiyor" diye söyle.
   kişilerin yüzünü elle çizilmiş kırmızı daireye alır, nesnelerin yanından ok çıkarıp adını daktiloyla yazar. Bunun çalışması için
   GÖRSELLER ve KİŞİLER satırlarına adı geçen HER şey yazılmalı (aşağıdaki kurallar).
 - Belgelerde kritik satır `*` ile işaretlenir (fosforlu kalemle çizilir). Kişi ağları `[BAĞ]`, rotalar `[HARİTA]`, para akışı `[ŞEMA]`, rakamlar sayaç.
+- `[KARŞILAŞTIR: Başlık | İDDİA > madde1 > madde2 > madde3 | GERÇEK > madde1 > madde2 > madde3]` (16 Aralık, yeni): iki taraflı
+  karşılaştırma — iddia/gerçek, önce/sonra, resmi açıklama/ortaya çıkan gerçek gibi zıtlıklar için. Her taraf en fazla 8 madde,
+  ilk madde o tarafın başlığı (İDDİA/GERÇEK gibi). Uygun olduğu HER konuda (çoğu "gündem" videosunda bir iddia-gerçek ya da
+  önce-sonra zıtlığı vardır) kullan, tek düze akış/zaman şemasına sıkışıp kalma.
 - Arşiv/gerçek görüntü önce, yapay zekâ görseli en son. Düz siyah ekrana yazı yok.
-- Tablo, okuma metnindeki işaretlerle (GÖRSELLER, KİŞİLER, [ŞEMA], [HARİTA], [BELGE], [BAĞ], [ZAMAN], [İFADE]) birebir tutarlı olmalı: videoyu bu işaretler üretir, tablo kurgunun saniye saniye planıdır ve Furkan'ın kontrolü içindir.
+- STOK GÖRÜNTÜ SINIRI (16 Aralık, Furkan: "stock videoları kenara bırakacağız, hazır şablon kullanma, kendini geliştir"):
+  GÖRSELLER satırı yalnız GERÇEK KİŞİ (zaten KİŞİLER'de), GERÇEK YER/BİNA (adliye, hastane, şehir, harita) ve somut tek bir
+  NESNE/BELGE için kullanılır. Soyut kavramlar (para akışı, süreç, zaman çizelgesi, karşılaştırma, yapı/ağ) ASLA jenerik stok
+  görüntüyle anlatılmaz — bunlar için yukarıdaki şema araçlarından (ŞEMA/ZAMAN/BELGE/BAĞ/KARŞILAŞTIR) biri kullanılır.
+- ŞABLONLAR DONUK KALMASIN: yeni şema türleri (KARŞILAŞTIR gibi) zamanla eklenecek; var olan türleri de aynı videoda
+  tekdüze/hep aynı düzende kullanma (ör. akış şemasını hep yatay sırayla değil bazen değişik aralıklarla). Furkan'ın
+  "hep aynı şey, kendini geliştir" uyarısını ciddiye al: bu doküman ve `grafik.py` zamanla yeni şablon türleriyle büyümeli.
+- Tablo, okuma metnindeki işaretlerle (GÖRSELLER, KİŞİLER, [ŞEMA], [HARİTA], [BELGE], [BAĞ], [ZAMAN], [İFADE], [KARŞILAŞTIR]) birebir tutarlı olmalı: videoyu bu işaretler üretir, tablo kurgunun saniye saniye planıdır ve Furkan'ın kontrolü içindir.
 
 **Modül 4, yayın paketi:**
 - META'da `BAŞLIK`, `BAŞLIK B`, `BAŞLIK C` (3 başlık, A/B testi) ve `KAPAK`, `KAPAK B`. Kapakta konunun 1-2 kilit figürü.

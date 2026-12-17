@@ -391,6 +391,57 @@ def render_flow(title, items, appear, dur, W, H, out):
     return out
 
 
+def render_vs(title, left_items, right_items, appear_l, appear_r, dur, W, H, out):
+    """Karşılaştırma şeması: iki panel yan yana (sol kırmızı/iddia, sağ krem/gerçek), ortada 'VS' rozeti;
+    her satır kendi appear anında belirir. left_items[0]/right_items[0] o tarafın başlığıdır, gerisi madde
+    satırları. 16 Aralık (Furkan: "hazır şablon kullanma, yeni bir şeyler çıkar"): mevcut akış/zaman/belge
+    şablonlarına ek, iddia-vs-gerçek, önce-vs-sonra gibi iki-taraflı karşılaştırmalar için yeni şablon türü."""
+    k = W / 1920
+    top = H * (0.22 if title else 0.14)
+    cx_l, cx_r = W * 0.27, W * 0.73
+    pw = W * 0.40
+    ft = ImageFont.truetype(FB, int(60 * k))
+    fh = ImageFont.truetype(FB, int(50 * k))
+    fb_ = ImageFont.truetype(FS, int(34 * k))
+    row_h = 68 * k
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
+        img = _panel(W, H, k, a)
+        d = ImageDraw.Draw(img)
+        if title:
+            d.text((W / 2, H * 0.08), _up(title), font=ft, fill=CREAM + (int(255 * a),), anchor="mm")
+        d.line([W / 2, top - 10 * k, W / 2, H * 0.88], fill=(90, 90, 96, int(160 * a)), width=max(2, int(3 * k)))
+        rr = 56 * k
+        d.ellipse([W / 2 - rr, H * 0.5 - rr, W / 2 + rr, H * 0.5 + rr], fill=(20, 20, 24, int(235 * a)),
+                  outline=RED + (int(255 * a),), width=max(3, int(5 * k)))
+        d.text((W / 2, H * 0.5), "VS", font=fh, fill=RED + (int(255 * a),), anchor="mm")
+        for side, cx, its, app, col in ((0, cx_l, left_items, appear_l, RED), (1, cx_r, right_items, appear_r, (190, 190, 182))):
+            if not its:
+                continue
+            head, body = its[0], its[1:]
+            hp = min(1.0, max(0.0, (t - app[0]) / 0.4)) if app else 1.0
+            ha = int(255 * hp * a)
+            d.text((cx, top), _up(head), font=fh, fill=col + (ha,), anchor="mm")
+            d.rectangle([cx - 70 * k, top + 34 * k, cx + 70 * k, top + 39 * k], fill=col + (ha,))
+            y0 = top + 80 * k
+            for j, lab in enumerate(body):
+                ai = min(j + 1, len(app) - 1) if app else 0
+                p = min(1.0, max(0.0, (t - app[ai]) / 0.35)) if app else 1.0
+                if p <= 0:
+                    continue
+                yy = y0 + j * row_h
+                xo = (1 - _ease(p)) * (-40 * k if side == 0 else 40 * k)
+                aa = int(255 * p * a)
+                xx = cx - pw / 2 + xo if side == 0 else cx + pw / 2 + xo
+                d.text((xx, yy), lab, font=fb_, fill=CREAM + (aa,), anchor=("l" if side == 0 else "r") + "m")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
 def render_pyramid(title, items, appear, dur, W, H, out):
     """Piramit: items yukarıdan aşağıya (tepe = en üst katman). Katmanlar konuşma sırasına göre belirir."""
     k = W / 1920
@@ -436,7 +487,9 @@ def render_pyramid(title, items, appear, dur, W, H, out):
     return out
 
 
-SEMA_RE = re.compile(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE)\s*:\s*([^\]]+)\]", re.I)
+SEMA_RE = re.compile(
+    r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE|KARŞILAŞTIR|KARSILASTIR|VS)"
+    r"\s*:\s*([^\]]+)\]", re.I)
 
 
 def parse_tag(kind, body):
@@ -445,6 +498,13 @@ def parse_tag(kind, body):
     ku = kind.upper()
     if ku.startswith("İ") or ku.startswith("IF"):        # ifade kartı: [İFADE: kim | "söz"]
         return "ifade", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:3]
+    if ku.startswith("KAR") or ku == "VS":
+        # karşılaştırma: [KARŞILAŞTIR: Başlık | İDDİA > madde1 > madde2 | GERÇEK > madde1 > madde2]
+        parts = [x.strip() for x in rest.split("|") if x.strip()]
+        l_items = [x.strip() for x in re.split(r"\s*>\s*", parts[0])] if parts else []
+        r_items = [x.strip() for x in re.split(r"\s*>\s*", parts[1])] if len(parts) > 1 else []
+        items = [f"L:{x}" for x in l_items if x][:9] + [f"R:{x}" for x in r_items if x][:9]
+        return "vs", title.strip(), items
     if ku.startswith("BA"):                             # bağlantı panosu: kişiler ve "A - B: ilişki" satırları | ile ayrılır
         return "bag", title.strip(), [x.strip() for x in rest.split("|") if x.strip()][:14]
     if ku.startswith("B"):                              # belge satırları | ile ayrılır, * vurgulu satır

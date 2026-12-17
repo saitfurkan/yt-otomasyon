@@ -3409,6 +3409,12 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         grafik.render_board(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp, photos=phs)
                     elif kind == "zaman":
                         grafik.render_timeline(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
+                    elif kind == "vs":
+                        l_items = [x[2:] for x in items if x.startswith("L:")]
+                        r_items = [x[2:] for x in items if x.startswith("R:")]
+                        l_app = [a - t0 for a, x in zip(app, items) if x.startswith("L:")]
+                        r_app = [a - t0 for a, x in zip(app, items) if x.startswith("R:")]
+                        grafik.render_vs(title, l_items, r_items, l_app, r_app, t1 - t0, 1920, 1080, gp)
                     else:
                         grafik.render_flow(title, items, [a - t0 for a in app], t1 - t0, 1920, 1080, gp)
                 except Exception as e_:
