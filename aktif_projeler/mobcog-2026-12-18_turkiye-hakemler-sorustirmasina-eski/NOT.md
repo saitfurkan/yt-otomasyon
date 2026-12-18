@@ -1,0 +1,5 @@
+# Türkiye - HAKEMLER SORUŞTIRMASINA ESKİ FUTBOLCU DARBESİ: OKAN TERZİ VE ORHAN TERZİ GÖZALTINDA: Futbol Federasyonu'nun "hakem atama manipülasyonu" dosyasında yeni operasyonla 6 kişi, aralarında eski millî futbolcu Okan Terzi ve Orhan Terzi'nin de olduğu gözaltına alındı. Neden şimdi: Spor yargı reformu gündemdeyken, "hakem atamalarının para/ilişkiyle yapıldığı" somut deliller (telefon kayıtları, banka havaleleri) toplanıyor; sistemin sadece birkaç hakemin değil, eski yıldızların da aracılığıyla işlediği kanıtlanıyor. Bundan sonra: Terzi kardeşlerin ifadeleri "üst basamak" (FK yönetimi, kulüp yönetimleri) yönünde açılırsa, bu sezon ligin meşruiyeti tartışılır ve TFF'de yönetim krizine giden bir süreç başlar.
+
+
+
+Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini `medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.
