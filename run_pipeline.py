@@ -59,6 +59,20 @@ def _takili_mi(path, d):
         return False
 
 
+def _siralama_zamani(f, d):
+    """GitHub Actions her calismada depoyu SIFIRDAN checkout ediyor; bu yuzden os.path.getmtime(f)
+    her dosyada checkout anina esit (ya da hemen hemen esit) oluyor ve 'en eski' karsilastirmasi
+    anlamini yitiriyor (18 Aralik teshisi: mobcog'daki TEK bir konu 38 kez ust uste kontrolden
+    gecemedi ve her calismada YENIDEN secilip noxa'yi tamamen ac birakti - mtime esitliginde kazanan
+    hep CHANNELS sozlugundeki ilk kanal oluyordu). Onun yerine konunun GERCEKTEN secildigi an olan
+    JSON icindeki 'zaman' alanini (secim.py'nin yazdigi epoch) kullan; bu git icerigiyle birlikte
+    gelir, checkout'tan etkilenmez."""
+    z = d.get("zaman")
+    if isinstance(z, (int, float)) and z > 0:
+        return z
+    return os.path.getmtime(f)  # 'zaman' yoksa (eski dosya) eski davranisa dus
+
+
 def pending_topic():
     """Tüm kanalların secim klasörlerinde en eski "bekliyor" durumundaki dosyayı döner, yoksa None."""
     cands = []
@@ -69,7 +83,7 @@ def pending_topic():
             except Exception:
                 continue
             if d.get("durum") == "bekliyor":
-                cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
+                cands.append((_siralama_zamani(f, d), f, d, d.get("kanal") or kanal))
             elif d.get("durum") == "yaziliyor" and _takili_mi(f, d):
                 # Önceki çalışma yarıda kesilmiş (iş akışı zaman aşımı vb.): otomatik yeniden dene.
                 # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin") - artık
@@ -87,7 +101,7 @@ def pending_topic():
                     except Exception:
                         pass
                 print(f"[takili] {f} 'yaziliyor'da takılmış ({n}. deneme), yeniden deneniyor")
-                cands.append((os.path.getmtime(f), f, d, d.get("kanal") or kanal))
+                cands.append((_siralama_zamani(f, d), f, d, d.get("kanal") or kanal))
     if not cands:
         return None
     cands.sort(key=lambda x: x[0])
@@ -665,6 +679,35 @@ def main():
             os.remove(out_path)
             deneme = topic.get("deneme_sayisi", 0) + 1
             topic["deneme_sayisi"] = deneme
+            # Her denemenin asil sorun listesi (Telegram'a gitse de gitmese de) log'da da gorunsun:
+            # 17 Aralik'tan once bu hicbir yerde goruntulenmiyordu, "neden hep ayni sey oluyor"
+            # teshisi imkansizdi (gh Actions log'u sessiz, deneme sayisi 38'e kadar cikmisti).
+            print(f"[qc] {kanal} '{baslik}' deneme {deneme}: {problems}", flush=True)
+            # 18 Aralik (Furkan: "videolari yapmadin", teshis: ayni konu 38 kez ust uste kontrolden
+            # gecemiyor, kanal boylece TAMAMEN tikaniyor cunku baska bekleyen konu yok): belirli bir
+            # sayidan sonra "hep ayni sekilde basarisiz oluyorsa sorun muhtemelen duzeltmeyle degil,
+            # konunun kendisiyle ilgili" (ornegin MOB&COG icin suc sistemi degil siyasi/diplomatik bir
+            # konu secilmis olabilir, boylece kurallardaki zorunlu sartlari hicbir taslak saglayamaz).
+            # "Hata olunca durmasin, sorunu cozsun devam etsin" ilkesi burada "ayni duvara sonsuza kadar
+            # carpma" degil, "bu konuyu birak, yeni (gecerli) bir konuyla devam et" anlamina geliyor:
+            # konuyu iptal edip kanalin konu-onerisi dongusunun yerine taze bir liste gondermesine izin
+            # veriyoruz (already_has_pending yalniz 'bekliyor'/'yaziliyor' durumlarina bakiyor).
+            if deneme >= 18:
+                topic["durum"] = "iptal"
+                topic["hata"] = f"{deneme} denemede kontrolden geçemedi (son sorun: {problems})"[:500]
+                json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                telegram_say(
+                    f"[{kanal}] '{baslik}' konusunu {deneme} denemeden sonra İPTAL ettim — muhtemelen bu "
+                    f"konu kanalın kurallarıyla (ör. suç sistemi yerine siyasi/güncel haber) uyuşmuyor, "
+                    f"hiçbir taslak kontrolden geçemiyor. Son sorun: {problems}\n\n"
+                    "Durmuyorum: bir sonraki konu-önerisi turunda bu kanal için otomatik yeni bir liste "
+                    "gelecek."[:1800]
+                )
+                git_commit_push(
+                    f"Konu iptal edildi ({deneme} denemede kontrolden geçemedi, kanal tıkanmasın diye): {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                    [secim_path],
+                )
+                return
             # 14 Aralık (Furkan: "hata olunca durmasın, sorunu çözsün ve devam etsin"): artık
             # belirli bir deneme sayısında kalıcı "hata"ya düşüp konuyu terk etmiyoruz. Her
             # başarısızlıkta "bekliyor"ya dönüp bir sonraki otomatik koşuda yeni bir taslakla
