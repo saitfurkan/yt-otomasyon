@@ -497,5 +497,38 @@
    "vietna",
    "çağrıs"
   ]
+ },
+ {
+  "senaryo": "09-gundem-si-stemi-abd",
+  "kanal": "noxa",
+  "kinds": [
+   "BELGE",
+   "ZAMAN",
+   "HARITA",
+   "IFADE",
+   "BAG"
+  ],
+  "title_tokens": [
+   "bakanı",
+   "china",
+   "chips",
+   "commer",
+   "grills",
+   "gündem",
+   "hesap",
+   "iddial",
+   "lutnic",
+   "nvidia",
+   "over",
+   "reachi",
+   "secret",
+   "senate",
+   "senato",
+   "sistem",
+   "sızmas",
+   "ticare",
+   "veriyo",
+   "çipler"
+  ]
  }
 ]
