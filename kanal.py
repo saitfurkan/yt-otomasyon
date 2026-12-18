@@ -28,7 +28,7 @@ if NOXA:
     S1_HM = (23, 30)         # 18:30 ET, video günü ilk Short
     SN_HM = (20, 0)          # 15:00 ET, sonraki günler
 else:
-    YAYIN_GUNLERI = (0, 2, 4)
+    YAYIN_GUNLERI = (0, 1, 2, 3, 4, 5, 6)  # MOB&COG: her gün video
     MAIN_HM = (9, 0)         # 12:00 TR
     S1_HM = (18, 30)         # 21:30 TR
     SN_HM = (15, 0)          # 18:00 TR
