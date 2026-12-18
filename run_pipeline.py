@@ -30,8 +30,10 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import google_ai
 import nvidia_llm
 
+google_ai.load_dotenv()
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_API = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}"
 
@@ -434,8 +436,8 @@ def qc(path, kanal=None, topic_title=None):
     leftover = [p for p in paras if "[" in p]
     if leftover:
         problems.append(f"okunacak etiket kalmış: {leftover[:2]}")
-    if not meta.get("FOTOLAR"):
-        problems.append("FOTOLAR boş")
+    if not meta.get("GÖRSELLER") and not meta.get("KİŞİLER"):
+        problems.append("GÖRSELLER ve KİŞİLER ikisi birden boş")
     # 15 Aralık (Furkan: "yapay zeka görselleri konuşulana uymuyor, alakasız görsel giriyor"): bir videoda
     # (17-turkiye-ci-nsi-yet) GÖRSELLER alanı 377 anahtara kadar şişmiş, konuyla hiç alakası olmayan
     # (ör. araba turbo/ECU/karbon parça anahtar kelimeleri) yüzlerce fazladan satır içeriyordu — üretim
@@ -461,10 +463,9 @@ def qc(path, kanal=None, topic_title=None):
     return (len(problems) == 0), "; ".join(problems)
 
 
-def generate_and_check(system, user, out_path, previous=None, problems=None, kanal=None, topic_title=None):
-    """Nemotron'dan taslak üretir, yazar, qc eder. previous/problems verilirse düzeltme denemesidir.
-    NVIDIA kalıcı olarak kullanılamazsa (kredi/kota) nvidia_llm.NvidiaCreditExhausted fırlatır;
-    bunu çağıran (main) yakalayıp fallback'e geçer."""
+def generate_and_check(system, user, out_path, previous=None, problems=None, kanal=None, topic_title=None, role="worker"):
+    """Önce ücretsiz işçilere (NVIDIA/OpenRouter/Cloudflare) taslak yazdırır; işçiler 2 denemede
+    geçemezse 3. adımda Patron (role='boss' -> Google Gemini) devreye girip taslağı tek seferde tamir eder."""
     if previous is not None:
         user = (
             user
@@ -472,7 +473,7 @@ def generate_and_check(system, user, out_path, previous=None, problems=None, kan
               "kuralları koru, dosyanın TAM içeriğini (baştan sona) yeniden üret:\n\n"
             + f"SORUNLAR: {problems}\n\nÖNCEKİ TASLAK:\n{previous}"
         )
-    content = nvidia_llm.generate(user=user, system=system, max_tokens=16000, temperature=0.8)
+    content = google_ai.generate(user=user, system=system, max_tokens=20000, temperature=0.75, tier="pro", role=role)
     content = re.sub(r"^```[a-z]*\n|\n```$", "", content.strip())
     open(out_path, "w", encoding="utf-8").write(content)
     ok, problems = qc(out_path, kanal=kanal, topic_title=topic_title)
@@ -484,14 +485,9 @@ GORSEL_BEKLEME_SAAT = 5  # Furkan onayı (9 Aralık): karakter/görsel listesi g
 
 
 def extract_kisiler(content, topic, kanal):
-    """Senaryo metninden gerçek kişi listesi + sahne-tipi görsel ihtiyacını çıkarır (Gemini, metin
-    tabanlı; _auto_caption ile aynı http()/model_candidates()/parse_json() altyapısı). GEMINI_API_KEY
-    yoksa ya da çağrı başarısız olursa None döner — üretim ASLA bloke edilmez, eski usule düşülür."""
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        return None
+    """Senaryo metninden gerçek kişi listesi + sahne-tipi görsel ihtiyacını çıkarır.
+    Önce ücretsiz işçileri (NVIDIA/OpenRouter/Cloudflare) kullanır, gerekirse Patron (Gemini) devreye girer."""
     try:
-        import script_writer as sw
         prompt = (
             "Aşağıda bir belgesel/suç videosu senaryosu var. Bu olayla ilgili ÖNEMLİ GERÇEK kişileri "
             "çıkar: ana protagonist(ler), suç ortağı/yakın çevre, kurban(lar), görevli (polis/savcı/"
@@ -506,21 +502,8 @@ def extract_kisiler(content, topic, kanal):
             "\"mekan_bina\": [...], \"belge_kanit\": [...], \"nesne_arsiv\": [...]}}\n\n"
             f"SENARYO:\n{content[:12000]}"
         )
-        payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                   "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
-        data = None
-        last_err = None
-        models = sw.model_candidates(key)[:3]
-        for model in models:
-            try:
-                resp = sw.http("POST", f"{sw.API}/models/{model}:generateContent", key, payload)
-                data = sw.parse_json(sw.extract_text(resp))
-                break
-            except Exception as e:
-                last_err = f"{model}: {str(e)[:200]}"
-                continue
-        if not data or not data.get("kisiler"):
-            print(f"[karakter tespiti: sonuç yok, eski usule devam] denenen modeller={models} son_hata={last_err}")
+        data = google_ai.generate(prompt, json_out=True, temperature=0.2, max_tokens=2500, tier="flash", role="worker")
+        if not isinstance(data, dict) or not data.get("kisiler"):
             return None
         return data
     except Exception as e:
@@ -651,26 +634,27 @@ def main():
 
         baslik = topic.get("baslik", "")
         try:
-            content, ok, problems = generate_and_check(system, user, out_path, kanal=kanal, topic_title=baslik)
-            # ücretsiz, toplam 3 deneme: ilk + 2 düzeltme. "yasak klişe" gibi hatalar bazen tek
-            # düzeltmede de tekrarlanabiliyor; ekstra deneme "hata"ya düşüp elle müdahale
-            # gerektiren durumları azaltır.
-            for _ in range(2):
-                if ok:
-                    break
+            # 1. ve 2. deneme: ücretsiz işçiler (NVIDIA -> OpenRouter -> Cloudflare) yazar (0 Gemini kotası)
+            content, ok, problems = generate_and_check(system, user, out_path, kanal=kanal, topic_title=baslik, role="worker")
+            if not ok:
                 content, ok, problems = generate_and_check(
-                    system, user, out_path, previous=content, problems=problems, kanal=kanal, topic_title=baslik)
-        except nvidia_llm.NvidiaCreditExhausted as e:
+                    system, user, out_path, previous=content, problems=problems, kanal=kanal, topic_title=baslik, role="worker"
+                )
+            # 3. deneme: işçiler 2 kez geçemediyse PATRON (Google Gemini) devreye girip taslağı tek seferde tamir eder!
+            if not ok:
+                print("[Patron Devrede] İşçiler 2 denemede pürüz bıraktı, Google Gemini son düzeltmeyi yapıyor...")
+                content, ok, problems = generate_and_check(
+                    system, user, out_path, previous=content, problems=problems, kanal=kanal, topic_title=baslik, role="boss"
+                )
+        except (google_ai.GeminiQuotaExhausted, nvidia_llm.NvidiaCreditExhausted) as e:
             if os.path.exists(out_path):
                 os.remove(out_path)
-            nvidia_llm.fallback_alert(f"run_pipeline.py ({kanal}, {os.path.basename(secim_path)}): {e}", HERE)
-            # Otomatik yazım durduruldu; konu "bekliyor"ya döner ki mevcut (manuel/Claude destekli)
-            # akış onu normal şekilde yakalasın. "hata" DEĞİL: bu bir kredi/kota durumu, senaryo sorunu değil.
+            google_ai.fallback_alert(f"run_pipeline.py ({kanal}, {os.path.basename(secim_path)}): {e}", HERE)
             topic["durum"] = "bekliyor"
-            topic["nvidia_fallback"] = str(e)[:300]
+            topic["gemini_fallback"] = str(e)[:300]
             json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             git_commit_push(
-                f"NVIDIA kredisi/kota tükendi, konu bekliyor durumuna alındı: {os.path.basename(secim_path)}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                f"Gemini kotası/anahtarı kontrol bekliyor: {os.path.basename(secim_path)}",
                 [secim_path],
             )
             return
@@ -692,9 +676,9 @@ def main():
             # carpma" degil, "bu konuyu birak, yeni (gecerli) bir konuyla devam et" anlamina geliyor:
             # konuyu iptal edip kanalin konu-onerisi dongusunun yerine taze bir liste gondermesine izin
             # veriyoruz (already_has_pending yalniz 'bekliyor'/'yaziliyor' durumlarina bakiyor).
-            if deneme >= 18:
+            if deneme >= 6:
                 topic["durum"] = "iptal"
-                topic["hata"] = f"{deneme} denemede kontrolden geçemedi (son sorun: {problems})"[:500]
+                topic["hata"] = f"{deneme} çalışmada kontrolden geçemedi (son sorun: {problems})"[:500]
                 json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
                 telegram_say(
                     f"[{kanal}] '{baslik}' konusunu {deneme} denemeden sonra İPTAL ettim — muhtemelen bu "
@@ -764,8 +748,7 @@ def main():
                 topic["gorsel_bekleme_baslangic"] = datetime.datetime.utcnow().isoformat()
                 json.dump(topic, open(secim_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
                 git_commit_push(
-                    f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug} — karakter/görsel bekleniyor "
-                    f"({GORSEL_BEKLEME_SAAT}s)\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+                    f"Senaryo (Gemini, {kanal}): {nn:02d}-{slug} — karakter/görsel bekleniyor ({GORSEL_BEKLEME_SAAT}s)",
                     commit_files + [kisiler_path, ihtiyac_path],
                 )
                 telegram_say(gorsel_mesaji(kisiler_data, kanal, baslik, topic.get("medya_klasoru", "")))
@@ -778,7 +761,7 @@ def main():
             return  # render burada tetiklenmiyor; check_gorsel_bekleyenler() süre dolunca tetikler
 
         git_commit_push(
-            f"Senaryo (Nemotron, {kanal}): {nn:02d}-{slug}\n\nCo-Authored-By: run_pipeline.py <noreply@anthropic.com>",
+            f"Senaryo (Gemini, {kanal}): {nn:02d}-{slug}",
             commit_files,
         )
 

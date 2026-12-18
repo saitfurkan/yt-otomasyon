@@ -37,13 +37,9 @@ def _same(a, b):
 
 
 def direct(paras, topic=""):
-    """Dönüş: (etiketli_paragraflar, müzik_havası). Hata olursa (paras, 'gerilim')."""
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        return list(paras), "gerilim"
+    """Dönüş: (etiketli_paragraflar, müzik_havası). Önce işçileri (NVIDIA/OpenRouter/Cloudflare) kullanır."""
     try:
-        import script_writer as sw
-        models = sorted(sw.model_candidates(key), key=lambda m: "lite" in m)
+        import google_ai
         listing = "\n\n".join(f"<<{i + 1}>>\n{p}" for i, p in enumerate(paras))
         prompt = (
             f"Konu: {topic}. Aşağıda bir {'İngilizce' if os.environ.get('KANAL', '').lower() == 'noxa' else 'Türkçe'} belgesel/suç hikâyesi anlatımı var. Sen seslendirme yönetmenisin. "
@@ -57,7 +53,7 @@ def direct(paras, topic=""):
             f"{', '.join(MOODS)}.\n\n{listing}\n\n"
             "Sadece JSON: {\"mood\": \"gerilim\", \"paragraphs\": [\"[tense] ...\", ...]} "
             f"({len(paras)} paragraf, aynı sırada)")
-        _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.4, max_tokens=12000)
+        data = google_ai.generate(prompt, json_out=True, temperature=0.4, max_tokens=12000, tier="flash", role="worker")
         out = data.get("paragraphs") or []
         mood = str(data.get("mood", "gerilim")).strip().lower()
         res, bad = [], 0

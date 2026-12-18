@@ -286,14 +286,15 @@ def fetch_videos(spec, workdir, per_query=2, seg=9.0):
 VLM_DOGRULA = os.environ.get("GORSEL_VLM_DOGRULA", "1") != "0"
 
 
-def _vlm_ok(raw_path, expectation):
-    """NVIDIA VLM ile gerçek fotoğraf <-> sorgu eşleşmesini kontrol eder (fail-open: VLM yoksa/hata
-    verirse görsel elenmez, mevcut davranış korunur). Yalnız VLM açıkça 'HAYIR' derse False döner."""
-    if not VLM_DOGRULA or not os.environ.get("NVIDIA_API_KEY", "").strip():
+def _vlm_ok(raw_path, expectation, person=False):
+    """Önce ücretsiz NVIDIA VLM işçisiyle, işçi yanıt veremezse Patron (Gemini Flash-Lite Vision) ile
+    indirilen gerçek yer/kişi fotoğrafının sorguyla eşleşmesini ve filigransız olmasını doğrular."""
+    if not VLM_DOGRULA:
         return True
     try:
-        import nvidia_llm
-        return nvidia_llm.verify_image(raw_path, expectation) is not False
+        import google_ai
+        verdict = google_ai.verify_image(raw_path, expectation, person=person)
+        return verdict is not False
     except Exception:
         return True
 
@@ -318,7 +319,7 @@ def fetch_map(spec, workdir, per_query=2):
             base = os.path.join(workdir, re.sub(r"[^a-z0-9]+", "_", (key + "_" + q).lower())[:40] + f"_{len(got)}")
             try:
                 open(base + "_raw.jpg", "wb").write(data)
-                if not person and not _vlm_ok(base + "_raw.jpg", q):
+                if not _vlm_ok(base + "_raw.jpg", q, person=person):
                     continue
                 to_canvas(base + "_raw.jpg", base + ".jpg", tone=("kirmizi" if person else ("mavi", "telefon", "sepya")[(len(res) + len(got)) % 3]))
             except Exception:

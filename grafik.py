@@ -7,7 +7,10 @@ import os
 import re
 import subprocess
 
-from PIL import Image, ImageEnhance, ImageDraw, ImageFilter, ImageFont
+try:
+    from PIL import Image, ImageEnhance, ImageDraw, ImageFilter, ImageFont
+except ImportError:
+    Image = ImageEnhance = ImageDraw = ImageFilter = ImageFont = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import sys as _sys
@@ -278,9 +281,9 @@ def _split_label(s):
 
 
 def _panel(W, H, k, a):
-    """Arka planı karartan yarı saydam panel: görüntü hafifçe seçilir, şema okunur."""
-    m = Image.new("L", (W, H), int(226 * a))
-    return Image.merge("RGBA", (Image.new("L", (W, H), 8), Image.new("L", (W, H), 9), Image.new("L", (W, H), 12), m))
+    """Arka planı karartan yarı saydam cam panel: alttaki gerçek yer/arşiv görüntüsü canlı kalır, üstteki şema net okunur."""
+    m = Image.new("L", (W, H), int(172 * a))
+    return Image.merge("RGBA", (Image.new("L", (W, H), 8), Image.new("L", (W, H), 10), Image.new("L", (W, H), 14), m))
 
 
 def _box(d, cx, cy, bw, bh, label, sub, k, p, hot):
@@ -873,14 +876,15 @@ def render_board(title, items, appear, dur, W, H, out, photos=None):
     fr = ImageFont.truetype(FS, int(24 * k))
     fl = ImageFont.truetype(FB, int(30 * k))
     ft = ImageFont.truetype(FB, int(60 * k))
-    # pano zemini: koyu, hafif dokulu
-    base = Image.effect_noise((W // 4, H // 4), 18).resize((W, H)).convert("RGB")
-    base = Image.blend(Image.new("RGB", (W, H), (22, 20, 19)), base, 0.12).convert("RGBA")
+    # pano zemini: yarı saydam koyu cam doku (alttaki gerçek görüntü seçilmeye devam eder)
+    base_rgb = Image.effect_noise((W // 4, H // 4), 18).resize((W, H)).convert("RGB")
+    base_rgb = Image.blend(Image.new("RGB", (W, H), (14, 14, 18)), base_rgb, 0.10)
     pipe = _pipe(W, H, out)
     for f in range(int(dur * FPS)):
         t = f / FPS
         a = min(1.0, t / 0.4) * min(1.0, (dur - t) / 0.5)
-        img = base.copy()
+        img = base_rgb.copy().convert("RGBA")
+        img.putalpha(int(184 * a))
         d = ImageDraw.Draw(img)
         if title:
             d.text((W / 2, H * 0.09), _up(title), font=ft, fill=CREAM + (255,), anchor="mm")
@@ -1196,6 +1200,134 @@ def render_thing_sticker(photo, label, dur, W, H, out, side="right", seed=0):
             d.rectangle([tx, ty, tx + tag_w, ty + int(62 * k)], fill=(12, 12, 14, int(A * 0.92)))
             d.rectangle([tx, ty, tx + int(6 * k), ty + int(62 * k)], fill=RED + (A,))
             d.text((tx + 22 * k, ty + 31 * k), _typed(lab, t, 0.8), font=fn, fill=CREAM + (A,), anchor="lm")
+        pipe.stdin.write(img.tobytes())
+    pipe.stdin.close()
+    pipe.wait()
+    return out
+
+
+def render_visual_callout(badge, step_a, step_b, dur, W, H, out, side="left"):
+    """Sadece Enes tarzı görsel destekleyici mini-şema katmanı (saydam arka plan).
+    Alttaki gerçek yer/kişi fotoğrafını veya sahneyi kapatmadan:
+    1) İnce editoryal kırmızı köşe kadrajı çizer,
+    2) Üst köşede kategori rozeti + daktiloyla açılan 2 adımlı mini sebep->sonuç / bilgi şeması ([A] -> [B]) bindirir.
+    Alt altyazı alanını (%72 altı) tamamen boş bırakır."""
+    k = W / 1920
+    fb_badge = ImageFont.truetype(FB, int(30 * k))
+    fb_node = ImageFont.truetype(FB, int(40 * k))
+    fs_sub = ImageFont.truetype(FS, int(26 * k))
+
+    la, sa = _split_label(step_a)
+    lb, sb = _split_label(step_b) if step_b else ("", "")
+    two_nodes = bool(lb)
+
+    bw = int(340 * k) if two_nodes else int(460 * k)
+    bh = int(104 * k)
+    gap = int(76 * k)
+    pad_x = int(78 * k)
+    top_y = int(138 * k)
+
+    if side == "right" and two_nodes:
+        c2x = W - pad_x - bw / 2
+        c1x = c2x - bw - gap
+    elif side == "right":
+        c1x = W - pad_x - bw / 2
+        c2x = c1x
+    else:
+        c1x = pad_x + bw / 2
+        c2x = c1x + bw + gap
+    cy = top_y + bh / 2
+
+    badge_txt = _up(badge or ("KEY FACT" if EN else "DOSYA DETAYI"))[:26]
+    badge_w = int(fb_badge.getlength(badge_txt) + 36 * k)
+    bx0 = int(c1x - bw / 2)
+    by0 = int(top_y - 48 * k)
+
+    pipe = _pipe(W, H, out)
+    for f in range(int(dur * FPS)):
+        t = f / FPS
+        e_in = _ease(t / 0.35)
+        e_out = _ease((t - (dur - 0.4)) / 0.4) if t > dur - 0.4 else 0.0
+        vis = max(0.0, min(1.0, e_in) * (1.0 - e_out))
+        A = int(255 * vis)
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+
+        # 1) Editoryal kırmızı köşe kadraj çizgileri (görsele haber/dosya çerçevesi hissi katar)
+        arm_w = int(110 * k * _ease(t / 0.45))
+        arm_h = int(72 * k * _ease(t / 0.45))
+        m = int(42 * k)
+        if arm_w > 4 and A > 10:
+            col_br = RED + (int(A * 0.85),)
+            lw = max(2, int(4 * k))
+            d.line([(m, m), (m + arm_w, m)], fill=col_br, width=lw)
+            d.line([(m, m), (m, m + arm_h)], fill=col_br, width=lw)
+            d.line([(W - m, m), (W - m - arm_w, m)], fill=col_br, width=lw)
+            d.line([(W - m, m), (W - m, m + arm_h)], fill=col_br, width=lw)
+
+        # 2) Kategori rozeti
+        if A > 10:
+            d.rounded_rectangle(
+                [bx0, by0, bx0 + badge_w, by0 + int(38 * k)],
+                radius=int(6 * k),
+                fill=RED + (int(A * 0.94),),
+            )
+            d.text((bx0 + badge_w / 2, by0 + int(19 * k)), badge_txt, font=fb_badge, fill=CREAM + (A,), anchor="mm")
+
+        # 3) İlk düğüm kutusu
+        p1 = _ease((t - 0.12) / 0.35) * vis
+        if p1 > 0:
+            s1 = 0.90 + 0.10 * p1
+            a1 = int(255 * p1)
+            w1, h1 = bw * s1, bh * s1
+            d.rounded_rectangle(
+                [c1x - w1 / 2, cy - h1 / 2, c1x + w1 / 2, cy + h1 / 2],
+                radius=int(12 * k),
+                fill=(14, 15, 20, int(a1 * 0.88)),
+                outline=CREAM + (int(a1 * 0.9),),
+                width=max(2, int(3 * k)),
+            )
+            d.rectangle(
+                [c1x - w1 / 2, cy - h1 / 2 + int(10 * k), c1x - w1 / 2 + int(6 * k), cy + h1 / 2 - int(10 * k)],
+                fill=RED + (a1,),
+            )
+            t_la = _up(la)[:24]
+            f_n1 = fb_node
+            while f_n1.getlength(t_la) > w1 - 34 * k and f_n1.size > 18:
+                f_n1 = ImageFont.truetype(FB, f_n1.size - 2)
+            if sa:
+                d.text((c1x + 4 * k, cy - 14 * k), _typed(t_la, t, 0.15, cps=28), font=f_n1, fill=CREAM + (a1,), anchor="mm")
+                d.text((c1x + 4 * k, cy + 24 * k), sa[:32], font=fs_sub, fill=(215, 206, 196, a1), anchor="mm")
+            else:
+                d.text((c1x + 4 * k, cy), _typed(t_la, t, 0.15, cps=28), font=f_n1, fill=CREAM + (a1,), anchor="mm")
+
+        # 4) Ok + İkinci düğüm kutusu (varsa)
+        if two_nodes:
+            arr_prog = _ease((t - 0.55) / 0.35)
+            if arr_prog > 0 and A > 10:
+                _arrow(d, (c1x + bw / 2 + 8 * k, cy), (c2x - bw / 2 - 8 * k, cy), arr_prog, k, A)
+            p2 = _ease((t - 0.80) / 0.35) * vis
+            if p2 > 0:
+                s2 = 0.90 + 0.10 * p2
+                a2 = int(255 * p2)
+                w2, h2 = bw * s2, bh * s2
+                d.rounded_rectangle(
+                    [c2x - w2 / 2, cy - h2 / 2, c2x + w2 / 2, cy + h2 / 2],
+                    radius=int(12 * k),
+                    fill=(18, 14, 16, int(a2 * 0.90)),
+                    outline=RED + (a2,),
+                    width=max(2, int(3.5 * k)),
+                )
+                t_lb = _up(lb)[:24]
+                f_n2 = fb_node
+                while f_n2.getlength(t_lb) > w2 - 34 * k and f_n2.size > 18:
+                    f_n2 = ImageFont.truetype(FB, f_n2.size - 2)
+                if sb:
+                    d.text((c2x, cy - 14 * k), _typed(t_lb, t, 0.82, cps=28), font=f_n2, fill=CREAM + (a2,), anchor="mm")
+                    d.text((c2x, cy + 24 * k), sb[:32], font=fs_sub, fill=(238, 175, 168, a2), anchor="mm")
+                else:
+                    d.text((c2x, cy), _typed(t_lb, t, 0.82, cps=28), font=f_n2, fill=CREAM + (a2,), anchor="mm")
+
         pipe.stdin.write(img.tobytes())
     pipe.stdin.close()
     pipe.wait()

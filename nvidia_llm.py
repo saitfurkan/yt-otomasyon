@@ -1,15 +1,12 @@
-"""Ücretsiz NVIDIA Nemotron 3 Ultra çağrısı (OpenAI uyumlu /chat/completions).
-Ağır metin/senaryo işleri için Claude kotası yerine bunu kullan.
+"""Birincil Ağır İşçi: Ücretsiz NVIDIA Nemotron 3 Ultra & Yedek NVIDIA Modelleri + NVIDIA VLM.
 
-Kullanım:
-    import nvidia_llm
-    metin = nvidia_llm.generate(system="...", user="...", max_tokens=16000)
-
-NVIDIA_API_KEY ortam değişkeninden okunur (asla koda yazma, asla commit etme).
+Patron (Google Gemini) kendi kotasını tüketmesin diye tüm uzun metin/senaryo, konu listesi,
+klip seçimi ve birincil görsel doğrulama işlerini önce bu işçi sırtlanır (~40 istek/dk ücretsiz).
 """
 import base64
 import datetime
 import http.client
+import io
 import json
 import os
 import socket
@@ -20,15 +17,13 @@ import urllib.request
 
 BASE_URL = os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
+FALLBACK_MODELS = [
+    "meta/llama-3.3-70b-instruct",
+    "qwen/qwen2.5-72b-instruct",
+    "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-# Merkezi hız sınırlayıcı: aynı makinede çalışan TÜM otomasyonlar (run_pipeline.py,
-# noponoxen/klip_uret.py, ...) bu dosyayı import ettiği an aynı kilide tabi olur; NVIDIA'nın
-# ~40 istek/dk sınırına tek bir süreç değil hepsi birlikte takılmasın diye istekler arası
-# minimum boşluk burada, tek noktada uygulanır. Ayrı GitHub Actions runner'ları arasında paylaşılan
-# bir durum olmadığından (her workflow kendi izole makinesinde çalışır), gerçek merkezi sınır
-# ayrıca workflow dosyalarında ortak bir concurrency group'u ile de sağlanır.
 RATE_LOCK_PATH = os.environ.get("NVIDIA_RATE_LOCK", "/tmp/.nvidia_llm_rate.lock")
 MIN_INTERVAL_S = float(os.environ.get("NVIDIA_MIN_INTERVAL_S", "1.6"))
 
@@ -38,16 +33,34 @@ class NvidiaLLMError(RuntimeError):
 
 
 class NvidiaCreditExhausted(NvidiaLLMError):
-    """Kalıcı yetki/kota hatası (402, 403) ya da art arda denemelere rağmen çözülmeyen 429.
-    Bu, 'tekrar denersem düzelir' türünden geçici bir hata değildir; çağıran kod burada
-    NVIDIA'yı tamamen devre dışı bırakıp mevcut (Claude/manuel) akışa düşmelidir."""
+    """NVIDIA kalıcı kota/yetki hatası; çağrıyı yapan yönlendirici diğer işçilere veya Patron'a (Gemini) geçer."""
     pass
 
 
+def _load_env():
+    env_p = os.path.join(HERE, ".env")
+    if not os.path.exists(env_p):
+        return
+    try:
+        with open(env_p, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, _, v = line.partition("=")
+                k, v = k.strip(), v.strip().strip('"').strip("'")
+                if k and k not in os.environ:
+                    os.environ[k] = v
+    except Exception:
+        pass
+
+
+def api_key():
+    _load_env()
+    return os.environ.get("NVIDIA_API_KEY", "").strip()
+
+
 def _pace():
-    """Bu süreçteki (ve mümkünse aynı makinedeki diğer süreçlerdeki) çağrılar arasında
-    en az MIN_INTERVAL_S saniye bırakır. Kilit dosyası açılamazsa (ör. Windows, salt-okunur /tmp)
-    sessizce atlanır; rate limit koruması yine de HTTP 429 yeniden deneme mantığıyla sürer."""
     try:
         import fcntl
         with open(RATE_LOCK_PATH, "a+") as f:
@@ -72,19 +85,13 @@ _VLM_MODEL_CACHE = {"id": None, "adaylar": None, "denendi": set()}
 
 
 def _pick_vlm_model():
-    """Aktif bir görsel (vision/VLM) modeli seçer: önce NVIDIA_VLM_MODEL ortam değişkeni, yoksa
-    /v1/models listesinden adında vl/vision/neva/vila geçen, henüz 404 vermemiş ilk model.
-    Bulunamazsa None döner (çağıran verify_image o zaman sessizce atlar, mevcut görsel akışını bozmaz).
-    15 Aralık: önceden seçilen tek model /chat/completions'ta 404 verirse (adı /v1/models'ta
-    listelenip o endpoint'te artık yayında olmayan modeller için olur) tüm çalıştırma boyunca sessizce
-    hiçbir görsel doğrulanmıyordu; artık 404 veren model "denendi" sayılıp listedeki bir sonrakine geçilir."""
     if _VLM_MODEL_CACHE["id"] and _VLM_MODEL_CACHE["id"] not in _VLM_MODEL_CACHE["denendi"]:
         return _VLM_MODEL_CACHE["id"]
     forced = os.environ.get("NVIDIA_VLM_MODEL", "").strip()
     if forced and forced not in _VLM_MODEL_CACHE["denendi"]:
         _VLM_MODEL_CACHE["id"] = forced
         return forced
-    key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    key = api_key()
     if not key:
         return None
     if _VLM_MODEL_CACHE["adaylar"] is None:
@@ -93,10 +100,13 @@ def _pick_vlm_model():
             req = urllib.request.Request(f"{BASE_URL}/models", headers={"Authorization": f"Bearer {key}"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 data = json.loads(r.read())
-            adaylar = [m.get("id", "") for m in data.get("data", [])
-                       if any(tok in m.get("id", "").lower() for tok in ("vl", "vision", "neva", "vila"))]
-        except Exception as e:
-            print("NVIDIA /v1/models okunamadı (VLM doğrulama bu çalıştırmada atlanacak):", e)
+            adaylar = [
+                m.get("id", "")
+                for m in data.get("data", [])
+                if any(tok in m.get("id", "").lower() for tok in ("vl", "vision", "neva", "vila", "llama-3.2-90b-vision", "llama-3.2-11b-vision"))
+            ]
+        except Exception:
+            pass
         _VLM_MODEL_CACHE["adaylar"] = adaylar
     for mid in _VLM_MODEL_CACHE["adaylar"]:
         if mid not in _VLM_MODEL_CACHE["denendi"]:
@@ -106,130 +116,91 @@ def _pick_vlm_model():
 
 
 def _vlm_model_basarisiz(mid):
-    """verify_image bir modelden 404 (model artık yok/yanlış endpoint) alınca çağırır: o model bir
-    daha denenmez, bir sonraki adaya geçilir (çalıştırma ortasında sessiz tam iptal yerine)."""
     if mid:
         _VLM_MODEL_CACHE["denendi"].add(mid)
         if _VLM_MODEL_CACHE["id"] == mid:
             _VLM_MODEL_CACHE["id"] = None
 
 
-def verify_image(path, expectation, max_tokens=12):
-    """Fotoğrafın 'expectation' (kısa İngilizce/Türkçe açıklama, ör. arama sorgusu) ile görsel olarak
-    uyuşup uyuşmadığını NVIDIA VLM'e sorar.
-    Dönüş: True (uyuşuyor), False (uyuşmuyor, görsel REDDEDİLMELİ), None (VLM kullanılamadı/hata ->
-    görsel reddedilmemeli, mevcut filtreleme akışı aynen sürsün). Asla exception fırlatmaz."""
-    model = _pick_vlm_model()
-    key = os.environ.get("NVIDIA_API_KEY", "").strip()
-    if not model or not key:
+def verify_image(path, expectation, max_tokens=16, person=False):
+    """Önce ücretsiz NVIDIA VLM işçisiyle fotoğraf doğrulaması yapar; sonuç alamazsa None döner (Patron devralır)."""
+    key = api_key()
+    if not key or not os.path.exists(path):
         return None
-    try:
-        raw = open(path, "rb").read()
+    for _ in range(3):
+        model = _pick_vlm_model()
+        if not model:
+            return None
         try:
-            import io
-            from PIL import Image
-            im = Image.open(io.BytesIO(raw)).convert("RGB")
-            im.thumbnail((768, 768))
-            buf = io.BytesIO()
-            im.save(buf, format="JPEG", quality=80)
-            raw = buf.getvalue()
+            raw = open(path, "rb").read()
+            try:
+                from PIL import Image
+                im = Image.open(io.BytesIO(raw)).convert("RGB")
+                if im.width < 320 or im.height < 240:
+                    return False
+                im.thumbnail((768, 768))
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=80)
+                raw = buf.getvalue()
+            except Exception:
+                pass
+            b64 = base64.b64encode(raw).decode("ascii")
+            q_txt = (
+                f"Does this image clearly show a real human photograph plausible for '{expectation}' without stock watermarks? Answer ONLY one word: YES or NO."
+                if person
+                else f"Does this photo genuinely and specifically depict '{expectation}' without stock watermarks or unrelated clipart? Answer ONLY one word: YES or NO."
+            )
+            payload = json.dumps({
+                "model": model,
+                "messages": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": q_txt},
+                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                    ],
+                }],
+                "max_tokens": max_tokens,
+                "temperature": 0.0,
+            }).encode("utf-8")
+            _pace()
+            req = urllib.request.Request(
+                f"{BASE_URL}/chat/completions",
+                data=payload,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=45) as r:
+                res = json.loads(r.read())
+            text = (res["choices"][0]["message"]["content"] or "").strip().upper()
+            if text.startswith("Y"):
+                return True
+            if text.startswith("N"):
+                return False
+            return None
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 400):
+                _vlm_model_basarisiz(model)
+                continue
+            return None
         except Exception:
-            pass  # Pillow yoksa/bozuksa orijinal bayt gönderilir
-        b64 = base64.b64encode(raw).decode()
-        payload = json.dumps({
-            "model": model,
-            "messages": [{
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": (
-                        f"Does this photo genuinely and specifically show: {expectation}? "
-                        "Answer with exactly one word: YES or NO."
-                    )},
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                ],
-            }],
-            "max_tokens": max_tokens,
-            "temperature": 0.0,
-        }).encode("utf-8")
-        _pace()
-        req = urllib.request.Request(
-            f"{BASE_URL}/chat/completions", data=payload,
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=60) as r:
-            res = json.loads(r.read())
-        text = (res["choices"][0]["message"]["content"] or "").strip().upper()
-        if text.startswith("Y"):
-            return True
-        if text.startswith("N"):
-            return False
-        return None
-    except urllib.error.HTTPError as e:
-        body = ""
-        try:
-            body = e.read().decode("utf-8", "replace")[:300]
-        except Exception:
-            pass
-        print(f"NVIDIA VLM doğrulaması atlandı (model: {model}, HTTP {e.code}): {body}")
-        if e.code == 404:                     # model artık o endpoint'te yok: bir daha denenmesin, bir sonrakine geç
-            _vlm_model_basarisiz(model)
-        return None
-    except Exception as e:
-        print(f"NVIDIA VLM doğrulaması atlandı (fail-open, görsel elenmedi, model: {model}):", str(e)[:150])
-        return None
+            return None
+    return None
 
 
 def fallback_alert(reason, repo_root=None):
-    """NVIDIA kalıcı olarak kullanılamaz hale geldiğinde (kredi/kota bitti) çağrılır:
-    assets/NVIDIA_KREDI_BITTI.txt dosyasına tarih/saat + ayrıntı ekler ve kayıtlı Telegram
-    sohbetine uyarı gönderir. Çağıran scriptin akışını etkilememesi için her adım kendi
-    içinde hataları yutar (yazma/gönderme başarısız olsa bile exception fırlatmaz)."""
     root = repo_root or HERE
     try:
         os.makedirs(os.path.join(root, "assets"), exist_ok=True)
         stamp = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
-        with open(os.path.join(root, "assets", "NVIDIA_KREDI_BITTI.txt"), "a", encoding="utf-8") as f:
+        with open(os.path.join(root, "assets", "ISCI_UYARI_GUNLUGU.txt"), "a", encoding="utf-8") as f:
             f.write(f"{stamp} | {reason}\n")
-    except OSError as e:
-        print("NVIDIA_KREDI_BITTI.txt yazılamadı:", e)
-
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    cid_file = os.path.join(root, ".chat", "id")
-    if not token or not os.path.exists(cid_file):
-        return
-    try:
-        chat = open(cid_file, encoding="utf-8").read().strip()
-        text = "⚠️ DİKKAT: NVIDIA API kredisi/limiti tükendi! Otomasyon yedek olarak Claude kullanımına geçti."
-        data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
-        urllib.request.urlopen(
-            urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data),
-            timeout=30,
-        ).read()
-    except Exception as e:
-        print("Telegram uyarısı gönderilemedi:", e)
+    except OSError:
+        pass
 
 
-def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thinking=False):
-    """Tek bir tamamlama isteği gönderir (SSE stream ile timeout yemeden), metni döner.
-
-    Nemotron 3 Ultra bir "reasoning" modelidir: varsayılan olarak önce uzun bir
-    reasoning_content üretir, asıl cevabı (content) ondan SONRA yazar. Uzun/biçimi
-    kesin olması gereken çıktılarda (ör. senaryo dosyası) thinking=False (varsayılan)
-    kullanılır ki content hemen gelsin ve max_tokens'ın tamamı asıl metne gitsin;
-    thinking=True verirsen reasoning açılır ama max_tokens'ı yüksek tutman gerekir.
-    """
-    key = os.environ.get("NVIDIA_API_KEY", "").strip()
-    if not key:
-        raise NvidiaLLMError("NVIDIA_API_KEY tanımlı değil (ortam değişkeni / GitHub Secret olarak eklenmeli)")
-
-    messages = []
-    if not thinking:
-        messages.append({"role": "system", "content": "detailed thinking off"})
-    if system:
-        messages.append({"role": "system", "content": system})
-    messages.append({"role": "user", "content": user})
-
+def _stream_call(key, model, messages, max_tokens, temperature, retries=2):
     payload = json.dumps({
-        "model": MODEL,
+        "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
@@ -255,9 +226,7 @@ def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thi
             with urllib.request.urlopen(req, timeout=300) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", "ignore").strip()
-                    if not line or line.startswith(":"):
-                        continue
-                    if not line.startswith("data:"):
+                    if not line or line.startswith(":") or not line.startswith("data:"):
                         continue
                     data_str = line[5:].strip()
                     if data_str == "[DONE]":
@@ -273,39 +242,70 @@ def generate(user, system=None, max_tokens=8000, temperature=0.7, retries=3, thi
                     piece = delta.get("content")
                     if piece:
                         parts.append(piece)
-
-            content = "".join(parts)
+            content = "".join(parts).strip()
             if not content:
-                raise NvidiaLLMError(
-                    f"NVIDIA yanıtı boş content döndü (finish_reason={finish_reason}); "
-                    "max_tokens'ı artır ya da thinking=False kullan."
-                )
+                raise NvidiaLLMError(f"Boş yanıt ({model}, finish_reason={finish_reason})")
             return content
-
         except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", "ignore")
-            if e.code in (402, 403):
-                # Kalıcı: kredi/yetki sorunu, yeniden denemenin anlamı yok.
-                raise NvidiaCreditExhausted(f"NVIDIA API HTTP {e.code} (kredi/yetki): {body[:500]}") from None
-            last_err = NvidiaLLMError(f"NVIDIA API HTTP {e.code}: {body[:500]}")
+            body = e.read().decode("utf-8", "ignore")[:400]
+            if e.code in (401, 402, 403):
+                raise NvidiaCreditExhausted(f"NVIDIA HTTP {e.code}: {body}") from None
+            if e.code == 404:
+                raise NvidiaLLMError(f"NVIDIA model bulunamadı ({model}): {body}") from None
+            last_err = NvidiaLLMError(f"NVIDIA HTTP {e.code} ({model}): {body}")
             if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
-                time.sleep(5 * (attempt + 1))
+                time.sleep(4 * (attempt + 1))
                 continue
             if e.code == 429:
-                # Yeniden denemelere rağmen çözülmeyen 429: kalıcı kota sorunu sayılır.
-                raise NvidiaCreditExhausted(f"NVIDIA API 429, {retries} denemede de çözülmedi: {body[:500]}") from None
+                raise NvidiaCreditExhausted(f"NVIDIA 429 hız/kota sınırı ({model}): {body}") from None
             raise last_err
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-            socket.timeout,
-            http.client.HTTPException,
-            json.JSONDecodeError,
-        ) as e:
-            last_err = NvidiaLLMError(f"NVIDIA API bağlantı/zaman aşımı hatası: {e}")
+        except (urllib.error.URLError, TimeoutError, socket.timeout, http.client.HTTPException, json.JSONDecodeError) as e:
+            last_err = NvidiaLLMError(f"NVIDIA bağlantı hatası ({model}): {e}")
             if attempt < retries - 1:
-                time.sleep(5 * (attempt + 1))
+                time.sleep(4 * (attempt + 1))
                 continue
             raise last_err
-
     raise last_err
+
+
+def generate_worker_only(user, system=None, max_tokens=16000, temperature=0.7, retries=2, thinking=False):
+    """Yalnızca NVIDIA işçisini (birincil model + yedek NVIDIA modelleri) çalıştırır."""
+    key = api_key()
+    if not key:
+        raise NvidiaCreditExhausted("NVIDIA_API_KEY tanımlı değil")
+
+    models_to_try = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
+    last_err = None
+    for mdl in models_to_try:
+        messages = []
+        if not thinking and "nemotron" in mdl.lower():
+            messages.append({"role": "system", "content": "detailed thinking off"})
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": user})
+        try:
+            return _stream_call(key, mdl, messages, max_tokens=max_tokens, temperature=temperature, retries=retries)
+        except NvidiaCreditExhausted as e:
+            last_err = e
+            if "HTTP 401" in str(e) or "HTTP 402" in str(e) or "HTTP 403" in str(e):
+                raise
+            continue
+        except NvidiaLLMError as e:
+            last_err = e
+            continue
+    raise NvidiaCreditExhausted(f"Tüm NVIDIA işçi modelleri başarısız: {last_err}")
+
+
+def generate(user, system=None, max_tokens=16000, temperature=0.7, retries=2, thinking=False):
+    """Patron-İşçi yönlendiricisi üzerinden çalıştırır:
+    Önce NVIDIA -> sonra OpenRouter (:free) -> sonra Cloudflare -> en son Patron (Google Gemini)."""
+    import google_ai
+    return google_ai.generate(
+        user=user,
+        system=system,
+        max_tokens=max_tokens,
+        temperature=temperature,
+        retries=retries,
+        thinking=thinking,
+        role="worker",
+    )

@@ -41,11 +41,7 @@ except Exception:
     IDENT_SECONDS = 6.0
 END_TAIL = 3.0          # kapanış cümlesinden sonra görüntü ve fon müziği 3 sn'de yavaşça kararıp susar
 UA = "Mozilla/5.0 (X11; Linux x86_64)"
-GENERIC_QUERIES = [
-    "dark city night aerial", "courthouse exterior", "stack of documents desk", "bank building exterior",
-    "counting cash money", "rain on window night", "police car lights night", "smartphone screen close up",
-    "empty corridor office", "newspaper headlines", "gavel judge", "city street night traffic",
-    "stock market screen", "handcuffs close up", "lawyer office documents", "security camera"]
+GENERIC_QUERIES = []    # Alakasız genel stok video (yağmurlu cam, boş koridor vb.) tamamen kapatıldı
 
 
 def log(*a):
@@ -233,11 +229,22 @@ def parse_script(path, digits=False):
     hook_n = 1
     clean = []
     for i, p in enumerate(paras):
-        if p.startswith(("[SON TANIK", "[NOXA INTRO", "[MOB&COG")):
-            hook_n = len(clean)
+        if p.startswith(("[SON TANIK", "[NOXA INTRO", "[MOB&COG", "[2 SN SESSİZLİK", "[OUTRO")):
+            hook_n = len(clean) if not p.startswith(("[2 SN SESSİZLİK", "[OUTRO")) else hook_n
             continue
-        p = re.sub(r"\[duraklama\]", "", p)
-        p = re.sub(r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE|BÖLÜM|BOLUM|CHAPTER)\s*:[^\]]*\]", "", p, flags=re.I)   # şemalar okunmaz, çizilir
+        p = re.sub(r"\[duraklama\]", "", p, flags=re.I)
+        p = re.sub(
+            r"\[\s*(ŞEMA|SEMA|PİRAMİT|PIRAMIT|HARİTA|HARITA|BELGE|ZAMAN|BAĞ|BAG|İFADE|IFADE|KARŞILAŞTIR|KARSILASTIR|VS|BÖLÜM|BOLUM|CHAPTER)\s*:[^\]]*\]",
+            "",
+            p,
+            flags=re.I,
+        )   # şemalar okunmaz, çizilir
+        p = re.sub(
+            r"\[\s*(?:KLON\s+SES|ANONİM\s+KALIN\s+SES|ANONIM\s+KALIN\s+SES|2\s*SN\s*SESSİZLİK|SİYAH\s+EKRAN|MOB&COG|NOXA\s+INTRO|SON\s+TANIK)[^\]]*\]",
+            "",
+            p,
+            flags=re.I,
+        )   # yanlışlıkla metne sızan ses/sahne direktifleri asla seslendirilmez
         p = re.sub(r"\s+", " ", p).strip()
         if p:
             clean.append(p)
@@ -1019,35 +1026,28 @@ def build_subtitles(words, times, ass_path, shift_after=None, shift=0.0, t_from=
 
 # ------------------------------------------------------------------ görüntü (Pexels)
 def gemini_queries(paragraphs, topic="", fallback=None):
-    """Her paragraf için 2 İngilizce Pexels arama cümlesi. Gemini yoksa genel liste."""
+    """Her paragraf için 2 İngilizce arama cümlesi (önce ücretsiz işçiler, gerekirse Patron)."""
     try:
-        sys.path.insert(0, HERE)
-        import script_writer as sw
-        key = os.environ.get("GEMINI_API_KEY", "").strip()
-        if not key:
-            raise RuntimeError("anahtar yok")
-        models = sw.model_candidates(key)
-        models = sorted(models, key=lambda m: "lite" not in m)
+        import google_ai
         listing = "\n".join(f"{i + 1}. {p[:220]}" for i, p in enumerate(paragraphs))
         prompt = (
-            f"Video konusu: {topic}. Aşağıdaki Türkçe YouTube senaryosunun her paragrafı için, stok video sitesinde "
-            "aranacak 2 İngilizce arama cümlesi yaz. Aramalar paragrafta anlatılan şeyle ve video konusuyla DOĞRUDAN ilgili olsun "
-            "(konu futbolsa stadyum, tribün, saha, top, antrenman; bahis ise bahis fişi, ekranda oranlar; finans ise borsa ekranı). "
+            f"Video konusu: {topic}. Aşağıdaki Türkçe YouTube senaryosunun her paragrafı için, yalnızca olayın geçtiği gerçek mekân/bina/kurum için "
+            "aranacak 2 İngilizce arama cümlesi yaz. Aramalar paragrafta anlatılan yerle ve video konusuyla DOĞRUDAN ilgili olsun. "
             "Alakasız genel manzara (sokak, deniz, doğa) YAZMA. "
             "Gerçek kişi, marka ya da logo gerektiren cümle yazma. Her cümle 2-4 kelime olsun.\n\n"
             f"{listing}\n\nSadece JSON: {{\"queries\": [[\"a\",\"b\"], ...]}} (paragraf sayısı kadar liste)")
-        _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.4, max_tokens=3000)
+        data = google_ai.generate(prompt, json_out=True, temperature=0.4, max_tokens=3000, tier="flash", role="worker")
         qs = data.get("queries", [])
         out = []
         for i in range(len(paragraphs)):
             q = [x for x in (qs[i] if i < len(qs) else []) if isinstance(x, str) and x.strip()]
-            out.append(q[:2] or (random.sample(fallback, min(2, len(fallback))) if fallback else random.sample(GENERIC_QUERIES, 2)))
+            out.append(q[:2] or (fallback[:2] if fallback else []))
         return out
     except Exception as e:
         log(f"   [arama kelimeleri varsayılan] {str(e)[:100]}")
         if fallback:
             return [[fallback[(2 * i) % len(fallback)], fallback[(2 * i + 1) % len(fallback)]] for i in range(len(paragraphs))]
-        return [random.sample(GENERIC_QUERIES, 2) for _ in paragraphs]
+        return [[] for _ in paragraphs]
 
 
 KREDISIZ = os.environ.get("KREDISIZ") == "1"        # yeniden üretim: sadece kayıtlı ses/görsel, ücretli istek YOK
@@ -1066,26 +1066,20 @@ BANNED_SCENE = re.compile(r"newspaper|document|paper|book|screen|monitor|sign\b|
 
 
 def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
-    """Her paragraf için, anlatım sırasına göre cümleye bağlı İngilizce sahne tarifleri (yapay zeka görseli için).
-    counts[k] = o paragrafta kaç görsel gerekiyor (süreye göre). Önce hikâyenin kişileri için SABİT bir görünüm
-    tarifi çıkarılır ve her sahnede aynen kullanılır: böylece aynı kişi her karede aynı görünür. Başarısızsa None."""
+    """Her paragraf için anlatım sırasına göre cümleye bağlı İngilizce sahne tarifleri.
+    Önce ücretsiz işçiler (NVIDIA/OpenRouter/Cloudflare) üretir, gerekirse Patron (Gemini) devreye girer."""
     try:
-        sys.path.insert(0, HERE)
-        import script_writer as sw
-        key = os.environ.get("GEMINI_API_KEY", "").strip()
-        if not key:
-            return None
-        models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
+        import google_ai
         counts = counts or [3] * len(paragraphs)
         full = "\n".join(paragraphs)[:12000]
         cast = {}
         try:
-            _, cd = sw.generate(key, models,
+            cd = google_ai.generate(
                 f"Video konusu: {topic}. Aşağıdaki Türkçe belgesel anlatımındaki tekrar eden kişileri ve ana mekânları çıkar. "
                 "Her biri için görsel üretim yapay zekasına verilecek SABİT, kısa İngilizce görünüm tarifi yaz (yaş aralığı, yapı, saç, "
                 "kıyafet, renkler; mekân için mimari, ışık, renk). Gerçek kişinin yüzünü taklit etme, sadece genel tip. Herkes yetişkin.\n\n"
                 f"{full}\n\nSadece JSON: {{\"cast\": {{\"Türkçe ad veya rol\": \"English fixed look\"}}}}",
-                json_out=True, temperature=0.3, max_tokens=2000)
+                json_out=True, temperature=0.3, max_tokens=2000, tier="flash", role="worker")
             cast = {k: v for k, v in (cd.get("cast") or {}).items() if isinstance(v, str)}
         except Exception as e:
             log(f"   [karakter tarifi alınamadı] {str(e)[:100]}")
@@ -1130,7 +1124,7 @@ def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
                 "Ana konu her zaman karenin TAM ORTASINDA olsun, çünkü kareler Shorts için ortadan dikey kırpılıyor. "
                 "Karakterler her zaman yetişkin.\n\n"
                 f"{listing}\n\nSadece JSON: {{\"scenes\": [[\"...\", ...], ...]}} ({len(chunk)} liste)")
-            _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.5, max_tokens=8000)
+            data = google_ai.generate(prompt, json_out=True, temperature=0.5, max_tokens=8000, tier="flash", role="worker")
             sc = data.get("scenes", [])
             for j in range(len(chunk)):
                 # yazı taşıyabilecek nesne geçen sahne atılmaz (yoksa paragraf görselsiz kalıp yazılı karta düşüyordu):
@@ -1514,11 +1508,33 @@ def cf_image(prompt, orientation, dest):
     return p
 
 
+def _gemini_image(prompt, orientation, dest, style=None):
+    """Birincil görsel üretici: Google Gemini Image / Nano Banana / Imagen (GEMINI_API_KEY)."""
+    try:
+        import google_ai
+        return google_ai.generate_image(prompt, orientation=orientation, dest=dest, style=style or STYLE)
+    except Exception as e:
+        log(f"   [Gemini görsel üretim hatası] {str(e)[:120]}")
+        return None
+
+
 def _cf_image_uncached(prompt, orientation, dest):
-    """Sağlayıcı havuzu: önce ücretsiz Cloudflare ve Pollinations; ikisi de başarısız olursa SON ÇARE
-    olarak ücretli Black Forest Labs (FLUX.2 pro) ve Together devreye girer. Özel kapaklarda (model
-    parametresiyle) doğrudan _bfl_image çağrılır, bu fonksiyonu etkilemez."""
-    return _cf_flux(prompt, orientation, dest) or _pollinations_image(prompt, orientation, dest) or _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest)
+    """Görsel işçi sırası (Patron kotasını korur):
+    1) Ücretsiz Cloudflare Workers AI (FLUX işçi),
+    2) Google Gemini Görsel (faturalandırma açıksa),
+    3) BFL / Together yedekleri."""
+    res = _cf_flux(prompt, orientation, dest)
+    if res:
+        return res
+    res = _gemini_image(prompt, orientation, dest, style=STYLE)
+    if res:
+        return res
+    res = _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest)
+    if res:
+        return res
+    if os.environ.get("POLLINATIONS_YEDEK") == "1":
+        return _pollinations_image(prompt, orientation, dest)
+    return None
 
 
 def ai_clips(scenes, orientation, workdir, tag, need, stockq=None, used=None):
@@ -1641,41 +1657,86 @@ STOCK_STATE = {"n": 0}
 
 
 def stock_plan(groups, topic=""):
-    """Her cümle grubu için: söylenen şey gerçek stok videoyla birebir gösterilebiliyorsa İngilizce arama, yoksa ''."""
+    """Yalnızca olayın GERÇEKTEN geçtiği somut yer/şehir/bina/kurum anlatılıyorsa İngilizce stok araması üretir;
+    soyut kavramlar, genel sokak/ofis/insan görüntüleri için ASLA stok video araması üretmez."""
     try:
-        sys.path.insert(0, HERE)
-        import script_writer as sw
-        key = os.environ.get("GEMINI_API_KEY", "").strip()
-        if not key or not (os.environ.get("PEXELS_API_KEY", "").strip() or os.environ.get("PIXABAY_API_KEY", "").strip()):
+        import google_ai
+        key = google_ai.api_key(required=False)
+        if not key or os.environ.get("STOK_VIDEO", "0") != "1":
             return None
-        models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
+        if not (os.environ.get("PEXELS_API_KEY", "").strip() or os.environ.get("PIXABAY_API_KEY", "").strip()):
+            return None
         out = []
         for i in range(0, len(groups), 7):
             gch = groups[i:i + 7]
             listing = "\n".join(f"{j + 1}. " + " ".join(f"({chr(97 + q)}) {g[:260]}" for q, g in enumerate(gs)) for j, gs in enumerate(gch))
             prompt = (
-                f"Video konusu: {topic}. Türkçe belgesel anlatımının paragrafları cümle gruplarına (a), (b)... bölündü. "
-                "Videoda çizimlerin arasına GERÇEK stok video da koyacağız. Her grup için karar ver: o anda söylenen şey, insan yüzü "
-                "gerektirmeyen gerçek bir görüntüyle (mekân, şehir, hava, doğa, nesne, eller, araç, gece sokağı, otel koridoru, "
-                "müze salonu, altın takı, polis arabası, mahkeme binası dışı gibi) BİREBİR gösterilebiliyorsa 2-4 kelimelik İngilizce "
-                "stok video araması yaz (sinematik, gece/hava çekimi/yakın plan gibi kaliteli görüntü verecek somut kelimelerle; ör. 'atm keypad night close up', 'airport terminal night', 'dollar bills counting close up'). Belirli bir kişinin yaptığı belirli bir şey anlatılıyorsa, ya da gerçek görüntü sadece genel "
-                "bir ruh hali verecekse boş \"\" yaz. Grupların en fazla yarısını doldur; ancak gerçek görüntünün çizimden DAHA ETKİLİ olacağı yerlerde (gerçek mekân, şehir, nesne). Ofiste gülümseyen insanlar, el sıkışma, toplantı gibi klişe stok görüntü gerektiren sahnelere ASLA yazma. Ardışık iki grubu "
-                "nadiren doldur.\n\n"
-                f"{listing}\n\nSadece JSON: {{\"stock\": [[\"...\" ya da \"\", ...], ...]}} ({len(gch)} liste, her biri grup sayısı kadar)")
-            _, data = sw.generate(key, models, prompt, json_out=True, temperature=0.3, max_tokens=4000)
+                f"Video konusu: {topic}. Anlatım cümle gruplarına (a), (b)... bölündü.\n"
+                "KESİN KURAL: Yalnızca o cümlede OLAYIN GEÇTİĞİ GERÇEK BİR ŞEHİR, ÜLKE, RESMÎ BİNA veya SOMUT MEKÂN "
+                "(ör. 'Istanbul aerial skyline', 'Capitol Hill Washington exterior', 'Central Bank building exterior') "
+                "açıkça geçiyorsa 2-4 kelimelik somut İngilizce mekân araması yaz. "
+                "Soyut anlatım, para hareketi, genel ofis, sokak, yağmur, telefon, bilgisayar, el sıkışma veya genel ruh hali için "
+                "KESİNLİKLE boş \"\" bırak.\n\n"
+                f"{listing}\n\nSadece JSON: {{\"stock\": [[\"...\" ya da \"\", ...], ...]}} ({len(gch)} liste)"
+            )
+            data = google_ai.generate(prompt, json_out=True, temperature=0.2, max_tokens=3000, tier="flash")
             st = data.get("stock", [])
             for j, gs in enumerate(gch):
                 row = st[j] if j < len(st) and isinstance(st[j], list) else []
                 out.append([(row[q].strip() if q < len(row) and isinstance(row[q], str) else "") for q in range(len(gs))])
         n = sum(1 for r in out for x in r if x)
-        log(f"Gerçek görüntü planı: {n} sahne stok video")
+        log(f"Gerçek mekân stok planı: {n} sahne")
         return out
     except Exception as e:
         log(f"   [stok planı alınamadı] {str(e)[:120]}")
         return None
 
 
-SCENE_SEC = float(os.environ.get("SCENE_SEC", "7"))     # her kaç saniyede bir yeni görsel
+SCENE_SEC = float(os.environ.get("SCENE_SEC", "3.6"))     # Sadece Enes temposu: ortalama ~3.5 sn'de bir yeni görsel/kesme
+
+
+def auto_visual_callouts(paras, topic="", covered_paras=None):
+    """Şema etiketi olmayan paragraflardaki görselleri Sadece Enes tarzı hareketli mini-şema ([A] -> [B]) ile destekler.
+    Dönüş: {paragraf_indeksi: {'badge': '...', 'a': '...', 'b': '...'}}"""
+    covered_paras = set(covered_paras or ())
+    try:
+        import google_ai
+        targets = [(i, p) for i, p in enumerate(paras) if i > 0 and i not in covered_paras and len(p) >= 90]
+        # Görselleri boğmamak ama hiçbir bölümü de kuru bırakmamak için şemasız paragraflardan dengeli seçim
+        selected = targets[::2] if len(targets) > 14 else targets
+        if not selected:
+            return {}
+        lang_hint = (
+            "Write badge (1-2 words, e.g. 'KEY FACT', 'MONEY TRAIL', 'LOCATION') and node labels in crisp UPPERCASE/title English (max 3-4 words per node)."
+            if EN
+            else "Rozet (1-2 kelime: ör. 'KRİTİK DETAY', 'PARA AKIŞI', 'OLAY YERİ', 'MEKANİZMA') ve kutu metinlerini çok kısa, vurucu Türkçe yaz (kutu başına en fazla 3-4 kelime, alt satır gerekiyorsa 'Başlık: kısa detay' biçiminde)."
+        )
+        listing = "\n".join(f"[{idx}] {txt[:360]}" for idx, txt in selected[:16])
+        prompt = (
+            f"Video konusu: {topic}\n"
+            "Aşağıdaki belgesel/haber paragrafları ekranda gerçek yer/kişi veya sahne görseliyle oynarken, "
+            "görselin üst köşesine Sadece Enes tarzı hareketli bir mini-şema ([A] -> [B] sebep-sonuç / mekanizma / kritik veri kartı) bindireceğiz.\n"
+            f"{lang_hint}\n"
+            "Her paragraf için o paragrafın en vurucu somut bilgisini 2 bağlantılı kutu ('a' -> 'b') olarak özetle.\n\n"
+            f"{listing}\n\n"
+            "Sadece JSON döndür: {\"callouts\": [{\"p\": paragraf_no_int, \"badge\": \"...\", \"a\": \"...\", \"b\": \"...\"}]}"
+        )
+        data = google_ai.generate(prompt, json_out=True, temperature=0.3, max_tokens=3000, tier="flash", role="worker")
+        out = {}
+        for item in (data.get("callouts") or []):
+            try:
+                pi = int(item.get("p"))
+                a = str(item.get("a") or "").strip()
+                b = str(item.get("b") or "").strip()
+                badge = str(item.get("badge") or "").strip()
+                if a and pi >= 1:
+                    out[pi] = {"badge": badge, "a": a, "b": b}
+            except Exception:
+                continue
+        return out
+    except Exception as e:
+        log(f"   [görsel destek şemaları atlandı] {str(e)[:120]}")
+        return {}
 LAND_W = int(os.environ.get("LAND_W", "3840"))
 LAND_H = LAND_W * 9 // 16
 CREDITS = {}
@@ -2474,22 +2535,19 @@ if EN:      # Noxa: gerçekçi yapay zeka fotoğrafı yok, kapak da çizim (kiş
 
 
 def thumb_prompt(meta, paras, scenes=None):
-    """Kapak görseli için İngilizce sahne: konunun en çarpıcı, tek bakışta anlaşılan anı (Gemini), yoksa ilk sahne."""
+    """Kapak görseli için İngilizce sahne (önce ücretsiz işçiler, gerekirse Patron)."""
     title = meta.get("BAŞLIK", "")
     try:
-        sys.path.insert(0, HERE)
-        import script_writer as sw
-        key = os.environ.get("GEMINI_API_KEY", "").strip()
-        if key:
-            models = sorted(sw.model_candidates(key), key=lambda m: "lite" not in m)
-            _, d = sw.generate(key, models,
-                f"YouTube suç belgeseli: '{title}'. Kapak yazısı: '{meta.get('KAPAK', '')}'. Özet: {' '.join(paras[:4])[:1500]}\n"
-                "Bu video için tıklatan, tek bakışta konuyu anlatan bir kapak görseli tarif et (İngilizce, 25-45 kelime): konunun "
-                "simgesi olan nesne ya da an, yakın ve büyük (örnek: banka soygunu için kasadan saçılan paralar ve maskeli bir "
-                "silüet; hazine hırsızlığı için müze vitrininde parlayan altın broş ve gölgede bir el). Gerçek kişinin yüzü yok, "
-                "yazı, belge, gazete yok. Sadece JSON: {\"prompt\": \"...\"}", json_out=True, temperature=0.6, max_tokens=600)
-            if isinstance(d.get("prompt"), str) and len(d["prompt"]) > 20:
-                return d["prompt"]
+        import google_ai
+        d = google_ai.generate(
+            f"YouTube suç belgeseli: '{title}'. Kapak yazısı: '{meta.get('KAPAK', '')}'. Özet: {' '.join(paras[:4])[:1500]}\n"
+            "Bu video için tıklatan, tek bakışta konuyu anlatan bir kapak görseli tarif et (İngilizce, 25-45 kelime): konunun "
+            "simgesi olan nesne ya da an, yakın ve büyük (örnek: banka soygunu için kasadan saçılan paralar ve maskeli bir "
+            "silüet; hazine hırsızlığı için müze vitrininde parlayan altın broş ve gölgede bir el). Gerçek kişinin yüzü yok, "
+            "yazı, belge, gazete yok. Sadece JSON: {\"prompt\": \"...\"}",
+            json_out=True, temperature=0.6, max_tokens=600, tier="flash", role="worker")
+        if isinstance(d.get("prompt"), str) and len(d["prompt"]) > 20:
+            return d["prompt"]
     except Exception as e:
         log(f"   [kapak tarifi alınamadı] {str(e)[:100]}")
     if scenes and scenes[0]:
@@ -3191,7 +3249,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     pgroups = []
     for k, (a, b) in enumerate(para_idx):
         pgroups.append(sentence_groups(words_all[a:b + 1], times[a:b + 1], ptimes[k][0], ptimes[k][1],
-                                       4.0 if k < hook_n else SCENE_SEC))
+                                       2.5 if k < hook_n else SCENE_SEC))
     scene_counts = [len(g) for g in pgroups]
     skey = _gkey("\n".join(paras), scene_counts, STYLE)
     old_plan = find_old_plan(paras) if KREDISIZ else None
@@ -3206,8 +3264,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         log("Kredisiz: kayıtlı sahne planı bulunamadı")
     else:
         scenes = plan_cache("sahne", skey, lambda: ai_scene_prompts(paras, topic, scene_counts,
-                                                                  groups=[[g[0] for g in gs] for gs in pgroups])) \
-            if os.environ.get("GEMINI_API_KEY") else None
+                                                                  groups=[[g[0] for g in gs] for gs in pgroups]))
     if scenes and os.environ.get("HAVUZ"):
         scenes = reuse_pool(scenes, os.environ["HAVUZ"], int(os.environ.get("YENI_GORSEL", "6")))
     log(f"Sahne planı: {sum(scene_counts)} görsel, her biri kendi cümle grubu okunurken ekranda")
@@ -3289,12 +3346,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         ph.append({"path": it["path"], "duration": 999, "still": True, "photo": True})
                         CREDITS.setdefault(it["path"], it["credit"])
             clips = mix_clips(scenes[k] if scenes else None, queries[k], "landscape", workdir, f"{tag}{k}", d, used, search,
-                              ph, per=4.0 if tag == "h" else SCENE_SEC,
+                              ph, per=2.5 if tag == "h" else SCENE_SEC,
                               stockq=(stockq[k] if stockq and k < len(stockq) and tag != "h" else None))
-            if not clips:          # görsel üretilemediyse: yazılı kart yerine önce gerçek görüntü, sonra önceki sahne
-                clips = fetch_clips(queries[k], "landscape", workdir, used, need=max(1, round(d / 7)), search=search) \
-                    if (os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY")) else []
-                if not clips and last_ai:
+            if not clips:          # görsel üretilemediyse: alakasız stok video yerine önceki sahne ya da şık bilgi kartı
+                if last_ai:
                     clips = [dict(c) for c in last_ai[-2:]]
                 if not clips:
                     fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
@@ -3546,6 +3601,46 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     log(f"Çıkartma: {key} @{tm:.0f}s")
             except Exception as e:
                 log(f"Çıkartmalar atlandı: {str(e)[:120]}")
+            # Görsel destekleyici mini-şemalar (Sadece Enes tarzı): tam ekran şema/harita/çıkartma olmayan
+            # sahnelerde görselin üzerine 2 kutulu hareketli mekanizma/bilgi şeması bindirir (görsel boş kalmaz).
+            if os.environ.get("GORSEL_SEMA_KATMANI", "1") != "0" and hasattr(grafik, "render_visual_callout"):
+                try:
+                    diag_paras = {pi for pi, _, _, _ in diag_list}
+                    callouts = plan_cache(
+                        "katman",
+                        _gkey("\n".join(paras), sorted(diag_paras)),
+                        lambda: auto_visual_callouts(paras, topic=topic, covered_paras=diag_paras),
+                    ) or {}
+                    n_co = 0
+                    for pi_str, cdata in sorted(callouts.items(), key=lambda x: int(x[0])):
+                        pi = int(pi_str)
+                        if pi < hook_n or pi >= len(ptimes):
+                            continue
+                        t0c, t1c = ptimes[pi]
+                        dur_c = min(5.4, max(3.4, (t1c - t0c) * 0.65))
+                        if t1c - t0c < 3.6 or t0c + dur_c > vid_len - 6:
+                            continue
+                        start_c = t0c + 0.45
+                        if any(a - 0.8 <= start_c <= b + 0.8 or a - 0.8 <= start_c + dur_c <= b + 0.8 for a, b in spans):
+                            continue
+                        gp = os.path.join(workdir, "grafik", f"katman{n_co}.mov")
+                        os.makedirs(os.path.dirname(gp), exist_ok=True)
+                        grafik.render_visual_callout(
+                            cdata.get("badge", ""),
+                            cdata.get("a", ""),
+                            cdata.get("b", ""),
+                            dur_c,
+                            1920,
+                            1080,
+                            gp,
+                            side="left" if n_co % 2 == 0 else "right",
+                        )
+                        sema_clips.append((gp, vmap(start_c)))
+                        spans.append((start_c, start_c + dur_c))
+                        n_co += 1
+                        log(f"Görsel destek şeması: [{cdata.get('badge', '')}] {cdata.get('a', '')} -> {cdata.get('b', '')} @{start_c:.0f}s")
+                except Exception as e:
+                    log(f"Görsel destek şemaları atlandı: {str(e)[:120]}")
             gev = [(k, vmap(t), d) for k, t, d in grafik.detect(disp_words, disp_times)
                    if t >= t_hook + 1.0 and not any(a - 2 <= t <= b + 2 for a, b in spans)]
             gclips = sema_clips + grafik.build(gev, 1920, 1080, os.path.join(workdir, "grafik"))
@@ -3619,7 +3714,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         if os.path.exists(tc):
             shutil.copy(tc, tp)
         elif not KREDISIZ:
-            tp = _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088), model=BFL_MODEL)
+            tp = _gemini_image(tq, "landscape", tp, style=THUMB_STYLE) or _bfl_image(tq, "landscape", tp, style=THUMB_STYLE, size=(1920, 1088), model=BFL_MODEL)
             if tp:
                 shutil.copy(tp, tc)
         if tp:

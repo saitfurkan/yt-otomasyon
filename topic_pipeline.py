@@ -454,17 +454,30 @@ def git(*args):
 
 
 def git_push_retry(tries=5):
-    """14 Aralık: mobcog/noxa aynı anda ya da Claude'un elle push'uyla çakışırsa (non-fast-forward),
-    sessizce pull --rebase + tekrar push dener; böylece üretilen konu/senaryo kaybolmaz."""
+    """Çakışma durumunda pull --rebase + tekrar push dener; üretilen konu listesi kaybolmaz."""
     for i in range(tries):
-        try:
-            git("push", "origin", "main")
+        push = subprocess.run(
+            ["git", "push", "origin", "main"],
+            cwd=HERE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        if push.returncode == 0:
             return
-        except subprocess.CalledProcessError:
-            if i == tries - 1:
-                raise
-            subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True, cwd=HERE)
-            time.sleep(3)
+        print(f"[git_push_retry] push reddedildi ({i + 1}/{tries}), pull --rebase deneniyor...")
+        reb = subprocess.run(
+            ["git", "pull", "--rebase", "origin", "main"],
+            cwd=HERE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        if reb.returncode != 0:
+            subprocess.run(["git", "rebase", "--abort"], cwd=HERE)
+            subprocess.run(["git", "pull", "--no-rebase", "origin", "main"], cwd=HERE)
+        time.sleep(2)
+    git("push", "origin", "main")
 
 
 def run_mobcog(demo=False):
@@ -534,7 +547,7 @@ def run_mobcog(demo=False):
     r = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE)
     if r.returncode == 0:
         return
-    git("commit", "-m", "Konu önerileri (NVIDIA, otomatik)\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>")
+    git("commit", "-m", "Konu önerileri (Gemini, otomatik)")
     git_push_retry()
     rel = os.path.relpath(out_path, HERE)
     subprocess.run(["gh", "api", "-X", "POST",
@@ -606,7 +619,7 @@ def run_noxa(demo=False):
     r = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE)
     if r.returncode == 0:
         return
-    git("commit", "-m", "Noxa konu önerileri (NVIDIA, otomatik)\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>")
+    git("commit", "-m", "Noxa konu önerileri (Gemini, otomatik)")
     git_push_retry()
     rel = os.path.relpath(out_path, HERE)
     subprocess.run(["gh", "api", "-X", "POST",

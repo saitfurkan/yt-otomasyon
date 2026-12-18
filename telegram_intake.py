@@ -23,9 +23,18 @@ WORK = os.path.join(HERE, "_work")
 
 
 def tg(method, **params):
+    import time
     data = urllib.parse.urlencode(params).encode()
-    with urllib.request.urlopen(urllib.request.Request(f"{API}/{method}", data=data), timeout=60) as r:
-        return json.load(r)["result"]
+    last_err = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{API}/{method}", data=data), timeout=60) as r:
+                return json.load(r)["result"]
+        except Exception as e:
+            last_err = e
+            if attempt < 3:
+                time.sleep(2 * (attempt + 1))
+    raise last_err
 
 
 SES = os.path.join(HERE, ".ses")

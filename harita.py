@@ -8,7 +8,10 @@ import os
 import re
 import subprocess
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+except ImportError:
+    Image = ImageDraw = ImageFilter = ImageFont = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, "assets", "harita")

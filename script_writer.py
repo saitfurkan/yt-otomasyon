@@ -439,6 +439,13 @@ def http(method, url, key, payload=None, timeout=300):
 
 
 def model_candidates(key):
+    try:
+        import google_ai
+        cands = google_ai.text_models(key, tier="flash")
+        if cands:
+            return cands
+    except Exception:
+        pass
     forced = os.environ.get("GEMINI_MODEL", "").strip()
     if forced:
         return [forced]

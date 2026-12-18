@@ -20,7 +20,15 @@ PICK = re.compile(r"^\s*/?(?:konu\s*)?([1-9])\s*[.)]?\s*(?:numara|nolu|no)?\s*$"
 
 def tg(method, **p):
     data = urllib.parse.urlencode(p).encode()
-    return json.load(urllib.request.urlopen(f"{API}/{method}", data=data, timeout=30))
+    last_err = None
+    for attempt in range(4):
+        try:
+            return json.load(urllib.request.urlopen(f"{API}/{method}", data=data, timeout=30))
+        except Exception as e:
+            last_err = e
+            if attempt < 3:
+                time.sleep(2 * (attempt + 1))
+    raise last_err
 
 
 def say(cid, text):

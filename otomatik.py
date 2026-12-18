@@ -10,10 +10,27 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kanal                      # önce kanal: ses/YouTube anahtarlarını ve görsel stilini ayarlar
+import google_ai
+import google_tts as gt
 import elevenlabs_tts as et
 import yonetmen
 import telegram_intake as ti
 import video_pipeline as vp
+
+
+def use_gemini_tts():
+    """GEMINI_VOICE_ID / GEMINI_VOICE_KEY tanımlıysa veya TTS_SAGLAYICI=gemini seçildiyse Google TTS kullanır."""
+    google_ai.load_dotenv()
+    prov = os.environ.get("TTS_SAGLAYICI", "").strip().lower()
+    if prov == "gemini":
+        return True
+    if prov == "elevenlabs":
+        return False
+    return gt.is_cloned_voice()
+
+
+def active_tts():
+    return gt if use_gemini_tts() else et
 
 
 def pick(left=None):
@@ -43,8 +60,10 @@ def pick(left=None):
 
 
 def voice_key(paras):
-    """Aynı senaryo + aynı ses ayarı = aynı anahtar. Bu anahtarla kayıtlı ses varsa ElevenLabs'e hiç istek gitmez."""
-    raw = f"{et.MODEL}|{et.SPEED}|{et.VERSION}|" + "\n".join(paras)
+    """Aynı senaryo + aynı ses ayarı = aynı anahtar. Bu anahtarla kayıtlı ses varsa tekrar istek gitmez."""
+    tts = active_tts()
+    extra = gt.active_voice() if tts is gt else ""
+    raw = f"{tts.MODEL}|{tts.SPEED}|{tts.VERSION}|{extra}|" + "\n".join(paras)
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
 
@@ -91,7 +110,12 @@ def main():
     cidf = os.path.join(HERE, ".chat", "id")
     chat = open(cidf).read().strip() if os.path.exists(cidf) else None
     say = (lambda t: ti.say(chat, kanal.ETIKET + t)) if chat else print
-    onceden_kredi = et.credits_left() if os.environ.get("KREDISIZ") != "1" and os.environ.get("SES_YENILE") != "1" else None
+    use_gtts = use_gemini_tts()
+    onceden_kredi = (
+        None
+        if (use_gtts or os.environ.get("KREDISIZ") == "1" or os.environ.get("SES_YENILE") == "1")
+        else et.credits_left()
+    )
     sid = pick(onceden_kredi)
     if not sid:
         print("Üretilecek yeni senaryo yok.")
@@ -116,29 +140,36 @@ def main():
         say(f"'{meta.get('BAŞLIK', sid)}' için kayıtlı ses bulunamadı. Kredisiz yeniden üretim istendiği için durdum, kredi harcanmadı.")
         return
     else:
-        left = onceden_kredi
-        if left is not None and left < need:
-            # pick() zaten kalan krediye sığan bir senaryo aramıştı; buraya düştüysek hiçbiri sığmadı demektir.
-            say(f"Sıradaki hiçbir senaryo kalan ElevenLabs kredisine ({left} karakter) sığmıyor "
-                f"(en küçüğü '{meta.get('BAŞLIK', sid)}' için {need} karakter lazım). "
-                "Üretmedim, ücretsiz sese düşmedim. Yeni API key ekleyince otomatik devam eder.")
-            return
-        # yönetmen: her cümleye anlamına göre duygu talimatı + konuya uygun müzik havası
         tts_paras, mood = yonetmen.direct(paras, meta.get("BAŞLIK", ""))
         os.environ["MUZIK_MODU"] = mood
-        try:
-            files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
-        except Exception as e:
-            if "quota" in str(e).lower() or "HTTP 401" in str(e):
-                say(f"'{meta.get('BAŞLIK', sid)}' videosu için ElevenLabs kredisi bitti ya da API key geçersiz ({str(e)[:200]}). "
-                    "Üretmedim, ücretsiz sese düşmedim. Yeni API key ekleyince otomatik devam eder.")
-            else:
-                say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
-            return
-        save_voice(paras, files, mood)
-        print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
-        if et.NOTE["msg"]:
-            say(et.NOTE["msg"])
+        if use_gtts:
+            try:
+                files, used = gt.synth_all(paras, ti.WORK)
+            except Exception as e:
+                say(f"Google Gemini seslendirmesi üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
+                return
+            save_voice(paras, files, mood)
+            print(f"Google Gemini ses hazır ({gt.active_voice()}): {len(files)} parça, {used} karakter")
+        else:
+            left = onceden_kredi
+            if left is not None and left < need:
+                say(f"Sıradaki hiçbir senaryo kalan ElevenLabs kredisine ({left} karakter) sığmıyor "
+                    f"(en küçüğü '{meta.get('BAŞLIK', sid)}' için {need} karakter lazım). "
+                    "Google klon sesine geçmek için GEMINI_VOICE_ID veya TTS_SAGLAYICI=gemini tanımlayabilirsin.")
+                return
+            try:
+                files, used = et.synth_all(tts_paras, ti.WORK)   # tonlama paragraflar arasında kopmaz
+            except Exception as e:
+                if "quota" in str(e).lower() or "HTTP 401" in str(e):
+                    say(f"'{meta.get('BAŞLIK', sid)}' videosu için ElevenLabs kredisi bitti ya da API key geçersiz ({str(e)[:200]}). "
+                        "Google klon sesine geçmek için GEMINI_VOICE_ID ekleyebilirsin.")
+                else:
+                    say(f"Ses üretilemedi, video yapılmadı ({sid}): {str(e)[:300]}")
+                return
+            save_voice(paras, files, mood)
+            print(f"ses hazır: {len(files)} parça, {used} karakter harcandı")
+            if et.NOTE["msg"]:
+                say(et.NOTE["msg"])
     ident = os.path.join(HERE, "assets", "ident.wav")
     out = os.path.join(ti.WORK, "out")
     say(f"'{meta.get('BAŞLIK', sid)}' hazırlanıyor (klon ses, {used} kredi). Yaklaşık 1,5 saat sürer.")

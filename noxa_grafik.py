@@ -13,7 +13,10 @@ import os
 import random
 import subprocess
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+try:
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+except ImportError:
+    Image = ImageDraw = ImageFilter = ImageFont = ImageOps = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FD = os.path.join(HERE, "fonts")
