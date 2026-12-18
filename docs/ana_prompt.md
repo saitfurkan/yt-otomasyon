@@ -42,8 +42,8 @@ Kullanıcı konu seçtiğinde ilk olarak bu modülü çalıştır ve sadece meti
    * **Intro (3 sn):** Seslendirme yok. `[MOB&COG 3 SN PREMIUM INTRO]` notu.
    * **Ana Hikâye:** Tarih, yer ve atmosferle giriş yap; sistemin kuruluşunu, para/güç ağlarını ve çöküşünü merak kancalarıyla birbirine bağla.
    * **Orta Çağrı (4. Dakika civarı):** Akışı bozmadan tek cümle: *"Buraya kadar geldiyseniz abone olup beğenirseniz destek olmuş olursunuz."* (Sona abone çağrısı kesinlikle konmaz).
-   * **Kapanış:** Hikâyenin içinden vurucu, gerçekçi tek bir son cümle. Ardından `[2 SN SESSİZLİK + SİYAH EKRANDA YAVAŞÇA BELİREN MOB&COG LOGOSU]`.
-6. **Ses Ayrımı Etiketleri:** Ana anlatıcı cümlelerinin başına `[KLON SES - Hız 0.8 - Duygu: ...]` yaz. Başka kişilerin mesaj, ifade veya tehdit alıntılarının başına `[ANONİM KALIN SES]` yaz.
+   * **Kapanış:** Hikâyenin içinden vurucu, gerçekçi tek bir son cümle. (Sona sahne veya ses etiketi YAZMA; 2 sn sessizlik ve siyahtan beliren MOB&COG logosunu video sistemi kendisi otomatik ekler).
+6. **Ses ve Kurgu Etiketi Kuralı (KRİTİK):** `## OKUMA METNİ` içine `[KLON SES...]`, `[ANONİM KALIN SES]` veya `[2 SN SESSİZLİK...]` gibi ses/sahne etiketleri **ASLA YAZILMAZ** (yazılırsa seslendirici yüksek sesle okur!). Başka kişilerin sözlerini/alıntılarını sadece `"çift tırnak"` içinde yaz (sistem çift tırnak içini otomatik farklı sese çevirir). `## OKUMA METNİ` içinde yalnızca `[duraklama]` ve şema çizim etiketleri (`[ŞEMA: ...]`, `[KARŞILAŞTIR: ...]`, `[BAĞ: ...]`, `[HARİTA: ...]`, `[BELGE: ...]`, `[ZAMAN: ...]`, `[İFADE: ...]`, `[BÖLÜM: ...]`) bulunabilir. Ses tipi etiketleri (`[KLON SES...]`, `[ANONİM KALIN SES]`) yalnızca aşağıdaki `## KURGU TABLOSU` sütununda yer alır.
 
 ---
 
