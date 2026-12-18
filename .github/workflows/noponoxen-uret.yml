@@ -1,4 +1,4 @@
-name: noponoxen klip üret (ücretsiz Nemotron)
+name: noponoxen klip üret (Google Gemini)
 
 on:
   push:
@@ -13,8 +13,7 @@ permissions:
   actions: write
 
 concurrency:
-  # run-pipeline.yml ile aynı grup: bkz. oradaki açıklama (merkezi NVIDIA hız koruması).
-  group: nvidia-api-global
+  group: gemini-api-global
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +33,11 @@ jobs:
         run: python noponoxen/klip_uret.py
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           WHISPER_MODEL: base.en
       - name: Kaydet ve yüklemeyi tetikle
         env:

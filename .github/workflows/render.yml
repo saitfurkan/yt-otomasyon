@@ -40,12 +40,21 @@ jobs:
         id: probe
         run: |
           python - <<'PY'
-          import json, os, urllib.request
+          import json, os, time, urllib.request
           import re
           t = os.environ["TELEGRAM_BOT_TOKEN"].strip()
           print("token uzunlugu:", len(t), "bicim dogru:", bool(re.fullmatch(r"\d{6,}:[A-Za-z0-9_-]{30,}", t)))
-          r = json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{t}/getUpdates?timeout=0"))
-          ms = [u["message"] for u in r["result"] if "message" in u]
+          r = {"result": []}
+          for i in range(4):
+              try:
+                  r = json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{t}/getUpdates?timeout=0", timeout=30))
+                  break
+              except Exception as e:
+                  if i == 3:
+                      print("Telegram getUpdates gecici hatasi, bu tur atlaniyor:", e)
+                  else:
+                      time.sleep(2 * (i + 1))
+          ms = [u["message"] for u in r.get("result", []) if "message" in u]
           go = any((m.get("text") or "").lower().startswith(("/bitti", "/senaryo", "/tekrar")) or (m.get("text") or "").strip().lower().lstrip("/") in ("ident", "ıdent") or "ident" in (m.get("caption") or "").lower() for m in ms)
           open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'1' if go else '0'}\n")
           PY
@@ -77,7 +86,8 @@ jobs:
       - name: Araclari kur
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install -U faster-whisper pillow av
+          pip install -U faster-whisper pillow av numpy opencv-python-headless
+          pip install "rembg[cpu]" || echo "arka plan silici kurulamadı"
       - name: Uret ve yukle
         run: python telegram_intake.py
         env:
@@ -87,6 +97,8 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
           BFL_API_KEY: ${{ secrets.BFL_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

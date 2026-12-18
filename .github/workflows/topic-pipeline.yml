@@ -1,4 +1,4 @@
-name: Konu önerileri (ücretsiz Nemotron)
+name: Konu önerileri (Google Gemini)
 
 on:
   schedule:
@@ -12,8 +12,7 @@ permissions:
   actions: write
 
 concurrency:
-  # Senaryo pipeline'ı ile aynı grupta: NVIDIA'nın hız sınırına birlikte takılmasınlar.
-  group: nvidia-api-global
+  group: gemini-api-global
   cancel-in-progress: false
 
 jobs:
@@ -33,4 +32,9 @@ jobs:
         run: python topic_pipeline.py
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
