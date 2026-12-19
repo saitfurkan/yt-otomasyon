@@ -480,7 +480,7 @@ def generate_and_check(system, user, out_path, previous=None, problems=None, kan
     return content, ok, problems
 
 
-GORSEL_BEKLEME_SAAT = 5  # Furkan onayı (9 Aralık): karakter/görsel listesi gönderilir, bu kadar
+GORSEL_BEKLEME_SAAT = 0  # Bekleme kapalı: senaryo biter bitmez video üretimi hemen başlar
 # saat içinde gerçek foto gelirse video onunla, gelmezse eski usul (AI/stok) ile üretilir.
 
 
