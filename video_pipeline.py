@@ -3077,7 +3077,7 @@ def short_has_voice(path, transcribe_fn=None):
         return True
 
 
-def pick_shorts(paras, para_times, hook_n, count=3, lo=45.0, hi=60.0):   # ana prompt: 45-60 sn
+def pick_shorts(paras, para_times, hook_n, count=3, lo=35.0, hi=55.0):   # Viral Shorts: 35-55 sn en vurucu kesitler
     """(başlangıç_paragraf, bitiş_paragraf) pencereleri: kanca ile başlayan 1, sonra 'bence/derim' yoğun yerler."""
     wins = []
     # 1) kanca penceresi
