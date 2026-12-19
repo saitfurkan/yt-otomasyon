@@ -1,0 +1,62 @@
+[
+ {
+  "ad": "Mehmet K.",
+  "takma_ad": "Aday",
+  "rol": "Ana Protagonist",
+  "iliski": "Suç lideri",
+  "onem": "Eski bankacı, finansal yapıyı tasarlayan kişi",
+  "yas_tahmini": 42,
+  "gorsel_kaynagi": "Tokat Cumhuriyet Başsavcılığı",
+  "dogrulama": "doğrulanmış"
+ },
+ {
+  "ad": "Mert Y.",
+  "takma_ad": "",
+  "rol": "Suç ortağı",
+  "iliski": "Yazılım sorumlusu",
+  "onem": "Örgütün yazılım mimarı",
+  "yas_tahmini": 28,
+  "gorsel_kaynagi": "Tokat Cumhuriyet Başsavcılığı",
+  "dogrulama": "doğrulanmış"
+ },
+ {
+  "ad": "Hasan D.",
+  "takma_ad": "",
+  "rol": "Suç ortağı",
+  "iliski": "Banka şube müdürü",
+  "onem": "Banka işlemlerini kolaylaştıran kişi",
+  "yas_tahmini": 54,
+  "gorsel_kaynagi": "Tokat Cumhuriyet Başsavcılığı",
+  "dogrulama": "doğrulanmış"
+ },
+ {
+  "ad": "Emre T.",
+  "takma_ad": "",
+  "rol": "Suç ortağı",
+  "iliski": "Kripto yöneticisi",
+  "onem": "Kripto para işlemlerini yöneten kişi",
+  "yas_tahmini": 31,
+  "gorsel_kaynagi": "Tokat Cumhuriyet Başsavcılığı",
+  "dogrulama": "doğrulanmış"
+ },
+ {
+  "ad": "Ali Yerlikaya",
+  "takma_ad": "",
+  "rol": "Görevli",
+  "iliski": "İçişleri Bakanı",
+  "onem": "Operasyonun üst düzey yetkilisi",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "T.C. İçişleri Bakanlığı Resmî Sitesi",
+  "dogrulama": "doğrulanmış"
+ },
+ {
+  "ad": "Akın Gürlek",
+  "takma_ad": "",
+  "rol": "Görevli",
+  "iliski": "Adalet Bakanı",
+  "onem": "Operasyonun üst düzey yetkilisi",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "T.C. Adalet Bakanlığı Resmî Sitesi",
+  "dogrulama": "doğrulanmış"
+ }
+]
