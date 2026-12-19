@@ -105,10 +105,17 @@
    "var": 2,
    "v0": 3279,
    "t": "2026-12-19T04:58:49Z",
-   "end": null
+   "end": 3287,
+   "gain": 8
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "7e762b471e784699f9d34dfc8c11dc24|YENİ PARTİ ANKETTE AKP'Yİ GEÇTİ: ERDOĞAN 2028'E RAKİPSİZ Mİ?"
+ "a_sig": "7e762b471e784699f9d34dfc8c11dc24|YENİ PARTİ ANKETTE AKP'Yİ GEÇTİ: ERDOĞAN 2028'E RAKİPSİZ Mİ?",
+ "winner": 1,
+ "avg": [
+  307.0,
+  369.25,
+  79.5
+ ]
 }
