@@ -73,14 +73,16 @@ def check(path, kanal, topic_title, history_path=None, keep_last_topic=COMPARE_L
     if hist and hist[-1].get("kinds") == kinds:
         problems.append(f"sahne-işaret dizilimi son videoyla ({hist[-1].get('senaryo')}) birebir aynı")
 
-    # 3) Konu/tema tekrarı (son N video başlığıyla)
+    # 3) Konu/tema tekrarı (son N video başlığıyla — yalnızca gerçekten aynı olaysa reddet)
     try:
-        import topic_picker as tp
         this_tok = set(_title_tokens(topic_title))
         for h in hist[-keep_last_topic:]:
-            if tp.same_story(this_tok, set(h.get("title_tokens") or [])):
-                problems.append(f"konu teması son videolardan biriyle ({h.get('senaryo')}) çok benziyor")
-                break
+            prev_tok = set(h.get("title_tokens") or [])
+            if this_tok and prev_tok:
+                overlap = len(this_tok & prev_tok) / max(1, min(len(this_tok), len(prev_tok)))
+                if overlap >= 0.45:
+                    problems.append(f"konu teması son videolardan biriyle ({h.get('senaryo')}) çok benziyor")
+                    break
     except Exception as e:
         problems.append(f"konu tekrarı kontrolü yapılamadı: {e}")
 

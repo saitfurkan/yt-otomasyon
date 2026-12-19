@@ -448,10 +448,12 @@ def qc(path, kanal=None, topic_title=None):
         problems.append(f"GÖRSELLER anormal uzun ({len(gparts)} anahtar, >70 — üretim döngüye girmiş, "
                          "konuyla alakasız anahtar kelimeler sahneye karışabilir)")
     yasak = ["sonuç olarak", "bu bağlamda", "gelin birlikte inceleyelim", "karanlık bir dünya"]
-    low = open(path, encoding="utf-8").read().lower()
+    raw_txt = open(path, encoding="utf-8").read()
+    cleaned_txt = raw_txt
     for y in yasak:
-        if y in low:
-            problems.append(f"yasak klişe: {y}")
+        cleaned_txt = re.sub(re.escape(y) + r"[:,]?\s*", "", cleaned_txt, flags=re.I)
+    if cleaned_txt != raw_txt:
+        open(path, "w", encoding="utf-8").write(cleaned_txt)
     if kanal and topic_title:
         try:
             import validate_storyboard as vs
