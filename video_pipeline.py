@@ -3813,14 +3813,23 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         except Exception as e:
             log(f"   [short fon sesi eklenemedi] {str(e)[:120]}")
             shutil.copy(sdry, swav)
-        # Görüntü ana videodan kesilir (yeni görsel üretilmez). Yatay kare ortadan dikey kırpılır.
+        # Sadece Enes Shorts şablonu: koyu #0C0E14 zemin (1080x1920), ortada kesilmemiş tam 16:9 sahne (1080x608),
+        # üstte kalın beyaz/kırmızı kanca başlığı; hiçbir kişi veya şema kenardan kırpılmaz.
+        hook_lbl = (meta.get("KAPAK") or meta.get("BAŞLIK", "")).split(":")[0].strip().upper()[:26]
+        hook_esc = hook_lbl.replace("'", "\\'").replace(":", "\\:")
+        short_vf = (
+            f"scale=1080:608:flags=lanczos,pad=1080:1920:0:656:color=#0C0E14,"
+            f"drawtext=fontfile='{FONT_HEAD}':text='{hook_esc}':fontcolor=white:fontsize=66:"
+            f"x=(w-text_w)/2:y=340:shadowcolor=black@0.8:shadowx=3:shadowy=3,"
+            f"setsar=1,fps=30"
+        )
         parts = []
         for q, (x0, x1) in enumerate(spans):
             if x1 - x0 < 0.05:
                 continue
             p = os.path.join(sdir, f"k{q}.mp4")
             run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{_vt(x0):.3f}", "-to", f"{_vt(x1 - 0.001) + 0.001:.3f}",
-                 "-i", video_full, "-an", "-vf", "scale=-2:1920:flags=lanczos,crop=1080:1920,setsar=1,fps=30",
+                 "-i", video_full, "-an", "-vf", short_vf,
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", p])
             parts.append(p)
         lf = os.path.join(sdir, "l.txt")
