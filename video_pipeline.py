@@ -2547,17 +2547,23 @@ if EN:      # Noxa: gerçekçi yapay zeka fotoğrafı yok, kapak da çizim (kiş
 
 
 def thumb_prompt(meta, paras, scenes=None):
-    """Kapak görseli için İngilizce sahne (önce ücretsiz işçiler, gerekirse Patron)."""
+    """Kapak görseli için İngilizce sahne: Sadece Enes'in 4 farklı kapak kompozisyonundan birini dönüşümlü seçer."""
     title = meta.get("BAŞLIK", "")
+    styles = [
+        "split-screen dramatic composition: cold steel-blue left side vs deep crimson-red right side, intense confrontation mood, dark vignette",
+        "minimalist bright off-white / light grey studio background, clean editorial contrast, dramatic subject on the right half",
+        "dark investigative newsroom / crime board background, blurred documents and red connecting string behind a sharp foreground object",
+        "cinematic low-key night scene, high contrast dramatic rim light, symbolic object huge in foreground, dark moody atmosphere",
+    ]
+    chosen = styles[sum(map(ord, title)) % len(styles)]
     try:
         import google_ai
         d = google_ai.generate(
-            f"YouTube suç belgeseli: '{title}'. Kapak yazısı: '{meta.get('KAPAK', '')}'. Özet: {' '.join(paras[:4])[:1500]}\n"
+            f"YouTube suç/gündem belgeseli: '{title}'. Kapak yazısı: '{meta.get('KAPAK', '')}'. Özet: {' '.join(paras[:4])[:1500]}\n"
+            f"Seçilen kapak kompozisyonu: {chosen}.\n"
             "Bu video için tıklatan, tek bakışta konuyu anlatan bir kapak görseli tarif et (İngilizce, 25-45 kelime): konunun "
-            "simgesi olan nesne ya da an, yakın ve büyük (örnek: banka soygunu için kasadan saçılan paralar ve maskeli bir "
-            "silüet; hazine hırsızlığı için müze vitrininde parlayan altın broş ve gölgede bir el). Gerçek kişinin yüzü yok, "
-            "yazı, belge, gazete yok. Sadece JSON: {\"prompt\": \"...\"}",
-            json_out=True, temperature=0.6, max_tokens=600, tier="flash", role="worker")
+            "simgesi olan nesne ya da an, yakın ve büyük. Gerçek kişinin yüzü yok, yazı, belge, gazete yok. Sadece JSON: {\"prompt\": \"...\"}",
+            json_out=True, temperature=0.7, max_tokens=600, tier="flash", role="worker")
         if isinstance(d.get("prompt"), str) and len(d["prompt"]) > 20:
             return d["prompt"]
     except Exception as e:
