@@ -1055,9 +1055,9 @@ OLD_STYLE = ("cinematic photograph, photorealistic, shot on 35mm, dramatic low-k
              "shadows, rich but natural colors, shallow depth of field, fine film grain, documentary realism, no text, no letters, "
              "no numbers, no logos, no signature")
 STYLE = os.environ.get("GORSEL_STIL") or (
-    "cinematic photograph, photorealistic, shot on 35mm, dramatic low-key lighting with warm practical lights and deep "
-    "shadows, rich but natural colors, shallow depth of field, fine film grain, documentary realism, no text, no letters, "
-    "no numbers, no logos, no signature, highly detailed, sharp textures, 4k quality")          # kapaktaki gerçekçi sinematik stil (eski: çizgi roman noir)
+    "cinematic investigative documentary still, low-key dark anthracite shadows, cold steel-blue and warm amber rim light, "
+    "subtle crimson accent, desaturated realistic film grain, 35mm lens, shallow depth of field, high contrast, "
+    "140journos documentary aesthetic, no text, no letters, no numbers, no logos, no signature, 4k quality")
 AI_STATE = {"used": 0, "dead": False}
 
 
