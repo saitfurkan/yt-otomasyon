@@ -557,6 +557,9 @@ def run_mobcog(demo=False):
 
 
 def run_noxa(demo=False):
+    if not demo and datetime.now(timezone.utc).weekday() not in (1, 3, 5):
+        print("[noxa] bugün yayın günü değil (2 günde 1: Salı/Perşembe/Cumartesi), atlanıyor.")
+        return
     cfg = CHANNELS["noxa"]
     if not guard(cfg, "noxa"):
         return
