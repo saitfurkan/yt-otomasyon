@@ -1,0 +1,5 @@
+# Türkiye - **TOKAT'TA 2,6 MİLYAR LİRA KRİPTO AKINTISI: 30 KİŞİ TUTUKLANDI, 213 SİTE KAPATILDI**: Bodrum/Muğla operasyonundan (900 milyon TL) çok daha büyük bir yapı Tokat'ta çökertildi; şüpheli banka ve kripto hesaplarında 2,6 milyar lira para hareketi, yolsuzluğun "beyaz yakalı" finansal mühendisliğini kanıtlıyor. Klasik kumarhane örgütlerinin nasıl kripto borsaları ve banka kanallarıyla beyazlatıldığını ve bu paranın sisteme nasıl girdiğini anlatan devasa bir kara para aklama laboratuvarı.
+
+Tokat merkezli operasyonda 2,6 milyar TL'lik şüpheli banka ve kripto para hareketi tespit edilerek 30 kişi tutuklandı, 213 site kapatıldı.
+
+Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini `medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.
