@@ -1518,15 +1518,27 @@ def _gemini_image(prompt, orientation, dest, style=None):
         return None
 
 
+def _nvidia_nim_image(prompt, orientation, dest, style=None):
+    try:
+        import nvidia_llm
+        return nvidia_llm.generate_image(prompt, orientation=orientation, dest=dest, style=style or STYLE)
+    except Exception:
+        return None
+
+
 def _cf_image_uncached(prompt, orientation, dest):
-    """Görsel işçi sırası (Patron kotasını korur):
-    1) Ücretsiz Cloudflare Workers AI (FLUX işçi),
-    2) Google Gemini Görsel (faturalandırma açıksa),
-    3) BFL / Together yedekleri."""
-    res = _cf_flux(prompt, orientation, dest)
+    """Görsel üretim sırası (Gemini birincil + diğerleri destek):
+    1) Google Gemini Görsel Üretimi (Nano Banana / Imagen),
+    2) NVIDIA NIM Cloud API (flux.1-schnell / flux.1-dev),
+    3) Cloudflare Workers AI (FLUX),
+    4) BFL / Together yedekleri."""
+    res = _gemini_image(prompt, orientation, dest, style=STYLE)
     if res:
         return res
-    res = _gemini_image(prompt, orientation, dest, style=STYLE)
+    res = _nvidia_nim_image(prompt, orientation, dest, style=STYLE)
+    if res:
+        return res
+    res = _cf_flux(prompt, orientation, dest)
     if res:
         return res
     res = _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest)
@@ -1652,7 +1664,7 @@ def fetch_stock_pixabay(query, orientation, workdir, used):
     return None
 
 
-STOCK_MAX = int(os.environ.get("STOK_MAX", "0"))   # Furkan: ücretsiz stok videolar iş görmüyor; yerine gerçek olay fotoğrafı (Commons) + olaya özel görsel
+STOCK_MAX = int(os.environ.get("STOK_MAX", "3"))   # Çok az stok: video başına en fazla 3 gerçek yer/kurum karesi, geri kalanı AI + 3D parallax + şema
 STOCK_STATE = {"n": 0}
 
 
