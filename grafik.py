@@ -1253,39 +1253,30 @@ def render_visual_callout(badge, step_a, step_b, dur, W, H, out, side="left"):
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
 
-        # 1) Editoryal kırmızı köşe kadraj çizgileri (görsele haber/dosya çerçevesi hissi katar)
-        arm_w = int(110 * k * _ease(t / 0.45))
-        arm_h = int(72 * k * _ease(t / 0.45))
-        m = int(42 * k)
-        if arm_w > 4 and A > 10:
-            col_br = RED + (int(A * 0.85),)
-            lw = max(2, int(4 * k))
-            d.line([(m, m), (m + arm_w, m)], fill=col_br, width=lw)
-            d.line([(m, m), (m, m + arm_h)], fill=col_br, width=lw)
-            d.line([(W - m, m), (W - m - arm_w, m)], fill=col_br, width=lw)
-            d.line([(W - m, m), (W - m, m + arm_h)], fill=col_br, width=lw)
-
-        # 2) Kategori rozeti
+        # 1) Modern ince cam çerçeve (köşe çizgileri kaldırıldı)
+        # 2) Sade kategori etiketi
         if A > 10:
             d.rounded_rectangle(
-                [bx0, by0, bx0 + badge_w, by0 + int(38 * k)],
-                radius=int(6 * k),
-                fill=RED + (int(A * 0.94),),
+                [bx0, by0, bx0 + badge_w, by0 + int(34 * k)],
+                radius=int(8 * k),
+                fill=(20, 22, 28, int(A * 0.85)),
+                outline=RED + (int(A * 0.85),),
+                width=max(1, int(2 * k)),
             )
-            d.text((bx0 + badge_w / 2, by0 + int(19 * k)), badge_txt, font=fb_badge, fill=CREAM + (A,), anchor="mm")
+            d.text((bx0 + badge_w / 2, by0 + int(17 * k)), badge_txt, font=fb_badge, fill=CREAM + (A,), anchor="mm")
 
-        # 3) İlk düğüm kutusu
+        # 3) İlk düğüm kutusu (modern koyu cam)
         p1 = _ease((t - 0.12) / 0.35) * vis
         if p1 > 0:
-            s1 = 0.90 + 0.10 * p1
+            s1 = 0.92 + 0.08 * p1
             a1 = int(255 * p1)
             w1, h1 = bw * s1, bh * s1
             d.rounded_rectangle(
                 [c1x - w1 / 2, cy - h1 / 2, c1x + w1 / 2, cy + h1 / 2],
-                radius=int(12 * k),
-                fill=(14, 15, 20, int(a1 * 0.88)),
-                outline=CREAM + (int(a1 * 0.9),),
-                width=max(2, int(3 * k)),
+                radius=int(16 * k),
+                fill=(12, 14, 20, int(a1 * 0.78)),
+                outline=(220, 225, 235, int(a1 * 0.35)),
+                width=max(1, int(2 * k)),
             )
             d.rectangle(
                 [c1x - w1 / 2, cy - h1 / 2 + int(10 * k), c1x - w1 / 2 + int(6 * k), cy + h1 / 2 - int(10 * k)],

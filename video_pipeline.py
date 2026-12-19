@@ -1715,7 +1715,7 @@ def auto_visual_callouts(paras, topic="", covered_paras=None):
         import google_ai
         targets = [(i, p) for i, p in enumerate(paras) if i > 0 and i not in covered_paras and len(p) >= 90]
         # Görselleri boğmamak ama hiçbir bölümü de kuru bırakmamak için şemasız paragraflardan dengeli seçim
-        selected = targets[::2] if len(targets) > 14 else targets
+        selected = targets[::3][:5] if len(targets) > 5 else targets[:5]
         if not selected:
             return {}
         lang_hint = (
