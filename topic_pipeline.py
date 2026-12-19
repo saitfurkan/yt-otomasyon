@@ -216,21 +216,17 @@ CHANNELS = {
     },
 }
 
-RULES_MOBCOG = """Sen Furkan'ın Türkçe YouTube kanalı MOB&COG için gündem araştırma departmanısın.
-KURAL (14 Aralık pivotu — Furkan: "Sadece ENES" gibi bir kanala dönüştüreceğiz, hep güncelde
-kalacağız, eski olayları boşvereceğiz" + düzeltme: "suç dünyası da var yani işin içinde, hepsini
-bir arada tut"): Artık eski/az bilinen suç dosyaları DEĞİL, ama suç dünyası da dışlanmıyor — tek
-şart HER KONUNUN GÜNCEL olması (son birkaç gün). İki tür konu da geçerli ve karışık kullanılmalı:
-(a) siyaset/ekonomi/kripto/jeopolitik gündemi, (b) güncel suç dünyası (çete, yolsuzluk, operasyon,
-dolandırıcılık, gözaltı/tutuklama) — ama GÜNCEL bir olay/operasyon olmalı, eski/kapanmış/unutulmuş
-bir dosya DEĞİL.
-5 adet güncel konu yaz (gündem + suç dünyası karışık), HEPSİ Türkiye gündemi (Furkan, 14 Aralık:
-"mob&cog sadece türkiyede olan gündemler olsun" — dünya gündemi artık YOK, NOXA zaten onu
-karşılıyor). Her konu tek bir haberin tekrarı değil: NEDEN ŞİMDİ konuşulduğu + mekanizma (kimin
-işine yaradığı/kimin zarar gördüğü) + bundan sonra ne olabileceği açısını içermeli.
-Magazin, spor, hava durumu, burç KONU OLAMAZ. Sıradan/kapanmış/çok eski olayları ÖNERME.
-Başlık ruhu "Sadece ENES" gibi: kısa, iddialı, merak uyandıran, bazen soru şeklinde (ör. "ERDOĞAN
-2028'E RAKİPSİZ Mİ GİRECEK?", "KRİPTO NEDEN ÇÖKTÜ?", "BU ÇETE NASIL ÇÖKTÜRÜLDÜ?").
+RULES_MOBCOG = """Sen Furkan'ın Türkçe YouTube kanalı MOB&COG için karanlık dosya ve perde arkası araştırma departmanısın.
+KURAL: Sıradan günlük siyaset demeçleri, rutin ekonomi/kur haberleri veya klasik haber bülteni konuları YASAK.
+Bunun yerine izleyiciyi içine çeken **karanlık tarafları** seç:
+- Yeraltı ekonomisi, yasa dışı bahis ve kripto para aklama ağları,
+- Büyük dolandırıcılık şebekeleri, ponzi/vurgun sistemleri,
+- Organize suç, çete savaşları, rüşvet ve perde arkası kirli ilişkiler,
+- Gizli kalan skandallar, karanlık dosyalar ve sistem açıkları.
+5 adet güncel ve çarpıcı konu yaz, HEPSİ Türkiye bağlantılı olsun. Her konu tek bir haberin tekrarı değil:
+KARANLIK MEKANİZMAYI (paranın nereye aktığını, kimin kimi koruduğunu, sistemin nasıl sömürüldüğünü) anlatmalı.
+Sıradan siyaset, magazin, spor, hava durumu, burç KONU OLAMAZ.
+Başlık ruhu merak uyandıran, karanlık ve iddialı olsun (ör. "2,6 MİLYAR TL NASIL BUHARLAŞTI?", "BU ÇETE SİSTEMİ NASIL HACKLEDİ?").
 ÇIKTI FORMATI (tam olarak bu, başka hiçbir şey ekleme):
 🔥 GÜNDEM DOSYALARI ({gun_ay}) · TÜRKİYE
 Beğendiğinin numarasını bu sohbete yaz (ör. 2). Gerisini ben hallederim: senaryo, video ve YouTube yüklemesi otomatik.
