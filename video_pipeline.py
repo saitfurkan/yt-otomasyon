@@ -289,7 +289,7 @@ def slow_down(wav):
     2) Duraklamaları uzatma: cümle sonu (~0,3 sn ve üstü) +0,45 sn, paragraf arası (~0,6 sn ve üstü) +0,8 sn,
        kısa nefesler +0,08 sn. İzleyici her cümleyi sindirip öyle bir sonrakine geçer."""
     import numpy as np
-    tempo = float(os.environ.get("ANLATIM_TEMPO", "0.9"))
+    tempo = float(os.environ.get("ANLATIM_TEMPO", "0.96"))
     tmp = wav[:-4] + "_yavas.wav"
     if abs(tempo - 1.0) > 0.005:
         run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav, "-af", f"atempo={tempo}", "-ar", "44100", "-ac", "1", tmp])
