@@ -1664,7 +1664,7 @@ def fetch_stock_pixabay(query, orientation, workdir, used):
     return None
 
 
-STOCK_MAX = int(os.environ.get("STOK_MAX", "3"))   # Çok az stok: video başına en fazla 3 gerçek yer/kurum karesi, geri kalanı AI + 3D parallax + şema
+STOCK_MAX = int(os.environ.get("STOK_MAX", "0"))   # Kesin kural: ucuz stok fotoğraf/video kullanılmaz; anlatıma özel AI görselleri üretilir
 STOCK_STATE = {"n": 0}
 
 
@@ -3618,7 +3618,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 log(f"Çıkartmalar atlandı: {str(e)[:120]}")
             # Görsel destekleyici mini-şemalar (Sadece Enes tarzı): tam ekran şema/harita/çıkartma olmayan
             # sahnelerde görselin üzerine 2 kutulu hareketli mekanizma/bilgi şeması bindirir (görsel boş kalmaz).
-            if os.environ.get("GORSEL_SEMA_KATMANI", "1") != "0" and hasattr(grafik, "render_visual_callout"):
+            if os.environ.get("GORSEL_SEMA_KATMANI", "0") != "0" and hasattr(grafik, "render_visual_callout"):
                 try:
                     diag_paras = {pi for pi, _, _, _ in diag_list}
                     callouts = plan_cache(
