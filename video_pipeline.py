@@ -1113,7 +1113,8 @@ def ai_scene_prompts(paragraphs, topic="", counts=None, groups=None):
                 + ("DETAY: Her tarif 35-60 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı ve kompozisyonu yaz. Bu sahneler "
                    "FOTOĞRAF DEĞİL, mürekkep çizimi (editorial ink illustration) olarak çizilecek: kamera/objektif yazma, "
                    "çizgi roman karesi gibi güçlü bir kompozisyon tarif et.\n" if EN else
-                "DETAY: Her tarif 35-60 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı (kaynağı ve rengi), kamera açısı ve "
+                "HİÇBİR SAHNEDE SADECE TEK BİR YÜZ VEYA BOŞ PORTRE YAZMA: Her sahne ön plan + orta plan + arka plan derinliği olan, olayın içindeki somut aksiyonu, mekânı, ışığı ve atmosferi detaylıca anlatan sinematik bir kare olmalı (3D parallax katmanlı hareket için ön-arka plan ayrımı net olsun).\n"
+                "DETAY: Her tarif 40-65 kelime; özneyi, malzemeyi/dokuyu, mekânı, ışığı (kaynağı ve rengi), kamera açısı ve "
                 "objektifi (ör. 35mm, 85mm macro) yaz. Gerçek bir belgesel fotoğrafı gibi.\n") +
                 "Kişiler geçtiğinde aşağıdaki SABİT görünüm tarifini kelimesi kelimesine sahnenin içine yaz:\n"
                 f"{cast_txt or '- (sabit kişi yok)'}\n"
@@ -1569,7 +1570,7 @@ _STOP = {"a", "an", "the", "of", "in", "on", "at", "with", "and", "to", "old", "
 
 
 def fetch_stock(query, orientation, workdir, used):
-    """Pexels'ten aramaya GERÇEKTEN uyan (sayfa adında arama kelimesi geçen) en yüksek çözünürlüklü (4K) video."""
+    return None
     key = os.environ.get("PEXELS_API_KEY", "").strip()
     if STOCK_STATE["n"] >= STOCK_MAX:
         return None
@@ -3317,7 +3318,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
         if spec:
             photo_map = commons.fetch_map(spec, workdir, per_query=6 if EN else 4)
             log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
-            if os.environ.get("ARSIV_VIDEO", "1") == "1":       # hareketli gerçek görüntü: kurum ve arşiv videoları
+            if os.environ.get("ARSIV_VIDEO", "0") == "1":       # stok ve arşiv videoları tamamen kapalı
                 vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=4 if EN else 3)
                 for kk, vv in vmap_.items():
                     photo_map[kk] = vv + photo_map.get(kk, [])   # önce video, sonra fotoğraf
