@@ -1,0 +1,24 @@
+{
+ "tarihi_fotograf": [
+  "Liman",
+  "Ticaret Bakanlığı binası",
+  "MASAK logosu",
+  "Emniyet Genel Müdürlüğü binası"
+ ],
+ "mekan_bina": [
+  "Liman",
+  "Ticaret Bakanlığı binası",
+  "MASAK binası",
+  "Emniyet Genel Müdürlüğü binası"
+ ],
+ "belge_kanit": [
+  "Rapor",
+  "Yasa taslağı",
+  "Rapor eksikliği iddianamesi"
+ ],
+ "nesne_arsiv": [
+  "Para akışı animasyonu",
+  "8 Liman haritası",
+  "Rapor keşfi belgesi"
+ ]
+}

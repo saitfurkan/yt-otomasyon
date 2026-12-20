@@ -1,0 +1,42 @@
+[
+ {
+  "ad": "Türkiye Denizcilik İşletmeleri Yönetim Kurulu Üyeleri",
+  "takma_ad": "",
+  "rol": "Ana Protagonist",
+  "iliski": "Rapor hazırlamaları gereken kişiler",
+  "onem": "Raporların hazırlanmaması ve sonradan keşfedilmesi olayının merkezinde yer alıyorlar",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "https://www.tdi.gov.tr",
+  "dogrulama": "belirsiz"
+ },
+ {
+  "ad": "T.C. Ticaret Bakanlığı",
+  "takma_ad": "",
+  "rol": "Görevli",
+  "iliski": "Yasa taslağı çıkaran kurum",
+  "onem": "Yasa taslağı ile 8 limanın işletme hakkı sürelerinin uzatılmasına neden olan kurum",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "https://www.ticaret.gov.tr",
+  "dogrulama": "belirsiz"
+ },
+ {
+  "ad": "MASAK",
+  "takma_ad": "",
+  "rol": "Görevli",
+  "iliski": "Raporların keşfedilmesine yardımcı olan kurum",
+  "onem": "Raporların keşfedilmesinde önemli bir role sahip",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "https://www.masak.gov.tr",
+  "dogrulama": "belirsiz"
+ },
+ {
+  "ad": "Emniyet Genel Müdürlüğü",
+  "takma_ad": "",
+  "rol": "Görevli",
+  "iliski": "Raporların keşfedilmesine yardımcı olan kurum",
+  "onem": "Raporların keşfedilmesinde önemli bir role sahip",
+  "yas_tahmini": "",
+  "gorsel_kaynagi": "https://www.egm.gov.tr",
+  "dogrulama": "belirsiz"
+ }
+]
