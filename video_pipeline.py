@@ -3525,7 +3525,7 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                 # aranıyordu, hiçbir fotoğraf bulunamıyordu)
                 for nm in [x.partition("=")[0].strip() for x in re.split(r"[;,]", meta.get("KİŞİLER") or "") if x.strip()]:
                     _ks.auto(nm)
-                for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:14]):
+                for kn, (tm, ph, nm, sira) in enumerate(_ks.all_mentions(disp_words, disp_times, t_hook + 1.0, vid_len)[:25]):
                     blk = [b for a, b in spans if a - 1 <= tm <= b + 1]
                     if blk:                        # o an bir şema ekrandaysa, şema biter bitmez göster
                         tm2 = max(blk) + 1.3
