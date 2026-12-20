@@ -3365,13 +3365,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                         CREDITS.setdefault(it["path"], it["credit"])
             clips = mix_clips(scenes[k] if scenes else None, queries[k], "landscape", workdir, f"{tag}{k}", d, used, search,
                               ph, per=2.5 if tag == "h" else SCENE_SEC,
-                              stockq=(stockq[k] if stockq and k < len(stockq) and tag != "h" else None))
-            if not clips:          # görsel üretilemediyse: alakasız stok video yerine önceki sahne ya da şık bilgi kartı
+                              stockq=None)
+            if not clips:          # görsel üretilemediyse: stok veya metin kartı yerine önceki AI sahneyi uzat
                 if last_ai:
                     clips = [dict(c) for c in last_ai[-2:]]
-                if not clips:
-                    fc_ = make_fact_card(main_sentence(paras[k]), os.path.join(workdir, f"fact_{tag}{k}.png"))
-                    clips.append({"path": fc_, "duration": 999, "still": True, "photo": True, "card": True})
             ai_only = [c for c in clips if c.get("still") and not c.get("photo")]
             if ai_only:
                 last_ai[:] = ai_only
