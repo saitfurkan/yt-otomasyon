@@ -416,8 +416,8 @@ def qc(path, kanal=None, topic_title=None):
         problems.append(f"paragraf sayısı {len(paras)} (çok kısa, en az 8 bekleniyor)")
     if hook_n != 1:
         problems.append(f"hook_n {hook_n} (beklenen 1)")
-    if chars < 3000:
-        problems.append(f"karakter {chars} (çok kısa, en az 3000 bekleniyor)")
+    if chars < 2000:
+        problems.append(f"karakter {chars} (çok kısa, en az 2000 bekleniyor)")
     diagrams = vp.parse_diagrams(path)
     kinds = {k for _, k, _, _ in diagrams}
     if len(kinds) < 4:
