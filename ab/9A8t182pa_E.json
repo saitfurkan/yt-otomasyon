@@ -11,7 +11,15 @@
   "ab/9A8t182pa_E/c.jpg"
  ],
  "start": "2026-12-21T08:36:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 0,
+   "t": "2026-12-21T09:25:30Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "c9172974489abb965beda056760eaae5|İHalesİZ UZATILAN 8 LİMAN: RAPORLAR SONRADAN UYDURULDU?"
