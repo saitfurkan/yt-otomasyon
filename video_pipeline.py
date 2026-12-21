@@ -3316,8 +3316,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
                     spec.append((key.strip(), (q or key).strip(), person))
         person_keys = {k_ for k_, _, pp in spec if pp}
         if spec:
-            photo_map = commons.fetch_map(spec, workdir, per_query=6 if EN else 4)
-            log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in photo_map.items()))
+            cmap_ = commons.fetch_map(spec, workdir, per_query=6 if EN else 4)
+            for kk, vv in cmap_.items():
+                photo_map.setdefault(kk, []).extend(vv)
+            log("Commons fotoğrafları: " + ", ".join(f"{k}:{len(v)}" for k, v in cmap_.items()))
             if os.environ.get("ARSIV_VIDEO", "0") == "1":       # stok ve arşiv videoları tamamen kapalı
                 vmap_ = commons.fetch_videos(spec, os.path.join(workdir, "arsiv"), per_query=4 if EN else 3)
                 for kk, vv in vmap_.items():
