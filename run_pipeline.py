@@ -736,7 +736,7 @@ def main():
             print("[karakter tespiti hata, eski usule devam]", str(e)[:150])
 
         bekletildi = False
-        if kisiler_data:
+        if kisiler_data and GORSEL_BEKLEME_SAAT > 0:
             try:
                 medya_dir = os.path.join(HERE, topic.get("medya_klasoru", ""), "medya")
                 os.makedirs(medya_dir, exist_ok=True)
