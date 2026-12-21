@@ -368,7 +368,7 @@ def _worker_openrouter(user, system=None, max_tokens=12000, temperature=0.7, jso
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 res = json.loads(r.read().decode("utf-8"))
             txt = ((res.get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
             if not txt:
