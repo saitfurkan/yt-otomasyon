@@ -3359,6 +3359,10 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
             nonlocal first_clip
             # kişi fotoğrafları tam ekran konmaz (Furkan); yalnız bağlantı panosunda çıkartma gibi kullanılır
             ph = pick_photos({kk: vv for kk, vv in photo_map.items() if kk not in person_keys}, paras[k], photo_uses)
+            yuklenen = photo_map.get("_yuklenen") or []
+            if yuklenen and not ph:
+                it_y = yuklenen[k % len(yuklenen)]
+                ph.insert(0, {"path": it_y["path"], "duration": 999, "still": True, "photo": True})
             if tag == "h":              # kanca: belirtilen kişi/yer fotoğrafları sırayla, hızlı kesme
                 for key in [x.strip() for x in (meta.get("KANCA") or "").split(";") if x.strip() and x.strip() not in person_keys]:
                     for it in photo_map.get(key, [])[:1]:
