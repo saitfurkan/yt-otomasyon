@@ -4,9 +4,10 @@
  "baslik": "Türkiye - TFF YÖNETİCİSİ YASA DIŞI BAHİS SORUŞTURMASINDA ADliyede: İstanbul Cumhuriyet Başsavcılığı Yasa Dışı Bahis ve Spor Suçları Soruşturma Bürosunca yürütülen kritik soruşturma kapsamında, TFF A Milli Takımı'ndan Sorumlu Yönetim Kurulu Üyesi Tahir Ediz Kıray adliyeye sevk edildi. Futbolun kalbindeki bu sarsıcı sevk, spor dünyasındaki yasadışı yapılanmaların ve kirli ilişkilerin vekâlet savaşlarını gözler önüne seriyor.",
  "ozet": "",
  "zaman": 1797848437,
- "durum": "yaziliyor",
+ "durum": "iptal",
  "kanal": "mobcog",
  "medya_klasoru": "aktif_projeler/mobcog-2026-12-21_turkiye-tff-yoneti-ci",
  "yazim_baslangic": 1797868431,
- "deneme_sayisi": 6
+ "deneme_sayisi": 7,
+ "hata": "7 çalışmada kontrolden geçemedi (son sorun: karakter 2694 (çok kısa, en az 3000 bekleniyor))"
 }
