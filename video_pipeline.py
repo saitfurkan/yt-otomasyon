@@ -3294,7 +3294,11 @@ def render_all(script_path, voice_files, ident_voice, outdir, workdir, search=No
     medya_dir = os.environ.get("MEDYA_KLASORU", "").strip()
     kapak_adaylari = []
     if medya_dir:
-        local_items = local_media(os.path.join(HERE, medya_dir), topic=topic)
+        m_sub = os.path.join(HERE, medya_dir, "medya")
+        m_root = os.path.join(HERE, medya_dir)
+        local_items = local_media(m_sub if os.path.isdir(m_sub) else m_root, topic=topic)
+        if not local_items and os.path.isdir(m_root) and m_sub != m_root:
+            local_items = local_media(m_root, topic=topic)
         if local_items:
             # caption'ında anahtar kelime varsa (Furkan'ın Telegram notu) o kelimenin geçtiği sahneye
             # öncelikli eşlensin; kelimesiz olanlar eskisi gibi genel öncelikli havuza düşer.
