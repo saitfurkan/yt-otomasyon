@@ -11,7 +11,15 @@
   "ab/fLXjSZRM3as/c.jpg"
  ],
  "start": "2026-12-23T09:36:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 2,
+   "t": "2026-12-23T11:06:11Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "5e0e10cbde8432a0f9f3b357bb5407c0|TFF YÖNETİCİSİ YASA DIŞI BAHİS SORUŞTURMASINDA ADLİYEDE!"
