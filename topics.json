@@ -1,468 +1,380 @@
 {
-  "generated": "2026-12-16 02:30 UTC",
+  "generated": "2026-12-23 02:36 UTC",
   "errors": [
     "T24: syntax error: line 1, column 0"
   ],
   "selected": {
-    "score": 29,
-    "title": "Rojin Kabaiş soruşturması. 9 yurt ve güvenlik personeli hakkında iddianame hazırlandı",
+    "score": 25,
+    "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
     "sources": [
-      "BBC Türkçe",
-      "BirGün",
-      "DW Türkçe",
-      "Habertürk",
-      "Hürriyet",
-      "Medyascope",
       "NTV",
-      "TRT Haber"
+      "Sözcü"
     ],
     "links": [
       {
         "source": "NTV",
-        "url": "https://www.ntv.com.tr/turkiye/rojin-kabais-sorusturmasi-9-yurt-ve-guvenlik-personeli-hakkinda-iddianame-hazirlandi-1755697",
-        "title": "Rojin Kabaiş soruşturması. 9 yurt ve güvenlik personeli hakkında iddianame hazırlandı",
-        "summary": "Rojin Kabaiş'in ölümüne ilişkin soruşturmada, yurt ve güvenlik görevlisi 9 kişi hakkında iddianame hazırlandı. Van Yüzüncü Yıl Üniversitesi (YYÜ) Eğitim Fakültesi Çocuk Gelişimi Bölümü 1'inci sınıf öğrencisi Rojin Kabaiş'in (21) ölümüne ilişkin soruşturma sürüyor. Van Cumhuriyet Başsavcılığı tarafından Kabaiş'in kaldığı yurtta aralarında yurt ve güvenlik görevlilerinin bulunduğu 9 kişi hakkında iddianame hazırlandı. Hazırlanan iddianamede yurt görevlilerinin, yurda izinsiz gelmeyen öğrencileri t"
+        "url": "https://www.ntv.com.tr/turkiye/selcuksports-hakkinda-3-yila-kadar-hapis-talebi-1756781",
+        "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
+        "summary": "Süper Lig maçlarını kaçak olarak yayınladığı belirlenen ve \"Selçuksports\" olarak bilinen Selçuk Yılmaz hakkında 3 yıla kadar hapis talep edildi. Türkiye Süper Ligi müsabakalarını internet sitesi üzerinden kaçak olarak yayınladığı ve site kullanıcılarını yasa dışı bahise teşvik ettiği belirlenen, kamuoyunda ‘Selçuksports’ olarak bilinen Selçuk Yılmaz hakkında yürütülen soruşturma tamamlandı. İddianamede Yılmaz hakkında 'yasa dışı bahse teşvik' suçundan 1 yıldan 3 yıla kadar hapis cezası talep edi"
       },
       {
-        "source": "DW Türkçe",
-        "url": "https://www.dw.com/tr/fon-soruşturmasında-678-şüpheli-için-iddianame-hazırlanıyor/a-80227128?maca=tur-rss-tur-all-1495-rdf",
-        "title": "Fon soruşturmasında 678 şüpheli için iddianame hazırlanıyor",
-        "summary": "Fon soruşturmasında yedi savcı, aralarında Fatma Betül Sayan Kaya'nın da bulunduğu 678 şüpheliyi kapsayan iddianameyi yazmaya başladı. Şahap Kavcıoğlu'nun ifadeye çağrılması için ise gözler Danıştay'da."
-      },
-      {
-        "source": "Hürriyet",
-        "url": "https://www.hurriyet.com.tr/gundem/rojin-kabais-sorusturmasinda-iddianame-hazirlandi-9-gorevliye-hapis-istemi-43415492",
-        "title": "Rojin Kabaiş soruşturmasında iddianame hazırlandı: 9 görevliye hapis istemi",
+        "source": "Sözcü",
+        "url": "https://www.sozcu.com.tr/selcuksports-iddianamesi-tamamlandi-p392776",
+        "title": "'Selçuksports'un sahibine 3 yıla kadar hapis talebi",
         "summary": ""
-      },
-      {
-        "source": "TRT Haber",
-        "url": "https://www.trthaber.com/haber/turkiye/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-966676.html",
-        "title": "Rojin Kabaiş soruşturmasında 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı",
-        "summary": "Van'da iki yıl önce göl kıyısında cansız bedeni bulunan 21 yaşındaki üniversite öğrencisi Rojin Kabaiş'in ölümüne ilişkin soruşturmada 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı. İddianamede, şüphelilerin \"görevi kötüye kullanmak\" suçundan 3 aydan 1 yıla kadar hapisle cezalandırılmaları talep edildi."
-      },
-      {
-        "source": "BBC Türkçe",
-        "url": "https://www.bbc.com/turkce/articles/cvp86g5d64dyo?at_medium=RSS&at_campaign=rss",
-        "title": "Rojin Kabaiş iddianamesi: Dokuz yurt çalışanına suçlama",
-        "summary": "Van Cumhuriyet Başsavcılığı, Van Yüzüncü Yıl Üniversitesi öğrencisi Rojin Kabaiş'in ölümüyle ilgili iddianameyi tamamladı. Dokuz yurt görevlisi ve güvenlik görevlisinin \"görevi kötüye kullanmak\" suçundan üç aydan bir yıla kadar hapisle cezalandırılmalarını talep etti."
-      },
-      {
-        "source": "BirGün",
-        "url": "https://www.birgun.net/haber/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-752243",
-        "title": "Rojin Kabaiş soruşturmasında 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı",
-        "summary": "\"Kabaiş'in kaybolduğu gün yurda gelmediğini, ertesi gün yurtta olmadığını tespit etmedikleri ve bu durumu ilgili birimlere bildirmedikleri\" iddiasıyla 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı."
       }
     ],
     "reasons": [
-      "suç:+10",
+      "suç:+18",
       "para:+2",
-      "güç:+3",
-      "merak:+3"
+      "güç:+5",
+      "gürültü:-5"
     ],
     "sensitive": false,
     "single_source": false,
-    "newest": "2026-12-15T20:02:56+00:00"
+    "newest": "2026-12-22T18:06:32+03:00"
   },
   "topics": [
     {
-      "score": 29,
-      "title": "Rojin Kabaiş soruşturması. 9 yurt ve güvenlik personeli hakkında iddianame hazırlandı",
+      "score": 25,
+      "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
       "sources": [
-        "BBC Türkçe",
-        "BirGün",
-        "DW Türkçe",
-        "Habertürk",
-        "Hürriyet",
-        "Medyascope",
-        "NTV",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/rojin-kabais-sorusturmasi-9-yurt-ve-guvenlik-personeli-hakkinda-iddianame-hazirlandi-1755697",
-          "title": "Rojin Kabaiş soruşturması. 9 yurt ve güvenlik personeli hakkında iddianame hazırlandı",
-          "summary": "Rojin Kabaiş'in ölümüne ilişkin soruşturmada, yurt ve güvenlik görevlisi 9 kişi hakkında iddianame hazırlandı. Van Yüzüncü Yıl Üniversitesi (YYÜ) Eğitim Fakültesi Çocuk Gelişimi Bölümü 1'inci sınıf öğrencisi Rojin Kabaiş'in (21) ölümüne ilişkin soruşturma sürüyor. Van Cumhuriyet Başsavcılığı tarafından Kabaiş'in kaldığı yurtta aralarında yurt ve güvenlik görevlilerinin bulunduğu 9 kişi hakkında iddianame hazırlandı. Hazırlanan iddianamede yurt görevlilerinin, yurda izinsiz gelmeyen öğrencileri t"
-        },
-        {
-          "source": "DW Türkçe",
-          "url": "https://www.dw.com/tr/fon-soruşturmasında-678-şüpheli-için-iddianame-hazırlanıyor/a-80227128?maca=tur-rss-tur-all-1495-rdf",
-          "title": "Fon soruşturmasında 678 şüpheli için iddianame hazırlanıyor",
-          "summary": "Fon soruşturmasında yedi savcı, aralarında Fatma Betül Sayan Kaya'nın da bulunduğu 678 şüpheliyi kapsayan iddianameyi yazmaya başladı. Şahap Kavcıoğlu'nun ifadeye çağrılması için ise gözler Danıştay'da."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/rojin-kabais-sorusturmasinda-iddianame-hazirlandi-9-gorevliye-hapis-istemi-43415492",
-          "title": "Rojin Kabaiş soruşturmasında iddianame hazırlandı: 9 görevliye hapis istemi",
-          "summary": ""
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/turkiye/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-966676.html",
-          "title": "Rojin Kabaiş soruşturmasında 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı",
-          "summary": "Van'da iki yıl önce göl kıyısında cansız bedeni bulunan 21 yaşındaki üniversite öğrencisi Rojin Kabaiş'in ölümüne ilişkin soruşturmada 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı. İddianamede, şüphelilerin \"görevi kötüye kullanmak\" suçundan 3 aydan 1 yıla kadar hapisle cezalandırılmaları talep edildi."
-        },
-        {
-          "source": "BBC Türkçe",
-          "url": "https://www.bbc.com/turkce/articles/cvp86g5d64dyo?at_medium=RSS&at_campaign=rss",
-          "title": "Rojin Kabaiş iddianamesi: Dokuz yurt çalışanına suçlama",
-          "summary": "Van Cumhuriyet Başsavcılığı, Van Yüzüncü Yıl Üniversitesi öğrencisi Rojin Kabaiş'in ölümüyle ilgili iddianameyi tamamladı. Dokuz yurt görevlisi ve güvenlik görevlisinin \"görevi kötüye kullanmak\" suçundan üç aydan bir yıla kadar hapisle cezalandırılmalarını talep etti."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/rojin-kabais-sorusturmasinda-9-yurt-ve-guvenlik-gorevlisi-hakkinda-iddianame-hazirlandi-752243",
-          "title": "Rojin Kabaiş soruşturmasında 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı",
-          "summary": "\"Kabaiş'in kaybolduğu gün yurda gelmediğini, ertesi gün yurtta olmadığını tespit etmedikleri ve bu durumu ilgili birimlere bildirmedikleri\" iddiasıyla 9 yurt ve güvenlik görevlisi hakkında iddianame hazırlandı."
-        }
-      ],
-      "reasons": [
-        "suç:+10",
-        "para:+2",
-        "güç:+3",
-        "merak:+3"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-15T20:02:56+00:00"
-    },
-    {
-      "score": 28,
-      "title": "Şarkıcı İlyas Yalçıntaş'ın cezası belli oldu",
-      "sources": [
-        "Hürriyet",
         "NTV",
         "Sözcü"
       ],
       "links": [
         {
           "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/sarkici-ilyas-yalcintasin-cezasi-belli-oldu-1755680",
-          "title": "Şarkıcı İlyas Yalçıntaş'ın cezası belli oldu",
-          "summary": "Şarkıcı İlyas Yalçıntaş \"uyuşturucu madde kullanmak\" suçundan 1 yıl 8 ay hapis cezasına çarptırıldı. Hükmün açıklanması geri bırakıldı. Şarkıcı İlyas Yalçıntaş’ın “uyuşturucu veya uyarıcı madde ticareti yapma veya sağlama” suçundan yargılandığı davanın ikinci duruşmasında karar açıklandı. Hakkında düzenlenen iddianamede 10 yıldan az olmamak üzere hapis cezası istenen Yalçıntaş, İstanbul 19. Ağır Ceza Mahkemesi’ndeki duruşmaya katılmak üzere İstanbul Adalet Sarayı’na geldi. Duruşmaya tutuksuz san"
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/sarkici-ilyas-yalcintas-uyusturucu-davasi-icin-adliyeye-geldi-43415069",
-          "title": "Şarkıcı İlyas Yalçıntaş’ın cezası belli oldu",
-          "summary": ""
+          "url": "https://www.ntv.com.tr/turkiye/selcuksports-hakkinda-3-yila-kadar-hapis-talebi-1756781",
+          "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
+          "summary": "Süper Lig maçlarını kaçak olarak yayınladığı belirlenen ve \"Selçuksports\" olarak bilinen Selçuk Yılmaz hakkında 3 yıla kadar hapis talep edildi. Türkiye Süper Ligi müsabakalarını internet sitesi üzerinden kaçak olarak yayınladığı ve site kullanıcılarını yasa dışı bahise teşvik ettiği belirlenen, kamuoyunda ‘Selçuksports’ olarak bilinen Selçuk Yılmaz hakkında yürütülen soruşturma tamamlandı. İddianamede Yılmaz hakkında 'yasa dışı bahse teşvik' suçundan 1 yıldan 3 yıla kadar hapis cezası talep edi"
         },
         {
           "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/sarkici-ilyas-yalcintas-in-davasinda-karar-cikti-p389866",
-          "title": "Şarkıcı İlyas Yalçıntaş'ın davasında karar çıktı!",
+          "url": "https://www.sozcu.com.tr/selcuksports-iddianamesi-tamamlandi-p392776",
+          "title": "'Selçuksports'un sahibine 3 yıla kadar hapis talebi",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+16",
+        "suç:+18",
         "para:+2",
-        "güç:+2"
+        "güç:+5",
+        "gürültü:-5"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-12-15T17:00:26+03:00"
+      "newest": "2026-12-22T18:06:32+03:00"
     },
     {
-      "score": 27,
-      "title": "66 ilde yasa dışı bahis operasyonları: 77,2 milyar TL'lik para trafiği, binden fazla gözaltı!",
+      "score": 21,
+      "title": "14 yıllık kaza cinayet çıktı: 4 kişi gözaltına alındı, 1'i tutuklandı",
       "sources": [
         "BirGün",
-        "CNN Türk",
-        "Habertürk",
-        "Hürriyet",
-        "Sözcü"
+        "Cumhuriyet"
       ],
       "links": [
         {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/14-yillik-kaza-cinayet-cikti-4-kisi-gozaltina-alindi-1-i-tutuklandi-2567278",
+          "title": "14 yıllık kaza cinayet çıktı: 4 kişi gözaltına alındı, 1'i tutuklandı",
+          "summary": "Balıkesir’in Kepsut ilçesinde 2012 yılında 'traktörden düştü' denilerek hayatını kaybeden Sedat Kazan’ın ölümüyle ilgili 14 yıl sonra önemli bir gelişme yaşandı. Yapılan çalışmaların sonucunda olayın cinayet olabileceği ortaya çıktı. Soruşturma kapsamında 4 şüpheli gözaltına alınırken, 1 kişi tutuklandı."
+        },
+        {
           "source": "BirGün",
-          "url": "https://www.birgun.net/haber/66-ilde-yasa-disi-bahis-operasyonlari-77-2-milyar-tl-lik-para-trafigi-binden-fazla-gozalti-752169",
-          "title": "66 ilde yasa dışı bahis operasyonları: 77,2 milyar TL'lik para trafiği, binden fazla gözaltı!",
-          "summary": "Jandarma ekiplerinin 66 ilde yasa dışı bahse yönelik düzenlediği eş zamanlı operasyonlarda 1526 şüpheliden 1012’si gözaltına alındı. Soruşturma kapsamında 77 milyar 200 milyon liralık işlem hacmi tespit edilirken, diğer şüphelilerin yakalanması için çalışmalar sürüyor."
-        },
-        {
-          "source": "CNN Türk",
-          "url": "https://www.cnnturk.com/turkiye/batman-merkezli-12-ilde-yasa-disi-bahis-operasyonu-69-gozalti-3507619",
-          "title": "Batman merkezli 12 ilde yasa dışı bahis operasyonu: 69 gözaltı",
-          "summary": "Batman merkezli 12 ilde jandarma ekipleri tarafından düzenlenen yasadışı bahis operasyonunda, hesaplarında 77 milyar 200 milyon TL işlem hacmi tespit edilen 69 şüpheli gözaltına alındı."
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/yasa-disi-bahis-operasyonunda-3-7-milyar-liralik-para-trafigi-60-supheli-gozaltinda-p389840",
-          "title": "Yasa dışı bahis operasyonunda 3,7 milyar liralık para trafiği! 60 şüpheli gözaltında",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/cizre-merkezli-yasa-disi-bahis-operasyonu-612-milyon-liralik-trafik-16-gozalti-43415421",
-          "title": "Cizre merkezli yasa dışı bahis operasyonu: 612 milyon liralık trafik, 16 gözaltı",
-          "summary": ""
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/batman-merkezli-yasa-disi-bahis-operasyonu-69-gozalti-3935251",
-          "title": "Batman merkezli yasa dışı bahis operasyonu: 69 gözaltı",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/yasa-disi-bahiste-3-3-milyar-liralik-hesap-trafigi-7-ilde-operasyon-43415007",
-          "title": "Yasa dışı bahiste 3,3 milyar liralık hesap trafiği! 7 ilde operasyon",
-          "summary": ""
+          "url": "https://www.birgun.net/haber/ibb-ye-yeni-operasyon-26-kisi-gozaltina-alindi-753342",
+          "title": "İBB'ye yeni operasyon: 26 kişi gözaltına alındı",
+          "summary": "İBB'ye yönelik yapılan operasyon kapsamında hakkında gözaltı kararı verilen 34 kişiden 26’sı gözaltına alındı. Operasyonda 7 kişinin cezaevinde olduğu, firari 1'inin gözaltına alınması için çalışmaların sürdüğü bildirildi."
         }
       ],
       "reasons": [
-        "suç:+10",
-        "para:+5",
+        "suç:+13",
+        "merak:+2",
         "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-12-16T01:58:01+00:00"
+      "newest": "2026-12-22T20:35:00+03:00"
     },
     {
-      "score": 23,
-      "title": "Bakan Gürlek'ten fon soruşturması açıklaması: Kimse liste aramasın, iddianamede göreceksiniz",
+      "score": 20,
+      "title": "Belgrad Belediye Başkanı Sapic gözaltına alındı",
       "sources": [
         "BirGün",
-        "Habertürk",
-        "NTV",
-        "Sözcü"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/bakan-gurlekten-fon-sorusturmasi-aciklamasi-kimse-liste-aramasin-iddianamede-goreceksiniz-1755713",
-          "title": "Bakan Gürlek'ten fon soruşturması açıklaması: Kimse liste aramasın, iddianamede göreceksiniz",
-          "summary": "Adalet Bakanı Akın Gürlek, fon soruşturmasında liste tartışmalarına değinerek, \"Soruşturmada 679 şüpheli var. Hiç kimse liste aramasın 679 kişinin içerisinde bunlar var.\" dedi. Adalet Bakanı Akın Gürlek, fon soruşturmalarında vatandaşın hakkının aranacağını belirtti. Soruşturmaya ilişkin son bilgileri de paylaşan Bakan Gürlek, 679 şüphelinin bulunduğunu, bunların 140'nın tutuklu, 332'sinin ise adli kontrol altında olduğunu ifade etti. Bakan Gürlek, “214 tüzel kişinin mal varlığına el konulmuştur"
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/adalet-bakani-akin-gurlek-fon-aciklamasi-15-aralik-2026-p389919",
-          "title": "Bakan Gürlek'ten fon soruşturmasıyla ilgili açıklama: Hiç kimsenin gözünün yaşına bakılmayacak",
-          "summary": ""
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/gundem/adalet-bakani-akin-gurlek-meclis-te-fon-sorusturmasina-iliskin-sorulari-yanitladi-3935248",
-          "title": "Bakan Gürlek'ten fon açıklaması",
-          "summary": ""
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/fon-sorusturmasinda-tahliyeler-tartisilirken-bakan-gurlek-kimse-korunup-kollanmadi-752254",
-          "title": "Fon soruşturmasında tahliyeler tartışılırken Bakan Gürlek: Kimse korunup kollanmadı",
-          "summary": "Fon soruşturması kapsamında eski AKP Genel Başkan Yardımcısı Fatma Betül Sayan Kaya'nın tahliye edilmesi ve iktidara yakın isimlerin adli kontrolle serbest bırakılmasına yönelik tepkiler sürerken Adalet Bakanı Akın Gürlek, Meclis'te açıklamalarda bulundu. Soruşturmada 679 şüpheliden 140'ının tutuklu olduğunu bildiren Gürlek, \"Kimsenin gözünün yaşına bakılmadı, kimse korunup kollanmadı\" dedi."
-        }
-      ],
-      "reasons": [
-        "suç:+12",
-        "para:+7",
-        "güç:+1",
-        "merak:+1",
-        "gürültü:-9"
-      ],
-      "sensitive": true,
-      "single_source": false,
-      "newest": "2026-12-16T02:17:42+03:00"
-    },
-    {
-      "score": 19,
-      "title": "Yunanistan'da 2 milyon euroluk reçete dolandırıcılığı operasyonu: 25 gözaltı",
-      "sources": [
+        "DW Türkçe",
         "Euronews TR"
       ],
       "links": [
         {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/belgrad-belediye-baskani-sapic-gozaltina-alindi-753480",
+          "title": "Belgrad Belediye Başkanı Sapic gözaltına alındı",
+          "summary": "Belgrad'daki Üçüncü Temel Savcılık tarafından yapılan açıklamada, Belgrad Belediye Başkanı Aleksandar Sapic'in Yolsuzlukla Mücadele Kurumuna tüm mal varlığını ve gelirini beyan etmediği, verilerini gizlediği şüphesiyle gözaltına alındığı belirtildi."
+        },
+        {
+          "source": "DW Türkçe",
+          "url": "https://www.dw.com/tr/belgrad-belediye-başkanı-yolsuzluk-şüphesiyle-gözaltına-alındı/a-80279581?maca=tur-rss-tur-all-1495-rdf",
+          "title": "Belgrad Belediye Başkanı yolsuzluk şüphesiyle gözaltına alındı",
+          "summary": "Sırbistan'da başkent Belgrad'ın sağ milliyetçi belediye başkanı Aleksandar Sapiç, mal varlığı beyanını eksik yaptığı gerekçesiyle gözaltına alındı."
+        },
+        {
           "source": "Euronews TR",
-          "url": "https://tr.euronews.com/2026/12/15/yunanistanda-2-milyon-euroluk-recete-dolandiriciligi-operasyonu-25-gozalti",
-          "title": "Yunanistan'da 2 milyon euroluk reçete dolandırıcılığı operasyonu: 25 gözaltı",
-          "summary": "Gözaltına alınanlar arasında ilaç şirketi yöneticileri, tıbbi satış temsilcileri, doktorlar, bir eczacı ve iş insanlarının bulunduğu bildirildi. Örgütün elebaşlarının da gözaltına alınanlar arasında olduğu değerlendiriliyor."
-        }
-      ],
-      "reasons": [
-        "suç:+14",
-        "para:+2",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": true,
-      "newest": "2026-12-15T17:03:49+01:00"
-    },
-    {
-      "score": 17,
-      "title": "Adana merkezli 4 ilde \"Daltonlar\" suç örgütü operasyonu: 59 gözaltı",
-      "sources": [
-        "BirGün",
-        "Hürriyet",
-        "Sözcü"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/adana-merkezli-4-ilde-daltonlar-suc-orgutu-operasyonu-59-gozalti-752093",
-          "title": "Adana merkezli 4 ilde \"Daltonlar\" suç örgütü operasyonu: 59 gözaltı",
-          "summary": "Adana merkezli 4 ilde, kamuoyunda “Daltonlar” olarak bilinen silahlı suç örgütüne yönelik 45 adrese operasyon düzenlendi. İş insanlarından “sokak vergisi” ve “ceza” adı altında para talep ettikleri, işletmelere saldırılar düzenledikleri belirtilen 59 şüpheli gözaltına alındı."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/istanbul-merkezli-13-ilde-operasyon-4-u-uzman-doktor-39-kisi-gozaltinda-752086",
-          "title": "İstanbul merkezli 13 ilde operasyon: 4'ü uzman doktor 39 kişi gözaltında",
-          "summary": "Adalet Bakanı Akın Gürlek, \"sahte sağlık raporları kullanılarak hukuka aykırı cerrahi müdahaleler gerçekleştirildiği\" iddiasıyla İstanbul merkezli 13 ilde operasyon düzenlendiğini, 4'ü uzman doktor 39 şüphelinin gözaltına alındığını açıkladı."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/ankara-merkezli-4-ilde-tefecilik-ve-yagma-operasyonu-9-gozalti-43414997",
-          "title": "Ankara merkezli 4 ilde 'tefecilik ve yağma' operasyonu: 9 gözaltı",
-          "summary": ""
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/ankara-merkezli-4-ilde-tefecilik-ve-yagma-operasyonu-9-gozalti-p389824",
-          "title": "Ankara merkezli 4 ilde tefecilik ve yağma operasyonu: 9 gözaltı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+8",
-        "rakam:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-15T14:13:27+03:00"
-    },
-    {
-      "score": 16,
-      "title": "G-20 Liderler Zirvesi sona erdi! Cumhurbaşkanı Erdoğan'dan yoğun diplomasi trafiği",
-      "sources": [
-        "AA",
-        "Habertürk",
-        "Hürriyet",
-        "Milliyet",
-        "Sabah",
-        "Sözcü",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/gundem/g-20-liderler-zirvesi-sona-erdi-cumhurbaskani-erdogandan-yogun-diplomasi-trafigi-7722623",
-          "title": "G-20 Liderler Zirvesi sona erdi! Cumhurbaşkanı Erdoğan'dan yoğun diplomasi trafiği",
-          "summary": "Cumhurbaşkanı Recep Tayyip Erdoğan, Amerika Birleşik Devletleri'nin (ABD) Miami kentinde düzenlenen G20 Liderler Zirvesi kapsamında, ülkeyi ve bölgesel gelişmeleri önceleyen yoğun diplomasi trafiği yürüttü. İlginizi Çekebilir Cumhurbaşkanı Erdoğan, ilk görüşmesini kente geldiği gün konakladığı otelde Endonezya Cumhurbaşkanı Prabowo Subianto ile gerçekleştirdi. Türkiye-Endonezya ikili ilişkileri ile bölgesel ve küresel konuların ele alındığı görüşmede Cumhurbaşkanı Erdoğan, Türkiye ile Endonezya'"
-        },
-        {
-          "source": "AA",
-          "url": "https://www.aa.com.tr/tr/gundem/cumhurbaskani-erdogandan-g20-liderler-zirvesinde-yogun-diplomasi-trafigi/4160651",
-          "title": "Cumhurbaşkanı Erdoğan'dan G20 Liderler Zirvesi'nde yoğun diplomasi trafiği",
-          "summary": "Cumhurbaşkanı Recep Tayyip Erdoğan, Amerika Birleşik Devletleri'nin (ABD) Miami kentinde düzenlenen G20 Liderler Zirvesi kapsamında, ülkeyi ve bölgesel gelişmeleri önceleyen yoğun diplomasi trafiği yürüttü."
-        },
-        {
-          "source": "AA",
-          "url": "https://www.aa.com.tr/tr/gundem/cumhurbaskani-erdogan-g20-liderler-zirvesinin-ardindan-abdden-ayrildi/4160631",
-          "title": "Cumhurbaşkanı Erdoğan, G20 Liderler Zirvesi'nin ardından ABD'den ayrıldı",
-          "summary": "Cumhurbaşkanı Recep Tayyip Erdoğan, Miami'de gerçekleştirilen G20 Liderler Zirvesi'ndeki temaslarının ardından TSİ 00.45'te ABD'den ayrıldı."
-        },
-        {
-          "source": "AA",
-          "url": "https://www.aa.com.tr/tr/gundem/cumhurbaskani-erdogan-g20-liderler-zirvesi-kapsaminda-temaslarda-bulundu/4160491",
-          "title": "Cumhurbaşkanı Erdoğan G20 Liderler Zirvesi kapsamında temaslarda bulundu",
-          "summary": "Cumhurbaşkanı Recep Tayyip Erdoğan, ABD'nin ev sahipliğinde Miami'de düzenlenen G20 Liderler Zirvesi'nde temaslarda bulundu."
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/cumhurbaskani-erdogan-g20-liderler-zirvesinin-ardindan-abdden-ayrildi-43415655",
-          "title": "Cumhurbaşkanı Erdoğan, G20 Liderler Zirvesi'nin ardından ABD'den ayrıldı",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/cumhurbaskani-erdogan-fransa-cumhurbaskani-macron-ile-gorustu-43415579",
-          "title": "Cumhurbaşkanı Erdoğan'dan G20 Liderler Zirvesi'nde diplomasi trafiği",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "para:+3",
-        "güç:+1",
-        "rakam:+1"
-      ],
-      "sensitive": true,
-      "single_source": false,
-      "newest": "2026-12-16T01:57:39+00:00"
-    },
-    {
-      "score": 15,
-      "title": "Türkiye'ye getirilen Gazzeli Emel bebek tedavi altına alındı",
-      "sources": [
-        "NTV",
-        "TRT Haber"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/turkiyeye-getirilen-gazzeli-emel-bebek-tedavi-altina-alindi-1755694",
-          "title": "Türkiye'ye getirilen Gazzeli Emel bebek tedavi altına alındı",
-          "summary": "Kafatasında sıvı birikmesi olan 9 aylık Gazzeli bebek tedavi için İstanbul'a getirildi. Bakan Memişoğlu, Emel bebeğin tedavi altına alındığını açıkladı. Sağlık Bakanı Kemal Memişoğlu, Filistin'in Han Yunus kentinden Türkiye'ye getirilen 9 aylık Emel bebeğin, ileri evre hidrosefali tanısıyla Başakşehir Çam ve Sakura Şehir Hastanesinde tedavi altına alındığını bildirdi. Memişoğlu, sosyal medya hesabından, \"Türk beklenendir, Türk yolu gözlenendir\" başlığıyla yaptığı paylaşımda, şunları kaydetti: “S"
-        },
-        {
-          "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/gundem/gazzeli-emel-bebek-tedavi-icin-istanbulda-966663.html",
-          "title": "Gazzeli Emel bebek tedavi için İstanbul'da",
-          "summary": "Kafatasında sıvı birikmesi bulunan Gazzeli Emel Ebu Arar ve babası, Dışişleri ile Sağlık bakanlıklarının koordinasyonunda Ürdün üzerinden THY uçağıyla İstanbul'a ulaştı. Minik bebek, Başakşehir Çam Sakura Şehir Hastanesi'ne sevk edildi."
+          "url": "https://tr.euronews.com/2026/12/22/belgrad-belediye-baskani-mal-varligini-beyan-etmedigi-nedeniyle-gozaltina-alindi",
+          "title": "Belgrad Belediye Başkanı, mal varlığını beyan etmediği iddiasıyla gözaltına alındı",
+          "summary": "Belgrad Belediye Başkanı Aleksandar Sapic, İtalya'daki gayrimenkulü ve banka hesaplarındaki paraları mal varlığı beyanında bildirmediği şüphesiyle gözaltına alındı. Gelişme, eski Sırbistan Başbakanı Milos Vucevic'in gözaltına alınmasından bir gün sonra yaşandı."
         }
       ],
       "reasons": [
         "suç:+7",
         "para:+2",
+        "güç:+3"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-22T18:54:00+03:00"
+    },
+    {
+      "score": 18,
+      "title": "Sırbistan'da eski Başbakan Vucevic gözaltına alındı",
+      "sources": [
+        "BirGün",
+        "Habertürk"
+      ],
+      "links": [
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/sirbistan-da-eski-basbakan-vucevic-gozaltina-alindi-753484",
+          "title": "Sırbistan'da eski Başbakan Vucevic gözaltına alındı",
+          "summary": "Sırbistan'da eski Başbakan Milos Vucevic \"görevi kötüye kullanma, kara para aklama ve vergi kaçakçılığı\" şüphesiyle gözaltına alındı."
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/dunya/eski-sirbistan-basbakani-vucevic-gozaltina-alindi-3937042",
+          "title": "Eski Sırbistan Başbakanı Vucevic gözaltına alındı",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+11",
+        "güç:+1",
+        "merak:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-22T17:31:13+00:00"
+    },
+    {
+      "score": 18,
+      "title": "İstanbul'da DHKP/C operasyonu. LAV silahları ve el bombaları ele geçirildi",
+      "sources": [
+        "Hürriyet",
+        "NTV",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/istanbulda-dhkpc-operasyonu-lav-silahlari-ve-el-bombalari-ele-gecirildi-1756778",
+          "title": "İstanbul'da DHKP/C operasyonu. LAV silahları ve el bombaları ele geçirildi",
+          "summary": "İstanbul'un Kağıthane ilçesinde DHKP/C'ye ait silah ve mühimmat taşıyan bir araç durduruldu. Örgüte yönelik operasyonlarda toplam 16 şüpheli gözaltına alındı. İçişleri Bakanlığı, sosyal medya hesabından yaptığı açıklamada, terör örgütü DHKP/C'nin eylem arayışı ve silah teminine yönelik İstanbul'da düzenlenen operasyonlarda 16 şüphelinin yakalandığını duyurdu. Emniyet Genel Müdürlüğü İstihbarat Başkanlığı ve Milli İstihbarat Teşkilatı (MİT) koordinesinde İstanbul İl Emniyet Müdürlüğü ekipleri, Ka"
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/istanbulda-dhkp-cye-yonelik-operasyonda-2-lav-silahi-ve-10-el-bombasi-ele-gecirildi-43423181",
+          "title": "İstanbul'da DHKP/C'ye yönelik operasyonda 2 LAV silahı ve 10 el bombası ele geçirildi",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/istanbul-da-dhkp-c-ye-operasyonda-16-kisi-yakalandi-p392760",
+          "title": "İstanbul'da DHKP/C'ye operasyonda 16 kişi yakalandı",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+8",
+        "güç:+2"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-22T16:39:11+03:00"
+    },
+    {
+      "score": 18,
+      "title": "YENİ Partili Aydar istifa etmişti: Ceyhan Belediye Başkanı belli oldu",
+      "sources": [
+        "BirGün",
+        "Hürriyet",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/yeni-partili-aydar-istifa-etmisti-ceyhan-belediye-baskani-belli-oldu-753421",
+          "title": "YENİ Partili Aydar istifa etmişti: Ceyhan Belediye Başkanı belli oldu",
+          "summary": "Ceyhan Belediye Başkanı, YENİ Partili Sevil Aydar Yıldız oldu. Yapılan oylamaya Belediye Başkanvekili olarak giren Yıldız, 3'üncü tur oylamada AKP'nin adayı Özkan Koç'u geride bırakarak belediye başkanı seçildi. 'Aziz İhsan Aktaş suç örgütü' soruşturması kapsamında tutuklanan ve görevden uzaklaştırılan, daha sonra tahliye edilmesine rağmen görevine iade edilmeyen YENİ Partili Kadir Aydar, belediye başkanlığından geçen hafta istifa etmişti."
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/yeni-ceyhan-belediye-baskani-belli-oldu-p392712",
+          "title": "Yeni Ceyhan Belediye Başkanı belli oldu",
+          "summary": ""
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/ceyhan-belediyesinde-baskanlik-secimi-sonuclandi-sevil-aydar-yildiz-kazandi-43422940",
+          "title": "Ceyhan Belediyesi'nde başkanlık seçimi sonuçlandı! Sevil Aydar Yıldız kazandı",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+9",
         "güç:+1"
       ],
       "sensitive": true,
       "single_source": false,
-      "newest": "2026-12-15T19:50:57+03:00"
+      "newest": "2026-12-22T14:30:39+03:00"
+    },
+    {
+      "score": 16,
+      "title": "İmamoğlu’nun ‘suç örgütü lideri’ olduğunu iddia eden savcı, 1234 sayfalık mütalaasını dosyaya sundu: 377 yıl hapis talebi",
+      "sources": [
+        "BirGün",
+        "Cumhuriyet",
+        "DW Türkçe"
+      ],
+      "links": [
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/imamoglu-nun-suc-orgutu-lideri-oldugunu-iddia-eden-savci-1234-sayfalik-mutalaasini-dosyaya-sundu-377-yil-hapis-talebi-2567327",
+          "title": "İmamoğlu’nun ‘suç örgütü lideri’ olduğunu iddia eden savcı, 1234 sayfalık mütalaasını dosyaya sundu: 377 yıl hapis talebi",
+          "summary": "İBB davasında savcılık, 1234 sayfalık esas hakkındaki mütalaasını mahkemeye sundu. Tutuklu İBB Başkanı ve cumhurbaşkanı adayı Ekrem İmamoğlu hakkında 126 yıl 7 ay 15 günden 377 yıl 9 aya kadar hapis cezası talep edildi. Davanın karar duruşması 4 Ocak’ta Silivri’de başlayacak."
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/ibb-davasinda-imamoglu-icin-377-yil-istendi-mutalaa-yok-hukmunde-753514",
+          "title": "İBB davasında İmamoğlu için 377 yıl istendi: \"Mütalaa yok hükmünde\"",
+          "summary": "İstanbul Cumhuriyet Başsavcılığı, İBB davasında dosyaya sunduğu 1.234 sayfalık esas hakkındaki mütalaasında Ekrem İmamoğlu için 377 yıla kadar hapis talep etti. İddiaların siyasi olduğunu söyleyen İmamoğlu “Bu mütalaa yok hükmündedir” derken avukatı Tora Pekin ise “Gerçekten bir suça bakmak gerekiyorsa başsavcılığın faaliyetlerine bakmak lazım” dedi."
+        },
+        {
+          "source": "DW Türkçe",
+          "url": "https://www.dw.com/tr/i̇bb-davasında-i̇mamoğlu-için-377-yıl-hapis-talebi/a-80273707?maca=tur-rss-tur-all-1495-rdf",
+          "title": "İBB davasında İmamoğlu için 377 yıl hapis talebi",
+          "summary": "İBB davasında savcılık makamı, mahkemeye sunduğu esas hakkındaki mütalaasında, İBB Başkanı Ekrem İmamoğlu için 377 yıla kadar hapis cezası talep etti."
+        }
+      ],
+      "reasons": [
+        "suç:+5",
+        "güç:+2",
+        "rakam:+1"
+      ],
+      "sensitive": true,
+      "single_source": false,
+      "newest": "2026-12-23T05:00:00+03:00"
+    },
+    {
+      "score": 16,
+      "title": "Türkiye’den Sudan’a taziye mesajı",
+      "sources": [
+        "CNN Türk",
+        "Habertürk",
+        "Hürriyet",
+        "Milliyet",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/dunya/turkiyeden-sudana-taziye-mesaji-7727334",
+          "title": "Türkiye’den Sudan’a taziye mesajı",
+          "summary": "Dışişleri Bakanlığı'ndan yapılan açıklamada, “Sudan’ın Kassala eyaletindeki bir madenin çökmesi sonucunda yaşanan can kayıplarından derin üzüntü duyuyoruz. Hayatını kaybedenlere Allah’tan rahmet, yakınlarına ve Sudan halkına başsağlığı diliyor, yaralılara acil şifalar temenni ediyoruz” denildi. 'Kültür-Sanat Büyük Ödülleri' sahiplerini buldu! Cumhurbaşkanı Erdoğan: Türk ismi dar bir alana sıkıştırılamaz Son dakika: Asgari ücret belli oldu! İşte 2027 yılında milyonlarca çalışanın alacağı yeni maa"
+        },
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/gundem/turkiyeden-sudana-bassagligi-mesaji-967534.html",
+          "title": "Türkiye'den Sudan'a başsağlığı mesajı",
+          "summary": "Dışişleri Bakanlığı, Sudan'ın Kassala eyaletinde meydana gelen maden kazası sonucu hayatını kaybedenler için taziye mesajı yayımladı."
+        },
+        {
+          "source": "CNN Türk",
+          "url": "https://www.cnnturk.com/turkiye/turkiyeden-sudana-taziye-mesaji-3510949",
+          "title": "Türkiye’den Sudan’a taziye mesajı",
+          "summary": "Dışişleri Bakanlığı, Sudan’ın Kassala eyaletindeki bir madenin çökmesi sonucunda hayatını kaybedenler için taziye mesajı yayınladı."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/ak-parti-sozcusu-celikten-sudana-taziye-mesaji-43423550",
+          "title": "AK Parti Sözcüsü Çelik'ten Sudan'a taziye mesajı",
+          "summary": ""
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/turkiyeden-sudana-taziye-mesaji-43423538",
+          "title": "Türkiye’den Sudan’a taziye mesajı",
+          "summary": ""
+        },
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/gundem/iletisim-baskani-durandan-sudanda-hayatini-kaybedenler-icin-taziye-mesaji-967557.html",
+          "title": "İletişim Başkanı Duran'dan Sudan'da hayatını kaybedenler için taziye mesajı",
+          "summary": "İletişim Başkanı Duran, Sudan'ın Kassala eyaletinde maden kazası sonucu hayatını kaybedenler için taziye mesajı yayımladı."
+        }
+      ],
+      "reasons": [
+        "suç:+2",
+        "para:+2",
+        "güç:+1"
+      ],
+      "sensitive": true,
+      "single_source": false,
+      "newest": "2026-12-23T05:11:00+03:00"
     },
     {
       "score": 14,
-      "title": "YENİ Partili Özcan: Fon soruşturmasının üzerinin kapanabileceğine dair söylentiler var",
+      "title": "YENİ Partililer fon vurgununu tartışmak için Kağıthane'de buluştu",
       "sources": [
         "BirGün"
       ],
       "links": [
         {
           "source": "BirGün",
-          "url": "https://www.birgun.net/haber/yeni-partili-ozcan-fon-sorusturmasinin-uzerinin-kapanabilecegine-dair-soylentiler-var-752151",
-          "title": "YENİ Partili Özcan: Fon soruşturmasının üzerinin kapanabileceğine dair söylentiler var",
-          "summary": "YENİ Parti Genel Başkan Yardımcısı Özcan, basın toplantısı düzenledi. Fon piyasalarındaki gelişmelere değinen Özcan, fon soruşturmasının üzerinin kapanabileceğine dair söylentiler olduğunu kaydetti. Fon vurgununun ekonomi üzerindeki toplam etkisinin 252 milyar dolar düzeyinde olduğunu kaydeden Özcan, YENİ Parti olarak bu konunun unutulmasına izin vermeyeceklerini vurguladı."
+          "url": "https://www.birgun.net/haber/yeni-partililer-fon-vurgununu-tartismak-icin-kagithane-de-bulustu-753488",
+          "title": "YENİ Partililer fon vurgununu tartışmak için Kağıthane'de buluştu",
+          "summary": "​YENİ Parti Şişli ve Kağıthane ilçe örgütlerinin düzenlediği \"Fon Vurgunu ve Ekonomik Talan\" oturumunda konuşmacılar, ekonomik kayıplara dikkat çekti. 639 gündür tutuklu olan Şişli Belediye Başkanı Resul Emrah Şahan'ın mektubu okundu."
+        }
+      ],
+      "reasons": [
+        "suç:+5",
+        "para:+6",
+        "güç:+1"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-22T21:04:00+03:00"
+    },
+    {
+      "score": 14,
+      "title": "Fon soruşturması: Muhammed Yarız'dan AKP'li vekilin eşine 'milyarlarca liralık yapay işlem' suçlaması",
+      "sources": [
+        "BirGün"
+      ],
+      "links": [
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/fon-sorusturmasi-muhammed-yariz-dan-akp-li-vekilin-esine-milyarlarca-liralik-yapay-islem-suclamasi-753472",
+          "title": "Fon soruşturması: Muhammed Yarız'dan AKP'li vekilin eşine 'milyarlarca liralık yapay işlem' suçlaması",
+          "summary": "Fon soruşturması kapsamında tutuklu bulunan Pusula Portföy Yönetim Kurulu Başkanı Muhammed Yarız, ek ifadesinde AKP Ankara milletvekili Asuman Erdoğan'ın eşi Fatih Erdoğan ile Pasifik Holding'in diğer ortaklarını PHB fonunda yapay işlem yapmakla suçladı. Yarız, milyarlarca liralık alım-satımlarla fon hacminin kasıtlı olarak büyütüldüğünü öne sürdü. Savcılık, ifadenin ardından SPK'dan holding ortakları hakkında rapor hazırlanmasını ve suç duyurusunda bulunulmasını istedi."
         }
       ],
       "reasons": [
         "suç:+3",
-        "para:+9"
+        "para:+7",
+        "güç:+4",
+        "gürültü:-2"
       ],
-      "sensitive": false,
+      "sensitive": true,
       "single_source": true,
-      "newest": "2026-12-15T12:06:00+03:00"
-    },
-    {
-      "score": 14,
-      "title": "Avukatları duyurdu: Hrant Dink cinayetinde yeni bulgular yarın kamuoyuna açıklanacak",
-      "sources": [
-        "BirGün"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/avukatlari-duyurdu-hrant-dink-cinayetinde-yeni-bulgular-yarin-kamuoyuna-aciklanacak-752122",
-          "title": "Avukatları duyurdu: Hrant Dink cinayetinde yeni bulgular yarın kamuoyuna açıklanacak",
-          "summary": "Hrant Dink'in öldürülmesine ilişkin soruşturmada iki uzman raporu İstanbul Cumhuriyet Başsavcılığı’na sunuldu. Dink ailesinin avukatı Hülya Deveci, rapordaki önemli bulguların yarın düzenlenecek basın toplantısıyla kamuoyuyla paylaşılacağını söyledi."
-        }
-      ],
-      "reasons": [
-        "suç:+10",
-        "güç:+2"
-      ],
-      "sensitive": false,
-      "single_source": true,
-      "newest": "2026-12-15T10:52:00+03:00"
+      "newest": "2026-12-22T17:09:00+03:00"
     }
   ]
 }
