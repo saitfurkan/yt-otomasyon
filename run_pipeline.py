@@ -438,6 +438,14 @@ def qc(path, kanal=None, topic_title=None):
         problems.append(f"okunacak etiket kalmış: {leftover[:2]}")
     if not meta.get("GÖRSELLER") and not meta.get("KİŞİLER"):
         problems.append("GÖRSELLER ve KİŞİLER ikisi birden boş")
+    # Başlık ve kapak yazılarında bariz harf yutma / yazım hatalarını önle
+    for k_hdr in ("BAŞLIK", "BAŞLIK B", "BAŞLIK C", "KAPAK", "KAPAK B", "KAPAK C"):
+        val = (meta.get(k_hdr) or "").strip()
+        if re.search(r"\bMAŞLI\b", val, re.I):
+            raw_txt = open(path, encoding="utf-8").read()
+            raw_txt = re.sub(r"\bMAŞLI\b", "MAAŞLI", raw_txt)
+            raw_txt = re.sub(r"\bmaşlı\b", "maaşlı", raw_txt)
+            open(path, "w", encoding="utf-8").write(raw_txt)
     # 15 Aralık (Furkan: "yapay zeka görselleri konuşulana uymuyor, alakasız görsel giriyor"): bir videoda
     # (17-turkiye-ci-nsi-yet) GÖRSELLER alanı 377 anahtara kadar şişmiş, konuyla hiç alakası olmayan
     # (ör. araba turbo/ECU/karbon parça anahtar kelimeleri) yüzlerce fazladan satır içeriyordu — üretim
