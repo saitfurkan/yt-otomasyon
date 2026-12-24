@@ -105,10 +105,17 @@
    "var": 2,
    "v0": 48,
    "t": "2026-12-24T03:10:53Z",
-   "end": null
+   "end": 49,
+   "gain": 1
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "c9172974489abb965beda056760eaae5|İHalesİZ UZATILAN 8 LİMAN: RAPORLAR SONRADAN UYDURULDU?"
+ "a_sig": "c9172974489abb965beda056760eaae5|İHalesİZ UZATILAN 8 LİMAN: RAPORLAR SONRADAN UYDURULDU?",
+ "winner": 1,
+ "avg": [
+  1.5,
+  7.25,
+  3.5
+ ]
 }
