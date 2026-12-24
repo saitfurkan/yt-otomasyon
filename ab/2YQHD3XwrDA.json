@@ -11,7 +11,15 @@
   "ab/2YQHD3XwrDA/c.jpg"
  ],
  "start": "2026-12-24T10:07:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 0,
+   "t": "2026-12-24T11:13:35Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "7702e53bdf45bae4a6e215e935c5d923|JOJOBET VE MAVİBET: KRİPTO MAŞLI BAHİS AĞI ÇÖKERTİLDİ!"
