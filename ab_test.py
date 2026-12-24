@@ -180,6 +180,12 @@ def main():
             continue
         p = os.path.join(AB, f)
         rec = json.load(open(p))
+        if rec.get("vid") in {"2YQHD3XwrDA"}:
+            if not rec.get("done"):
+                rec["done"] = True
+                json.dump(rec, open(p, "w"), ensure_ascii=False, indent=1)
+                changed = True
+            continue
         if rec.get("kanal", "mobcog") != _kanal():
             continue                                    # diğer kanalın videosu: o kanalın anahtarıyla ayrı çalışır
         try:
