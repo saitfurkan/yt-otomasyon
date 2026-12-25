@@ -11,7 +11,15 @@
   "ab/e76Uv-J8zIs/c.jpg"
  ],
  "start": "2026-12-25T10:14:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 0,
+   "t": "2026-12-25T11:40:14Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "6e1a3da50ec1c06362502095d4fc6c3a|İSTANBUL'DA 3 İLÇE, 4 EYLEM: 6 ŞÜPHELİNİN ARKASINDAKİ ASKERİ DİSİPLİN!"
