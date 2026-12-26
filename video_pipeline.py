@@ -1177,7 +1177,7 @@ AI_PROV = {"together_dead": False, "poll_used": 0, "poll_last": 0.0, "poll_dead"
 
 
 BFL_MODEL = os.environ.get("BFL_MODEL", "flux-2-pro")                 # sadece kapak görseli (kalite önemli)
-BFL_SAHNE_MODEL = os.environ.get("BFL_SAHNE_MODEL", "flux-2-klein-9b")  # sahne görselleri: ~3 kat ucuz
+BFL_SAHNE_MODEL = os.environ.get("BFL_SAHNE_MODEL", "flux-2-pro")    # sahne görselleri de yüksek kalite
 AYLIK_BUTCE = float(os.environ.get("BFL_AYLIK_BUTCE", "10"))            # ayda en fazla bu kadar $ harcanır
 BUTCE_DOSYA = os.path.join(HERE, "assets", "bfl_harcama.json")         # harcama kaydı (iş akışı repoya işler)
 _BFL_FIYAT = {"flux-2-pro": (0.03, 0.015), "flux-2-max": (0.07, 0.03), "flux-2-flex": (0.05, 0.05),
@@ -1528,25 +1528,15 @@ def _nvidia_nim_image(prompt, orientation, dest, style=None):
 
 
 def _cf_image_uncached(prompt, orientation, dest):
-    """Görsel üretim sırası (Gemini birincil + diğerleri destek):
+    """Görsel üretim sırası (yalnızca yüksek kaliteli modeller):
     1) Google Gemini Görsel Üretimi (Nano Banana / Imagen),
-    2) NVIDIA NIM Cloud API (flux.1-schnell / flux.1-dev),
-    3) Cloudflare Workers AI (FLUX),
-    4) BFL / Together yedekleri."""
+    2) BFL FLUX.2-pro / Together FLUX.2-pro yedekleri."""
     res = _gemini_image(prompt, orientation, dest, style=STYLE)
-    if res:
-        return res
-    res = _nvidia_nim_image(prompt, orientation, dest, style=STYLE)
-    if res:
-        return res
-    res = _cf_flux(prompt, orientation, dest)
     if res:
         return res
     res = _bfl_image(prompt, orientation, dest) or _together_image(prompt, orientation, dest)
     if res:
         return res
-    if os.environ.get("POLLINATIONS_YEDEK") == "1":
-        return _pollinations_image(prompt, orientation, dest)
     return None
 
 
@@ -1555,7 +1545,7 @@ def ai_clips(scenes, orientation, workdir, tag, need, stockq=None, used=None):
     out = []
     for i, sc in enumerate((scenes or [])[:need]):
         q = (stockq or [])[i] if stockq and i < len(stockq) else ""
-        if q and used is not None:
+        if q and used is not None and os.environ.get("STOK_VIDEO") == "1":
             v = fetch_stock(q, orientation, workdir, used)
             if v:
                 out.append(v)
