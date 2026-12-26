@@ -134,21 +134,20 @@ def demo_items(lang="tr"):
 # ---------------------------------------------------------------------------
 
 TR_CRIME_KW = [
-    # 14 Aralık pivotu (Furkan düzeltmesi: "suç dünyası da var yani işin içinde, hepsini bir
-    # arada tut"): MOB&COG artık HEM güncel gündem (siyaset/ekonomi) HEM güncel suç dünyası
-    # (çete/yolsuzluk/dolandırıcılık) — ikisi de geçerli, tek şart GÜNCEL olması, eski değil.
-    ("erdoğan", 3), ("özgür özel", 3), ("chp", 2), ("akp", 2), ("seçim", 3),
-    ("anket", 3), ("istifa", 3), ("kabine", 2), ("zam", 3), ("enflasyon", 3),
-    ("dolar", 2), ("faiz", 2), ("kripto", 3), ("bitcoin", 2), ("merkez bankası", 3),
-    ("trump", 3), ("nato", 2), ("rusya", 2), ("ukrayna", 2), ("i̇srail", 2),
-    ("suriye", 2), ("ab ", 2), ("avrupa birliği", 2), ("skandal", 3), ("kriz", 2),
-    ("çete", 3), ("örgüt", 3), ("mafya", 3), ("kara para", 4), ("aklama", 4),
-    ("rüşvet", 4), ("yolsuzluk", 4), ("dolandırıcı", 3), ("kaçakçılık", 3),
-    ("haraç", 4), ("vurgun", 3), ("zimmet", 3), ("iddianame", 2), ("soruşturma", 2),
-    ("operasyon", 2), ("kayyum", 2), ("tutuklandı", 2), ("gözaltı", 2),
+    # Yüksek izlenme potansiyelli büyük olaylar: çete/mafya/kara para, büyük skandallar,
+    # küresel krizler/salgınlar, siber/casusluk ve çarpıcı soruşturmalar.
+    ("çete", 5), ("mafya", 5), ("örgüt", 4), ("kara para", 5), ("aklama", 5),
+    ("rüşvet", 5), ("yolsuzluk", 5), ("haraç", 5), ("vurgun", 5), ("zimmet", 4),
+    ("dolandırıcı", 4), ("kaçakçılık", 4), ("skandal", 4), ("suikast", 5), ("casus", 4),
+    ("salgın", 5), ("virüs", 4), ("corona", 5), ("pandemi", 5), ("kriz", 4),
+    ("siber", 4), ("hacker", 4), ("kripto", 3), ("bitcoin", 2),
+    ("iddianame", 3), ("soruşturma", 3), ("operasyon", 3), ("tutuklandı", 3), ("gözaltı", 2),
+    ("trump", 2), ("nato", 2), ("rusya", 2), ("ukrayna", 2), ("i̇srail", 2), ("suriye", 2),
+    ("enflasyon", 2), ("merkez bankası", 2),
 ]
 TR_NOISE_KW = [
     ("burç", -8), ("hava durumu", -8), ("maç", -6), ("dizi", -5), ("magazin", -6),
+    ("anket", -4), ("kabine", -3), ("seçim", -2),
 ]
 
 NOXA_CRIME_KW = [
