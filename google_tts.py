@@ -81,9 +81,13 @@ def tts_models(key):
 
 
 def prep(text):
-    """Seslendirmede okunmaması gereken köşeli parantez etiketlerini ve fazla boşlukları temizler."""
+    """Seslendirmede okunmaması gereken etiketleri, sembolleri ve fazla boşlukları temizler."""
     t = re.sub(r"<break[^>]*/>", " ", text)
     t = re.sub(r"\[[^\]\n]{1,45}\]", " ", t)
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"\s*/\s*", " ", t)
+    t = re.sub(r"\s*&\s*", " ve ", t)
+    t = re.sub(r"[*_~|#`]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\.{4,}", "...", t)
     return t

@@ -58,10 +58,14 @@ def tags_ok(model=None):
 
 
 def prep(text, model=None):
-    """Boşlukları düzeltir. Duygu etiketi anlamayan modelde [etiket]leri siler (yoksa okur)."""
+    """Boşlukları ve sembolleri düzeltir. Duygu etiketi anlamayan modelde [etiket]leri siler (yoksa okur)."""
     t = re.sub(r"<break[^>]*/>", " ", text)
     if not tags_ok(model):
         t = re.sub(r"\[[^\]\n]{1,40}\]", " ", t)
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"\s*/\s*", " ", t)
+    t = re.sub(r"\s*&\s*", " ve ", t)
+    t = re.sub(r"[*_~|#`]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\.{4,}", "...", t)
     return t
