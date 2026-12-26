@@ -97,10 +97,17 @@
    "var": 2,
    "v0": 138,
    "t": "2026-12-26T06:18:06Z",
-   "end": null
+   "end": 142,
+   "gain": 4
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "5e0e10cbde8432a0f9f3b357bb5407c0|TFF YÖNETİCİSİ YASA DIŞI BAHİS SORUŞTURMASINDA ADLİYEDE!"
+ "a_sig": "5e0e10cbde8432a0f9f3b357bb5407c0|TFF YÖNETİCİSİ YASA DIŞI BAHİS SORUŞTURMASINDA ADLİYEDE!",
+ "winner": 0,
+ "avg": [
+  17.0,
+  14.0,
+  8.25
+ ]
 }
