@@ -11,7 +11,15 @@
   "ab/vBEDLl4ed8o/c.jpg"
  ],
  "start": "2026-12-27T08:54:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 0,
+   "var": 0,
+   "v0": 3,
+   "t": "2026-12-27T13:41:55Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "82b4b4ff074394ac93826f28ee8db845|İBB'DE KRİPTO PARA VURGUNU: SİSTEM NASIL İŞLEDİ?"
