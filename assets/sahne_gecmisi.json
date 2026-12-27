@@ -621,6 +621,42 @@
   ]
  },
  {
+  "senaryo": "25-turkiye-ali-han-kuri",
+  "kanal": "mobcog",
+  "kinds": [
+   "ZAMAN",
+   "AKIS",
+   "BAG",
+   "HARITA"
+  ],
+  "title_tokens": [
+   "aklama",
+   "alihan",
+   "altın",
+   "düzenl",
+   "ekonom",
+   "entegr",
+   "faaliy",
+   "göster",
+   "ilde",
+   "kapsam",
+   "kara",
+   "kuriş",
+   "külçe",
+   "olduğu",
+   "operas",
+   "organi",
+   "ortaya",
+   "para",
+   "sürdür",
+   "türkiy",
+   "yasadı",
+   "çıkarı",
+   "örgütl",
+   "örgütü"
+  ]
+ },
+ {
   "senaryo": "03-buyuk-hi-k-ye",
   "kanal": "noxa",
   "kinds": [
