@@ -11,7 +11,15 @@
   "ab/LnYPhBd2Fys/c.jpg"
  ],
  "start": "2026-12-28T10:12:00Z",
- "slots": [],
+ "slots": [
+  {
+   "i": 1,
+   "var": 1,
+   "v0": 12,
+   "t": "2026-12-28T19:15:28Z",
+   "end": null
+  }
+ ],
  "done": false,
  "kanal": "mobcog",
  "a_sig": "2fdcab111bc6944b4d7537dc9656303b|ALİHAN KURİŞ SUÇ ÖRGÜTÜ'NE DEV OPERASYON: 14 İLDE KÜÇÜK ALTIN VE KARA PARA AKLAMA"
