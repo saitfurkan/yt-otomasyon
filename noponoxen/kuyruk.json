@@ -108,5 +108,33 @@
       "Caption must include #TJR",
       "Content may be sourced from any video/stream/clip featuring TJR"
     ]
+  },
+  {
+    "dosya": "noponoxen/kuyruk/tjr-100k-7724526678378089759.mp4",
+    "kampanya_id": "tjr_100k",
+    "kampanya": "TJR $100,000 Clipping Campaign",
+    "kampanya_url": "https://contentrewards.com/c/campaigns/a2730f07-3202-4e24-8b92-9d7a34e29383",
+    "platformlar": [
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
+    "baslik": "TJR Donates $5k",
+    "aciklama": "TJR donates $5,000 to Australia's Paralympic team, but then realizes he's helping the enemy #TJR, Content may be sourced from any video/stream/clip featuring TJR, unexpected twist Caption must include #TJR",
+    "etiketler": [
+      "tjr",
+      "paralympic",
+      "donation",
+      "australia",
+      "unitedstates",
+      "sports",
+      "rivalry",
+      "charity",
+      "surprise"
+    ],
+    "zorunlu": [
+      "Caption must include #TJR",
+      "Content may be sourced from any video/stream/clip featuring TJR"
+    ]
   }
 ]
