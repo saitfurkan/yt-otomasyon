@@ -1,380 +1,463 @@
 {
-  "generated": "2026-12-23 02:36 UTC",
+  "generated": "2026-12-30 02:37 UTC",
   "errors": [
-    "T24: syntax error: line 1, column 0"
+    "T24: HTTP Error 403: Forbidden"
   ],
   "selected": {
-    "score": 25,
-    "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
+    "score": 35,
+    "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi",
     "sources": [
+      "BirGün",
+      "Hürriyet",
       "NTV",
       "Sözcü"
     ],
     "links": [
       {
         "source": "NTV",
-        "url": "https://www.ntv.com.tr/turkiye/selcuksports-hakkinda-3-yila-kadar-hapis-talebi-1756781",
-        "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
-        "summary": "Süper Lig maçlarını kaçak olarak yayınladığı belirlenen ve \"Selçuksports\" olarak bilinen Selçuk Yılmaz hakkında 3 yıla kadar hapis talep edildi. Türkiye Süper Ligi müsabakalarını internet sitesi üzerinden kaçak olarak yayınladığı ve site kullanıcılarını yasa dışı bahise teşvik ettiği belirlenen, kamuoyunda ‘Selçuksports’ olarak bilinen Selçuk Yılmaz hakkında yürütülen soruşturma tamamlandı. İddianamede Yılmaz hakkında 'yasa dışı bahse teşvik' suçundan 1 yıldan 3 yıla kadar hapis cezası talep edi"
+        "url": "https://www.ntv.com.tr/turkiye/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yil-hapis-cezasi-talebi-1757822",
+        "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi",
+        "summary": "Eski İstanbul Büyükşehir Belediyesi (İBB) Sözcüsü Murat Ongun ile iş insanı Hüseyin Köksal hakkında fuhuş ve uyuşturucu suçlarından iddianame düzenlendi. Murat Ongun ve Hüseyin Köksal hakkında yeni bir iddianame hazırlandı. İki isim hakkında mağdur olduğunu iddia edenlerin ifadeleri doğrultusunda fuhşa teşvik ve uyuşturucu madde temini suçlamasıyla soruşturma başlatılmıştı. İstanbul Cumhuriyet Başsavcılığınca hazırlanan ve 9 kişinin mağdur olarak yer aldığı iddianamede; şüpheliler Hüseyin Köksal"
+      },
+      {
+        "source": "BirGün",
+        "url": "https://www.birgun.net/haber/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yila-kadar-hapis-cezasi-isteniyor-754704",
+        "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame: 33 yıla kadar hapis cezası isteniyor",
+        "summary": "İBB Davasında tutuklu bulunan Murat Ongun ve Hüseyin Köksal hakkında 'bir kimseyi fuhşa teşvik etmek veya yaptırmak veya aracılık etmek veya yer temin etmek' ve 'uyuşturucu veya uyarıcı madde ticareti yapma veya sağlama' suçlamalarından iddianame hazırlandı. İki isim hakkında da en az 33 yıla kadar hapis cezası talep edildi. Ongun ve Köksal kendilerine yöneltilen suçlamaları reddederken iddianame Ağır Ceza Mahkemesi tarafından inceleniyor."
+      },
+      {
+        "source": "Hürriyet",
+        "url": "https://www.hurriyet.com.tr/gundem/murat-ongun-ve-huseyin-koksal-hakkinda-fuhus-icin-yer-temin-etme-ve-uyusturucu-iddianamesi-43430683",
+        "title": "Murat Ongun ve Hüseyin Köksal hakkında \"fuhuş için yer temin etme\" ve \"uyuşturucu\" iddianamesi",
+        "summary": ""
       },
       {
         "source": "Sözcü",
-        "url": "https://www.sozcu.com.tr/selcuksports-iddianamesi-tamamlandi-p392776",
-        "title": "'Selçuksports'un sahibine 3 yıla kadar hapis talebi",
+        "url": "https://www.sozcu.com.tr/murat-ongun-ve-huseyin-koksal-a-fuhus-ve-uyusturucu-iddianamesi-p394647",
+        "title": "Murat Ongun ve Hüseyin Köksal'a 'fuhuş ve uyuşturucu' iddianamesi",
         "summary": ""
       }
     ],
     "reasons": [
-      "suç:+18",
-      "para:+2",
+      "suç:+17",
       "güç:+5",
-      "gürültü:-5"
+      "merak:+1",
+      "rakam:+1"
     ],
     "sensitive": false,
     "single_source": false,
-    "newest": "2026-12-22T18:06:32+03:00"
+    "newest": "2026-12-29T15:22:05+03:00"
   },
   "topics": [
     {
-      "score": 25,
-      "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
+      "score": 35,
+      "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi",
       "sources": [
+        "BirGün",
+        "Hürriyet",
         "NTV",
         "Sözcü"
       ],
       "links": [
         {
           "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/selcuksports-hakkinda-3-yila-kadar-hapis-talebi-1756781",
-          "title": "SelçukSports hakkında 3 yıla kadar hapis talebi",
-          "summary": "Süper Lig maçlarını kaçak olarak yayınladığı belirlenen ve \"Selçuksports\" olarak bilinen Selçuk Yılmaz hakkında 3 yıla kadar hapis talep edildi. Türkiye Süper Ligi müsabakalarını internet sitesi üzerinden kaçak olarak yayınladığı ve site kullanıcılarını yasa dışı bahise teşvik ettiği belirlenen, kamuoyunda ‘Selçuksports’ olarak bilinen Selçuk Yılmaz hakkında yürütülen soruşturma tamamlandı. İddianamede Yılmaz hakkında 'yasa dışı bahse teşvik' suçundan 1 yıldan 3 yıla kadar hapis cezası talep edi"
+          "url": "https://www.ntv.com.tr/turkiye/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yil-hapis-cezasi-talebi-1757822",
+          "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi",
+          "summary": "Eski İstanbul Büyükşehir Belediyesi (İBB) Sözcüsü Murat Ongun ile iş insanı Hüseyin Köksal hakkında fuhuş ve uyuşturucu suçlarından iddianame düzenlendi. Murat Ongun ve Hüseyin Köksal hakkında yeni bir iddianame hazırlandı. İki isim hakkında mağdur olduğunu iddia edenlerin ifadeleri doğrultusunda fuhşa teşvik ve uyuşturucu madde temini suçlamasıyla soruşturma başlatılmıştı. İstanbul Cumhuriyet Başsavcılığınca hazırlanan ve 9 kişinin mağdur olarak yer aldığı iddianamede; şüpheliler Hüseyin Köksal"
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yila-kadar-hapis-cezasi-isteniyor-754704",
+          "title": "Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame: 33 yıla kadar hapis cezası isteniyor",
+          "summary": "İBB Davasında tutuklu bulunan Murat Ongun ve Hüseyin Köksal hakkında 'bir kimseyi fuhşa teşvik etmek veya yaptırmak veya aracılık etmek veya yer temin etmek' ve 'uyuşturucu veya uyarıcı madde ticareti yapma veya sağlama' suçlamalarından iddianame hazırlandı. İki isim hakkında da en az 33 yıla kadar hapis cezası talep edildi. Ongun ve Köksal kendilerine yöneltilen suçlamaları reddederken iddianame Ağır Ceza Mahkemesi tarafından inceleniyor."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/murat-ongun-ve-huseyin-koksal-hakkinda-fuhus-icin-yer-temin-etme-ve-uyusturucu-iddianamesi-43430683",
+          "title": "Murat Ongun ve Hüseyin Köksal hakkında \"fuhuş için yer temin etme\" ve \"uyuşturucu\" iddianamesi",
+          "summary": ""
         },
         {
           "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/selcuksports-iddianamesi-tamamlandi-p392776",
-          "title": "'Selçuksports'un sahibine 3 yıla kadar hapis talebi",
+          "url": "https://www.sozcu.com.tr/murat-ongun-ve-huseyin-koksal-a-fuhus-ve-uyusturucu-iddianamesi-p394647",
+          "title": "Murat Ongun ve Hüseyin Köksal'a 'fuhuş ve uyuşturucu' iddianamesi",
           "summary": ""
         }
       ],
       "reasons": [
-        "suç:+18",
-        "para:+2",
+        "suç:+17",
         "güç:+5",
-        "gürültü:-5"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-22T18:06:32+03:00"
-    },
-    {
-      "score": 21,
-      "title": "14 yıllık kaza cinayet çıktı: 4 kişi gözaltına alındı, 1'i tutuklandı",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet"
-      ],
-      "links": [
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/14-yillik-kaza-cinayet-cikti-4-kisi-gozaltina-alindi-1-i-tutuklandi-2567278",
-          "title": "14 yıllık kaza cinayet çıktı: 4 kişi gözaltına alındı, 1'i tutuklandı",
-          "summary": "Balıkesir’in Kepsut ilçesinde 2012 yılında 'traktörden düştü' denilerek hayatını kaybeden Sedat Kazan’ın ölümüyle ilgili 14 yıl sonra önemli bir gelişme yaşandı. Yapılan çalışmaların sonucunda olayın cinayet olabileceği ortaya çıktı. Soruşturma kapsamında 4 şüpheli gözaltına alınırken, 1 kişi tutuklandı."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/ibb-ye-yeni-operasyon-26-kisi-gozaltina-alindi-753342",
-          "title": "İBB'ye yeni operasyon: 26 kişi gözaltına alındı",
-          "summary": "İBB'ye yönelik yapılan operasyon kapsamında hakkında gözaltı kararı verilen 34 kişiden 26’sı gözaltına alındı. Operasyonda 7 kişinin cezaevinde olduğu, firari 1'inin gözaltına alınması için çalışmaların sürdüğü bildirildi."
-        }
-      ],
-      "reasons": [
-        "suç:+13",
-        "merak:+2",
+        "merak:+1",
         "rakam:+1"
       ],
       "sensitive": false,
       "single_source": false,
-      "newest": "2026-12-22T20:35:00+03:00"
+      "newest": "2026-12-29T15:22:05+03:00"
     },
     {
-      "score": 20,
-      "title": "Belgrad Belediye Başkanı Sapic gözaltına alındı",
-      "sources": [
-        "BirGün",
-        "DW Türkçe",
-        "Euronews TR"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/belgrad-belediye-baskani-sapic-gozaltina-alindi-753480",
-          "title": "Belgrad Belediye Başkanı Sapic gözaltına alındı",
-          "summary": "Belgrad'daki Üçüncü Temel Savcılık tarafından yapılan açıklamada, Belgrad Belediye Başkanı Aleksandar Sapic'in Yolsuzlukla Mücadele Kurumuna tüm mal varlığını ve gelirini beyan etmediği, verilerini gizlediği şüphesiyle gözaltına alındığı belirtildi."
-        },
-        {
-          "source": "DW Türkçe",
-          "url": "https://www.dw.com/tr/belgrad-belediye-başkanı-yolsuzluk-şüphesiyle-gözaltına-alındı/a-80279581?maca=tur-rss-tur-all-1495-rdf",
-          "title": "Belgrad Belediye Başkanı yolsuzluk şüphesiyle gözaltına alındı",
-          "summary": "Sırbistan'da başkent Belgrad'ın sağ milliyetçi belediye başkanı Aleksandar Sapiç, mal varlığı beyanını eksik yaptığı gerekçesiyle gözaltına alındı."
-        },
-        {
-          "source": "Euronews TR",
-          "url": "https://tr.euronews.com/2026/12/22/belgrad-belediye-baskani-mal-varligini-beyan-etmedigi-nedeniyle-gozaltina-alindi",
-          "title": "Belgrad Belediye Başkanı, mal varlığını beyan etmediği iddiasıyla gözaltına alındı",
-          "summary": "Belgrad Belediye Başkanı Aleksandar Sapic, İtalya'daki gayrimenkulü ve banka hesaplarındaki paraları mal varlığı beyanında bildirmediği şüphesiyle gözaltına alındı. Gelişme, eski Sırbistan Başbakanı Milos Vucevic'in gözaltına alınmasından bir gün sonra yaşandı."
-        }
-      ],
-      "reasons": [
-        "suç:+7",
-        "para:+2",
-        "güç:+3"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-22T18:54:00+03:00"
-    },
-    {
-      "score": 18,
-      "title": "Sırbistan'da eski Başbakan Vucevic gözaltına alındı",
-      "sources": [
-        "BirGün",
-        "Habertürk"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/sirbistan-da-eski-basbakan-vucevic-gozaltina-alindi-753484",
-          "title": "Sırbistan'da eski Başbakan Vucevic gözaltına alındı",
-          "summary": "Sırbistan'da eski Başbakan Milos Vucevic \"görevi kötüye kullanma, kara para aklama ve vergi kaçakçılığı\" şüphesiyle gözaltına alındı."
-        },
-        {
-          "source": "Habertürk",
-          "url": "https://www.haberturk.com/dunya/eski-sirbistan-basbakani-vucevic-gozaltina-alindi-3937042",
-          "title": "Eski Sırbistan Başbakanı Vucevic gözaltına alındı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+11",
-        "güç:+1",
-        "merak:+1"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-22T17:31:13+00:00"
-    },
-    {
-      "score": 18,
-      "title": "İstanbul'da DHKP/C operasyonu. LAV silahları ve el bombaları ele geçirildi",
-      "sources": [
-        "Hürriyet",
-        "NTV",
-        "Sözcü"
-      ],
-      "links": [
-        {
-          "source": "NTV",
-          "url": "https://www.ntv.com.tr/turkiye/istanbulda-dhkpc-operasyonu-lav-silahlari-ve-el-bombalari-ele-gecirildi-1756778",
-          "title": "İstanbul'da DHKP/C operasyonu. LAV silahları ve el bombaları ele geçirildi",
-          "summary": "İstanbul'un Kağıthane ilçesinde DHKP/C'ye ait silah ve mühimmat taşıyan bir araç durduruldu. Örgüte yönelik operasyonlarda toplam 16 şüpheli gözaltına alındı. İçişleri Bakanlığı, sosyal medya hesabından yaptığı açıklamada, terör örgütü DHKP/C'nin eylem arayışı ve silah teminine yönelik İstanbul'da düzenlenen operasyonlarda 16 şüphelinin yakalandığını duyurdu. Emniyet Genel Müdürlüğü İstihbarat Başkanlığı ve Milli İstihbarat Teşkilatı (MİT) koordinesinde İstanbul İl Emniyet Müdürlüğü ekipleri, Ka"
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/istanbulda-dhkp-cye-yonelik-operasyonda-2-lav-silahi-ve-10-el-bombasi-ele-gecirildi-43423181",
-          "title": "İstanbul'da DHKP/C'ye yönelik operasyonda 2 LAV silahı ve 10 el bombası ele geçirildi",
-          "summary": ""
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/istanbul-da-dhkp-c-ye-operasyonda-16-kisi-yakalandi-p392760",
-          "title": "İstanbul'da DHKP/C'ye operasyonda 16 kişi yakalandı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+8",
-        "güç:+2"
-      ],
-      "sensitive": false,
-      "single_source": false,
-      "newest": "2026-12-22T16:39:11+03:00"
-    },
-    {
-      "score": 18,
-      "title": "YENİ Partili Aydar istifa etmişti: Ceyhan Belediye Başkanı belli oldu",
-      "sources": [
-        "BirGün",
-        "Hürriyet",
-        "Sözcü"
-      ],
-      "links": [
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/yeni-partili-aydar-istifa-etmisti-ceyhan-belediye-baskani-belli-oldu-753421",
-          "title": "YENİ Partili Aydar istifa etmişti: Ceyhan Belediye Başkanı belli oldu",
-          "summary": "Ceyhan Belediye Başkanı, YENİ Partili Sevil Aydar Yıldız oldu. Yapılan oylamaya Belediye Başkanvekili olarak giren Yıldız, 3'üncü tur oylamada AKP'nin adayı Özkan Koç'u geride bırakarak belediye başkanı seçildi. 'Aziz İhsan Aktaş suç örgütü' soruşturması kapsamında tutuklanan ve görevden uzaklaştırılan, daha sonra tahliye edilmesine rağmen görevine iade edilmeyen YENİ Partili Kadir Aydar, belediye başkanlığından geçen hafta istifa etmişti."
-        },
-        {
-          "source": "Sözcü",
-          "url": "https://www.sozcu.com.tr/yeni-ceyhan-belediye-baskani-belli-oldu-p392712",
-          "title": "Yeni Ceyhan Belediye Başkanı belli oldu",
-          "summary": ""
-        },
-        {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/ceyhan-belediyesinde-baskanlik-secimi-sonuclandi-sevil-aydar-yildiz-kazandi-43422940",
-          "title": "Ceyhan Belediyesi'nde başkanlık seçimi sonuçlandı! Sevil Aydar Yıldız kazandı",
-          "summary": ""
-        }
-      ],
-      "reasons": [
-        "suç:+9",
-        "güç:+1"
-      ],
-      "sensitive": true,
-      "single_source": false,
-      "newest": "2026-12-22T14:30:39+03:00"
-    },
-    {
-      "score": 16,
-      "title": "İmamoğlu’nun ‘suç örgütü lideri’ olduğunu iddia eden savcı, 1234 sayfalık mütalaasını dosyaya sundu: 377 yıl hapis talebi",
-      "sources": [
-        "BirGün",
-        "Cumhuriyet",
-        "DW Türkçe"
-      ],
-      "links": [
-        {
-          "source": "Cumhuriyet",
-          "url": "https://www.cumhuriyet.com.tr/turkiye/imamoglu-nun-suc-orgutu-lideri-oldugunu-iddia-eden-savci-1234-sayfalik-mutalaasini-dosyaya-sundu-377-yil-hapis-talebi-2567327",
-          "title": "İmamoğlu’nun ‘suç örgütü lideri’ olduğunu iddia eden savcı, 1234 sayfalık mütalaasını dosyaya sundu: 377 yıl hapis talebi",
-          "summary": "İBB davasında savcılık, 1234 sayfalık esas hakkındaki mütalaasını mahkemeye sundu. Tutuklu İBB Başkanı ve cumhurbaşkanı adayı Ekrem İmamoğlu hakkında 126 yıl 7 ay 15 günden 377 yıl 9 aya kadar hapis cezası talep edildi. Davanın karar duruşması 4 Ocak’ta Silivri’de başlayacak."
-        },
-        {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/ibb-davasinda-imamoglu-icin-377-yil-istendi-mutalaa-yok-hukmunde-753514",
-          "title": "İBB davasında İmamoğlu için 377 yıl istendi: \"Mütalaa yok hükmünde\"",
-          "summary": "İstanbul Cumhuriyet Başsavcılığı, İBB davasında dosyaya sunduğu 1.234 sayfalık esas hakkındaki mütalaasında Ekrem İmamoğlu için 377 yıla kadar hapis talep etti. İddiaların siyasi olduğunu söyleyen İmamoğlu “Bu mütalaa yok hükmündedir” derken avukatı Tora Pekin ise “Gerçekten bir suça bakmak gerekiyorsa başsavcılığın faaliyetlerine bakmak lazım” dedi."
-        },
-        {
-          "source": "DW Türkçe",
-          "url": "https://www.dw.com/tr/i̇bb-davasında-i̇mamoğlu-için-377-yıl-hapis-talebi/a-80273707?maca=tur-rss-tur-all-1495-rdf",
-          "title": "İBB davasında İmamoğlu için 377 yıl hapis talebi",
-          "summary": "İBB davasında savcılık makamı, mahkemeye sunduğu esas hakkındaki mütalaasında, İBB Başkanı Ekrem İmamoğlu için 377 yıla kadar hapis cezası talep etti."
-        }
-      ],
-      "reasons": [
-        "suç:+5",
-        "güç:+2",
-        "rakam:+1"
-      ],
-      "sensitive": true,
-      "single_source": false,
-      "newest": "2026-12-23T05:00:00+03:00"
-    },
-    {
-      "score": 16,
-      "title": "Türkiye’den Sudan’a taziye mesajı",
+      "score": 27,
+      "title": "Adana'da depo görünümlü kaçak sigara imalathanesine operasyon; 32 gözaltı",
       "sources": [
         "CNN Türk",
-        "Habertürk",
-        "Hürriyet",
+        "Cumhuriyet",
         "Milliyet",
+        "NTV",
         "TRT Haber"
       ],
       "links": [
         {
           "source": "Milliyet",
-          "url": "https://www.milliyet.com.tr/dunya/turkiyeden-sudana-taziye-mesaji-7727334",
-          "title": "Türkiye’den Sudan’a taziye mesajı",
-          "summary": "Dışişleri Bakanlığı'ndan yapılan açıklamada, “Sudan’ın Kassala eyaletindeki bir madenin çökmesi sonucunda yaşanan can kayıplarından derin üzüntü duyuyoruz. Hayatını kaybedenlere Allah’tan rahmet, yakınlarına ve Sudan halkına başsağlığı diliyor, yaralılara acil şifalar temenni ediyoruz” denildi. 'Kültür-Sanat Büyük Ödülleri' sahiplerini buldu! Cumhurbaşkanı Erdoğan: Türk ismi dar bir alana sıkıştırılamaz Son dakika: Asgari ücret belli oldu! İşte 2027 yılında milyonlarca çalışanın alacağı yeni maa"
+          "url": "https://www.milliyet.com.tr/gundem/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-gozalti-7834044",
+          "title": "Adana'da depo görünümlü kaçak sigara imalathanesine operasyon; 32 gözaltı",
+          "summary": "İl Jandarma Komutanlığı ekipleri, Seyhan ilçesi Akkapı Mahallesi'nde inşaat malzemesi deposunun kaçak sigara imalathanesine dönüştürüldüğünü belirledi. Çalışmaların ardından akşam saatlerinde adrese baskın yapan jandarma ekipleri giriş bölümünde inşaat malzemelerinin istiflendiği imalathanede çok sayıda paketlenmiş sigara ile çeşitli miktarda makaron, tütün ve ambalaj malzemesi ele geçirildi. Ayrıca, sigara paketlenmesinde kullanılan makinelere el konuldu. Depoda bulunan 1'i Çin, 31'i İran uyruk"
+        },
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-supheli-gozaltina-alindi-1757870",
+          "title": "Depo görünümlü kaçak sigara imalathanesine operasyon. 32 şüpheli gözaltına alındı",
+          "summary": "Adana'da kaçak sigara imalathanesine dönüştürülen inşaat malzemesi deposuna düzenlenen baskında paketlenmiş sigara ile makaron ve tütün ele geçirildi, yabancı uyruklu 32 şüpheli de gözaltına alındı. İl Jandarma Komutanlığı ekipleri, Seyhan ilçesi Akkapı Mahallesi'nde inşaat malzemesi deposunun kaçak sigara imalathanesine dönüştürüldüğünü belirledi. Çalışmaların ardından akşam saatlerinde adrese baskın yapan jandarma ekipleri giriş bölümünde inşaat malzemelerinin istiflendiği imalathanede çok say"
         },
         {
           "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/gundem/turkiyeden-sudana-bassagligi-mesaji-967534.html",
-          "title": "Türkiye'den Sudan'a başsağlığı mesajı",
-          "summary": "Dışişleri Bakanlığı, Sudan'ın Kassala eyaletinde meydana gelen maden kazası sonucu hayatını kaybedenler için taziye mesajı yayımladı."
+          "url": "https://www.trthaber.com/haber/turkiye/adanada-kacak-sigara-uretilen-fabrikaya-operasyon-32-gozalti-968350.html",
+          "title": "Adana'da kaçak sigara üretilen fabrikaya operasyon: 32 gözaltı",
+          "summary": "Adana'nın merkez Seyhan ilçesinde kaçak sigara üretildiği belirlenen inşaat malzemeleri deposu görünümlü fabrikaya düzenlenen operasyonda 32 şüpheli gözaltına alındı."
         },
         {
           "source": "CNN Türk",
-          "url": "https://www.cnnturk.com/turkiye/turkiyeden-sudana-taziye-mesaji-3510949",
-          "title": "Türkiye’den Sudan’a taziye mesajı",
-          "summary": "Dışişleri Bakanlığı, Sudan’ın Kassala eyaletindeki bir madenin çökmesi sonucunda hayatını kaybedenler için taziye mesajı yayınladı."
+          "url": "https://www.cnnturk.com/yerel-haberler/adana/seyhan/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-gozalti-3516629",
+          "title": "Depo görünümlü kaçak sigara imalathanesine operasyon; 32 gözaltı",
+          "summary": "Depo görünümlü kaçak sigara imalathanesine operasyon; 32 gözaltı"
+        },
+        {
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/adana-da-depo-gorunumlu-kacak-sigara-fabrikasina-baskin-32-gozalti-2569162",
+          "title": "Adana’da depo görünümlü kaçak sigara fabrikasına baskın: 32 gözaltı",
+          "summary": "Adana’nın Seyhan ilçesinde girişinde inşaat malzemeleri istiflenen fabrikada kaçak sigara üretimi yapan 1’i Çin, 31’i İran uyruklu 32 şüpheli gözaltına alındı."
+        },
+        {
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/gundem/adanada-film-gibi-operasyon-depo-gorunumlu-bina-bakin-ne-cikti-7833784",
+          "title": "Adana'da film gibi operasyon! Depo görünümlü bina bakın ne çıktı",
+          "summary": "İl Jandarma Komutanlığı ekipleri, Akkapı Mahallesi'nde inşaat malzemeleri deposu görünümlü bir fabrikada kaçak sigara üretildiğini tespit etti. Jandarma komando ekiplerinin de desteğiyle fabrikaya düzenlenen operasyonda 1'i Çin, 31'i İran uyruklu 32 zanlı suçüstü yakalandı. Girişinde gaz beton ve briket istiflenmiş fabrikada çok sayıda paketlenmiş sigara ile çeşitli miktarda makaron, tütün ve ambalaj malzemesi ele geçiren ekipler, üretimde kullanılan makinelere de el koydu. SORUMLU ÇİNLİ ÇIKTI Ç"
+        }
+      ],
+      "reasons": [
+        "suç:+8",
+        "para:+6",
+        "güç:+1",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-30T02:19:05+00:00"
+    },
+    {
+      "score": 25,
+      "title": "Danıştay'dan Şahap Kavcıoğlu kararı",
+      "sources": [
+        "BirGün",
+        "DW Türkçe",
+        "Hürriyet",
+        "Medyascope",
+        "NTV"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/danistaydan-sahap-kavcioglu-karari-1757830",
+          "title": "Danıştay'dan Şahap Kavcıoğlu kararı",
+          "summary": "Danıştay 1. Dairesi, eski BDDK Başkanı Şahap Kavcıoğlu ile dört kurum yöneticisi hakkında verilen soruşturma iznine yapılan itirazı reddetti. Bankacılık Düzenleme ve Denetleme Kurumu'nun (BDDK) eski başkanı Şahap Kavcıoğlu ile kurumun dört yöneticisi hakkında verilen soruşturma izniyle ilgili yeni bir gelişme yaşandı. Danıştay 1. Dairesi, Kavcıoğlu ve yöneticiler hakkında verilen soruşturma iznine yönelik itirazı ele aldı. Daire, itirazın reddine karar verdi. Bu kararla Kavcıoğlu ve dört yönetic"
         },
         {
           "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/ak-parti-sozcusu-celikten-sudana-taziye-mesaji-43423550",
-          "title": "AK Parti Sözcüsü Çelik'ten Sudan'a taziye mesajı",
+          "url": "https://www.hurriyet.com.tr/gundem/danistaydan-kararini-verdi-sahap-kavcioglu-ve-4-yoneticinin-sorusturma-izinleri-kesinlesti-43430920",
+          "title": "Danıştay kararını verdi: Şahap Kavcıoğlu ve 4 yöneticinin soruşturma izinleri kesinleşti",
           "summary": ""
         },
         {
-          "source": "Hürriyet",
-          "url": "https://www.hurriyet.com.tr/gundem/turkiyeden-sudana-taziye-mesaji-43423538",
-          "title": "Türkiye’den Sudan’a taziye mesajı",
-          "summary": ""
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/danistay-itirazi-reddetti-sahap-kavcioglu-hakkindaki-sorusturma-izni-kesinlesti-754711",
+          "title": "Danıştay itirazı reddetti: Şahap Kavcıoğlu hakkındaki soruşturma izni kesinleşti",
+          "summary": "Danıştay 1'inci Dairesi, eski BDDK Başkanı Şahap Kavcıoğlu ile 4 kurum yöneticisi hakkında verilen soruşturma izinlerine yönelik itirazları oy birliğiyle reddetti. Böylece 5 isim hakkındaki soruşturma izinleri kesinleşti."
+        },
+        {
+          "source": "DW Türkçe",
+          "url": "https://www.dw.com/tr/danıştay-dan-şahap-kavcıoğlu-kararı/a-80314148?maca=tur-rss-tur-all-1495-rdf",
+          "title": "Danıştay'dan Şahap Kavcıoğlu kararı",
+          "summary": "Danıştay 1. Daire, eski BDDK Başkanı Şahap Kavcıoğlu ve dört BDDK bürokratının soruşturma iznine itirazını reddetti. Böylece savcılığın soruşturma yürütmesinin önü açıldı."
+        },
+        {
+          "source": "Medyascope",
+          "url": "https://medyascope.tv/2026/12/29/danistay-sahap-kavcioglu-ve-dort-bddk-yoneticisi-hakkinda-sorusturma-iznine-onay/",
+          "title": "Danıştay’dan Şahap Kavcıoğlu ve dört BDDK yöneticisi hakkında soruşturma iznine onay",
+          "summary": "Danıştay'dan Şahap Kavcıoğlu ve dört eski BDDK yöneticisi hakkında verilen soruşturma iznine yapılan itirazlar oybirliğiyle reddedildi. Danıştay’dan Şahap Kavcıoğlu ve dört BDDK yöneticisi hakkında soruşturma iznine onay Medyascope"
+        }
+      ],
+      "reasons": [
+        "suç:+6",
+        "para:+3",
+        "güç:+5"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-29T13:24:00+00:00"
+    },
+    {
+      "score": 22,
+      "title": "İçişleri Bakanı Çiftçi: Van'da deprem konutları 2027 Eylül'de teslim edilecek",
+      "sources": [
+        "Habertürk",
+        "NTV",
+        "Sözcü",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/icisleri-bakani-ciftci-vanda-deprem-konutlari-2027-eylulde-teslim-edilecek-1757846",
+          "title": "İçişleri Bakanı Çiftçi: Van'da deprem konutları 2027 Eylül'de teslim edilecek",
+          "summary": "İçişleri Bakanı Çiftçi, Van'ın Muradiye ilçesindeki depremlerin ardından bölgeye yapılacak kalıcı konutların 2027'nin eylül ayından itibaren vatandaşlara teslim edileceğini söyledi. İçişleri Bakanı Mustafa Çiftçi, Afet ve Acil Durum Yönetimi Başkanlığı'nda (AFAD) düzenlenen \"2026 Yılı Değerlendirme ve 2027 Yılı Hedefleri AFAD İl Müdürleri Toplantısı\"nda konuştu. Türkiye'nin jeolojik, topografik ve iklimsel özellikleri bakımından çeşitli afet riskleriyle karşı karşıya olduğunu belirten Çiftçi, af"
         },
         {
           "source": "TRT Haber",
-          "url": "https://www.trthaber.com/haber/gundem/iletisim-baskani-durandan-sudanda-hayatini-kaybedenler-icin-taziye-mesaji-967557.html",
-          "title": "İletişim Başkanı Duran'dan Sudan'da hayatını kaybedenler için taziye mesajı",
-          "summary": "İletişim Başkanı Duran, Sudan'ın Kassala eyaletinde maden kazası sonucu hayatını kaybedenler için taziye mesajı yayımladı."
+          "url": "https://www.trthaber.com/haber/gundem/icisleri-bakani-ciftci-katarli-mevkidasiyla-gorustu-968304.html",
+          "title": "İçişleri Bakanı Çiftçi, Katarlı mevkidaşıyla görüştü",
+          "summary": "İçişleri Bakanı Mustafa Çiftçi, Katar İçişleri Bakanı ve İç Güvenlik Kuvvetleri Komutanı Şeyh Halife bin Hamed Al Sani ve beraberindeki heyetle Bakanlıkta bir araya geldi."
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/icisleri-bakani-ciftci-den-deprem-konutlari-aciklamasi-3938764",
+          "title": "Bakan Çiftçi'den 'deprem konutları' açıklaması",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/deprem-konutlarinin-teslim-tarihi-belli-oldu-p394747",
+          "title": "Deprem konutlarının teslim tarihi belli oldu",
+          "summary": ""
         }
       ],
       "reasons": [
-        "suç:+2",
+        "suç:+6",
         "para:+2",
-        "güç:+1"
+        "güç:+2",
+        "rakam:+1"
       ],
       "sensitive": true,
       "single_source": false,
-      "newest": "2026-12-23T05:11:00+03:00"
+      "newest": "2026-12-29T23:17:58+03:00"
     },
     {
-      "score": 14,
-      "title": "YENİ Partililer fon vurgununu tartışmak için Kağıthane'de buluştu",
+      "score": 20,
+      "title": "Mardin’de suç örgütüne operasyon: 8 tutuklama",
       "sources": [
-        "BirGün"
+        "Cumhuriyet"
       ],
       "links": [
         {
-          "source": "BirGün",
-          "url": "https://www.birgun.net/haber/yeni-partililer-fon-vurgununu-tartismak-icin-kagithane-de-bulustu-753488",
-          "title": "YENİ Partililer fon vurgununu tartışmak için Kağıthane'de buluştu",
-          "summary": "​YENİ Parti Şişli ve Kağıthane ilçe örgütlerinin düzenlediği \"Fon Vurgunu ve Ekonomik Talan\" oturumunda konuşmacılar, ekonomik kayıplara dikkat çekti. 639 gündür tutuklu olan Şişli Belediye Başkanı Resul Emrah Şahan'ın mektubu okundu."
+          "source": "Cumhuriyet",
+          "url": "https://www.cumhuriyet.com.tr/turkiye/mardin-de-suc-orgutune-operasyon-8-tutuklama-2569110",
+          "title": "Mardin’de suç örgütüne operasyon: 8 tutuklama",
+          "summary": "Artuklu’da 33 adrese düzenlenen eş zamanlı operasyonda gözaltına alınan 13 şüpheliden 8’i tutuklandı; 85 banka hesabına el konuldu, firari 1 şüpheli aranıyor."
         }
       ],
       "reasons": [
-        "suç:+5",
-        "para:+6",
-        "güç:+1"
+        "suç:+14",
+        "para:+4"
       ],
       "sensitive": false,
       "single_source": true,
-      "newest": "2026-12-22T21:04:00+03:00"
+      "newest": "2026-12-29T20:45:00+03:00"
     },
     {
-      "score": 14,
-      "title": "Fon soruşturması: Muhammed Yarız'dan AKP'li vekilin eşine 'milyarlarca liralık yapay işlem' suçlaması",
+      "score": 20,
+      "title": "Yunanistan'da dört basketbol hakemi hakkında mal varlığı soruşturması",
+      "sources": [
+        "Euronews TR"
+      ],
+      "links": [
+        {
+          "source": "Euronews TR",
+          "url": "https://tr.euronews.com/2026/12/29/yunanistanda-dort-basketbol-hakemi-hakkinda-mal-varligi-sorusturmasi",
+          "title": "Yunanistan'da dört basketbol hakemi hakkında mal varlığı soruşturması",
+          "summary": "Yunanistan'da Kara Para Aklamayı Önleme Kurumu'nun yürüttüğü incelemelerde, beyan edilmemiş 10 milyon euronun üzerinde mal varlığı tespit edildi. Soruşturma kapsamında, basketbolda şike skandalıyla bağlantılı olmakla suçlanan dört hakemin mali kayıtları da mercek altına alındı."
+        }
+      ],
+      "reasons": [
+        "suç:+14",
+        "para:+4"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-29T19:24:35+01:00"
+    },
+    {
+      "score": 20,
+      "title": "Nilperi Şahinkaya’nın uyuşturucu testiyle ilgili açıklama: \"Sehven hata yapıldı\"",
+      "sources": [
+        "BirGün",
+        "NTV",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/galeri-nilperi-sahinkayanin-uyusturucu-testiyle-ilgili-aciklama-sehven-hata-yapildi-1757826",
+          "title": "Nilperi Şahinkaya’nın uyuşturucu testiyle ilgili açıklama: \"Sehven hata yapıldı\"",
+          "summary": "Bakırköy Cumhuriyet Başsavcılığı, oyuncu Nilperi Şahinkaya'nın uyuşturucu testinde hata yapıldığını açıkladı. Şahinkaya hakkında takipsizlik kararı verildi. \"UYUŞTURUCU MADDEYE RASTLANMAMIŞTIR\" Bakırköy Cumhuriyet Başsavcılığı'nın ünlülere yönelik başlattığı uyuşturucu ve fuhuş soruşturmasında yeni bir gelişme yaşandı. Başsavcılık, 18 Eylül 2026 tarihinde gözaltına alınan oyuncu Nilperi Şahinkaya'nın pozitif çıkan testine ilişkin açıklama yaptı. Açıklamada, Şahinkaya'nın vücudunda uyuşturucu mad"
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/bassavciliktan-nilperi-sahinkaya-aciklamasi-754715",
+          "title": "Başsavcılıktan Nilperi Şahinkaya açıklaması",
+          "summary": "Bakırköy Cumhuriyet Başsavcılığı, oyuncu Nilperi Şahinkaya'nın da adının geçtiği uyuşturucu soruşturmasına ilişkin açıklama yaptı. Başsavcılık, Şahinkaya hakkındaki uyuşturucu soruşturmasında verilen takipsizlik kararında sehven yer alan uyuşturucu madde tespitine ilişkin ifadenin düzeltildiğini açıkladı."
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/bassavciliktan-nilperi-sahinkaya-aciklamasi-p394664",
+          "title": "Başsavcılıktan Nilperi Şahinkaya açıklaması",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+8",
+        "güç:+4"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-29T15:39:40+03:00"
+    },
+    {
+      "score": 18,
+      "title": "Rüşvet iddiası: 8 beyin cerrahı ve 1 medikal şirket yetkilisi tutuklandı",
       "sources": [
         "BirGün"
       ],
       "links": [
         {
           "source": "BirGün",
-          "url": "https://www.birgun.net/haber/fon-sorusturmasi-muhammed-yariz-dan-akp-li-vekilin-esine-milyarlarca-liralik-yapay-islem-suclamasi-753472",
-          "title": "Fon soruşturması: Muhammed Yarız'dan AKP'li vekilin eşine 'milyarlarca liralık yapay işlem' suçlaması",
-          "summary": "Fon soruşturması kapsamında tutuklu bulunan Pusula Portföy Yönetim Kurulu Başkanı Muhammed Yarız, ek ifadesinde AKP Ankara milletvekili Asuman Erdoğan'ın eşi Fatih Erdoğan ile Pasifik Holding'in diğer ortaklarını PHB fonunda yapay işlem yapmakla suçladı. Yarız, milyarlarca liralık alım-satımlarla fon hacminin kasıtlı olarak büyütüldüğünü öne sürdü. Savcılık, ifadenin ardından SPK'dan holding ortakları hakkında rapor hazırlanmasını ve suç duyurusunda bulunulmasını istedi."
+          "url": "https://www.birgun.net/haber/rusvet-iddiasi-8-beyin-cerrahi-ve-1-medikal-sirket-yetkilisi-tutuklandi-754757",
+          "title": "Rüşvet iddiası: 8 beyin cerrahı ve 1 medikal şirket yetkilisi tutuklandı",
+          "summary": "Isparta merkezli 6 ilde suç örgütü, rüşvet ve dolandırıcılık suçlamalarıyla gözaltına alınan doktor, kamu görevlisi, medikal firma sahibi ve yetkililerinden oluşan 21 şüphelinin adliyedeki işlemleri tamamlandı. Şüphelilerden 9'u tutuklandı; diğerleri hakkında adli kontrol kararı verildi."
         }
       ],
       "reasons": [
-        "suç:+3",
-        "para:+7",
-        "güç:+4",
-        "gürültü:-2"
+        "suç:+16"
+      ],
+      "sensitive": false,
+      "single_source": true,
+      "newest": "2026-12-29T23:32:00+03:00"
+    },
+    {
+      "score": 17,
+      "title": "TIR dorsesinin altında yakalanmıştı: Arif Kocabıyık hakkında tahliye kararı",
+      "sources": [
+        "BirGün",
+        "Euronews TR",
+        "Habertürk",
+        "Hürriyet",
+        "Sözcü"
+      ],
+      "links": [
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/tir-dorsesinin-altinda-yakalanmisti-arif-kocabiyik-hakkinda-tahliye-karari-754731",
+          "title": "TIR dorsesinin altında yakalanmıştı: Arif Kocabıyık hakkında tahliye kararı",
+          "summary": "Bulgaristan'a kaçmaya çalışırken TIR dorsesinin altında yakalanarak gözaltına alınan ve ardından tutuklanan sosyal medya ünlüsü Arif Kocabıyık hakkında tahliye kararı verildi. Kocabıyık, yargılandığı davada Yargıtay'ın verdiği bozma kararının ardından bugün hakim karşısına çıktı. Mahkeme, Arif Kocabıyık'ın, 'Cumhurbaşkanına hakaret' suçundan yargılandığı dosya kapsamında, yurt dışına çıkış yasağı şeklinde adli kontrol tedbiri uygulanarak tahliyesine karar verdi."
+        },
+        {
+          "source": "Hürriyet",
+          "url": "https://www.hurriyet.com.tr/gundem/tirin-altinda-yakalanip-tutuklanmisti-arif-kocabiyika-tahliye-karari-43430954",
+          "title": "TIR'ın altında yakalanıp tutuklanmıştı: Arif Kocabıyık'a tahliye kararı",
+          "summary": ""
+        },
+        {
+          "source": "Euronews TR",
+          "url": "https://tr.euronews.com/2026/12/29/yurtdisina-cikmaya-calisirken-yakalanmisti-youtuber-arif-kocabiyik-hakkinda-tahliye-karari",
+          "title": "Yurtdışına çıkmaya çalışırken yakalanmıştı: YouTuber Arif Kocabıyık hakkında tahliye kararı",
+          "summary": "Sokak röportajlarıyla tanınan YouTuber Arif Kocabıyık, eylül ayında çıkarıldığı mahkemece tutuklanmıştı."
+        },
+        {
+          "source": "Habertürk",
+          "url": "https://www.haberturk.com/gundem/arif-kocabiyik-hakkinda-tahliye-karari-3938728",
+          "title": "Arif Kocabıyık hakkında tahliye kararı",
+          "summary": ""
+        },
+        {
+          "source": "Sözcü",
+          "url": "https://www.sozcu.com.tr/tir-dorsesinin-altinda-yakalanmisti-arif-kocabiyik-a-tahliye-p394684",
+          "title": "TIR dorsesinin altında yakalanmıştı... Arif Kocabıyık'a tahliye",
+          "summary": ""
+        }
+      ],
+      "reasons": [
+        "suç:+6"
       ],
       "sensitive": true,
-      "single_source": true,
-      "newest": "2026-12-22T17:09:00+03:00"
+      "single_source": false,
+      "newest": "2026-12-29T18:10:41+01:00"
+    },
+    {
+      "score": 16,
+      "title": "Resmi Gazete'de yayımlandı: Sağlık Bakanlığı 29 bin 61 personel alacak",
+      "sources": [
+        "AA",
+        "BirGün",
+        "CNN Türk",
+        "Cumhuriyet",
+        "Habertürk",
+        "Milliyet",
+        "NTV",
+        "Sözcü",
+        "TRT Haber"
+      ],
+      "links": [
+        {
+          "source": "Milliyet",
+          "url": "https://www.milliyet.com.tr/gundem/resmi-gazetede-yayimlandi-saglik-bakanligi-29-bin-61-personel-alacak-7833772",
+          "title": "Resmi Gazete'de yayımlandı: Sağlık Bakanlığı 29 bin 61 personel alacak",
+          "summary": "Sağlık Bakanlığı, 29 bin 61 sözleşmeli personel alımı gerçekleştirecek. Buna göre, Bakanlığın merkez ve taşra teşkilatında istihdam edilmek üzere 29 bin 61 sözleşmeli personel, Kamu Personel Seçme Sınavı (KPSS) sonucuna göre ÖSYM tarafından yapılacak merkezi yerleştirmeyle alınacak. TERCİHLER 7 OCAK'A KADAR SÜRECEK Adaylar tercihlerini, bugün itibarıyla 7 Ocak 2027'ye kadar tercih kılavuzunda belirtilen kurallara göre, ÖSYM'nin internet sitesi üzerinden TC kimlik numarası ve şifresini girerek ya"
+        },
+        {
+          "source": "AA",
+          "url": "https://www.aa.com.tr/tr/gundem/saglik-bakanligi-29-bin-61-personel-alacak/4175121",
+          "title": "Sağlık Bakanlığı 29 bin 61 personel alacak",
+          "summary": "Sağlık Bakanlığının merkez ve taşra teşkilatında görevlendirilmek üzere 29 bin 61 sözleşmeli personel alınmasına ilişkin ilan Resmi Gazete'de yayımlandı."
+        },
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/saglik-bakanligina-29-bin-personel-alinacak-1757865",
+          "title": "Sağlık Bakanlığı'na 29 bin personel alınacak",
+          "summary": "Sağlık Bakanlığı'na 29 bin 61 sözleşmeli personel alınacak. Adaylar tercihlerini 7 Ocak 2027'ye kadar yapabilecek. Sağlık Bakanlığının merkez ve taşra teşkilatında görevlendirilmek üzere personel alınmasına ilişkin ilan Resmi Gazete'de yayımlandı. Bakanlığın merkez ve taşra teşkilatında istihdam edilmek üzere 29 bin 61 sözleşmeli personel, Kamu Personel Seçme Sınavı (KPSS) sonucuna göre ÖSYM tarafından yapılacak merkezi yerleştirmeyle alınacak. İlana göre, 11 bin 263'ü lisans mezunu, bin 703'ü o"
+        },
+        {
+          "source": "NTV",
+          "url": "https://www.ntv.com.tr/turkiye/galeri-kpss-20263-tercih-kilavuzu-yayimlandi-saglik-bakanligi-personel-alimi-tercihleri-nasil-yapilir-1757816",
+          "title": "KPSS 2026/3 tercih kılavuzu yayımlandı. Sağlık Bakanlığı personel alımı tercihleri nasıl yapılır?",
+          "summary": "Sağlık sektöründe görev almak isteyen lisans, ön lisans ve ortaöğretim mezunu adayların merakla beklediği KPSS 2026/3 tercih kılavuzu yayımlandı. KPSS 2026/3 tercih kılavuzu yayımlandı. Sağlık Bakanlığına yapılacak yerleştirmeler için ortaöğretim, ön lisans ve lisans mezunları ÖSYM Aday İşlemleri Sistemi üzerinden tercihlerini yapabilecek. Tercih işlemleri, Kamu Personel Seçme Sınavı (KPSS) puanı esas alınarak yapılacak. 29 BİN 61 SAĞLIK PERSONELİ ALINACAK Sağlık Bakanlığı tarafından, öncelikle "
+        },
+        {
+          "source": "BirGün",
+          "url": "https://www.birgun.net/haber/saglik-bakanligi-29-bin-61-sozlesmeli-personel-alacak-754762",
+          "title": "Sağlık Bakanlığı 29 bin 61 sözleşmeli personel alacak",
+          "summary": "Sağlık Bakanlığının merkez ve taşra teşkilatında görevlendirilmek üzere 29 bin 61 sözleşmeli personel alınmasına ilişkin ilan Resmi Gazete'de yayımlandı. Adaylar, tercihlerini 7 Ocak 2027'ye kadar ÖSYM'nin internet sitesi üzerinden yapabilecek."
+        },
+        {
+          "source": "TRT Haber",
+          "url": "https://www.trthaber.com/haber/ekonomi/saglik-bakanligina-29-bin-51-personel-alinacak-968347.html",
+          "title": "Sağlık Bakanlığı'na 29 bin 51 personel alınacak",
+          "summary": "Sağlık Bakanlığının merkez ve taşra teşkilatında görevlendirilmek üzere 29 bin 61 sözleşmeli personel alınmasına ilişkin ilan Resmi Gazete'de yayımlandı."
+        }
+      ],
+      "reasons": [
+        "para:+3",
+        "güç:+1",
+        "rakam:+1"
+      ],
+      "sensitive": false,
+      "single_source": false,
+      "newest": "2026-12-30T02:19:05+00:00"
     }
   ]
 }

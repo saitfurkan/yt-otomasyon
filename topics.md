@@ -1,72 +1,82 @@
-# Konu adayları (2026-12-23 02:36 UTC)
+# Konu adayları (2026-12-30 02:37 UTC)
 
-**SİSTEMİN SEÇTİĞİ KONU:** SelçukSports hakkında 3 yıla kadar hapis talebi
+**SİSTEMİN SEÇTİĞİ KONU:** Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi
 
-## 1. SelçukSports hakkında 3 yıla kadar hapis talebi  (puan: 25)
-- Kaynaklar: NTV, Sözcü
-- Puan nedenleri: suç:+18, para:+2, güç:+5, gürültü:-5
-- NTV: https://www.ntv.com.tr/turkiye/selcuksports-hakkinda-3-yila-kadar-hapis-talebi-1756781
-- Sözcü: https://www.sozcu.com.tr/selcuksports-iddianamesi-tamamlandi-p392776
+## 1. Murat Ongun ve Hüseyin Köksal hakkında yeni iddianame. 33 yıl hapis cezası talebi  (puan: 35)
+- Kaynaklar: BirGün, Hürriyet, NTV, Sözcü
+- Puan nedenleri: suç:+17, güç:+5, merak:+1, rakam:+1
+- NTV: https://www.ntv.com.tr/turkiye/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yil-hapis-cezasi-talebi-1757822
+- BirGün: https://www.birgun.net/haber/murat-ongun-ve-huseyin-koksal-hakkinda-yeni-iddianame-33-yila-kadar-hapis-cezasi-isteniyor-754704
+- Hürriyet: https://www.hurriyet.com.tr/gundem/murat-ongun-ve-huseyin-koksal-hakkinda-fuhus-icin-yer-temin-etme-ve-uyusturucu-iddianamesi-43430683
+- Sözcü: https://www.sozcu.com.tr/murat-ongun-ve-huseyin-koksal-a-fuhus-ve-uyusturucu-iddianamesi-p394647
 
-## 2. 14 yıllık kaza cinayet çıktı: 4 kişi gözaltına alındı, 1'i tutuklandı  (puan: 21)
-- Kaynaklar: BirGün, Cumhuriyet
-- Puan nedenleri: suç:+13, merak:+2, rakam:+1
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/14-yillik-kaza-cinayet-cikti-4-kisi-gozaltina-alindi-1-i-tutuklandi-2567278
-- BirGün: https://www.birgun.net/haber/ibb-ye-yeni-operasyon-26-kisi-gozaltina-alindi-753342
+## 2. Adana'da depo görünümlü kaçak sigara imalathanesine operasyon; 32 gözaltı  (puan: 27)
+- Kaynaklar: CNN Türk, Cumhuriyet, Milliyet, NTV, TRT Haber
+- Puan nedenleri: suç:+8, para:+6, güç:+1, rakam:+1
+- Milliyet: https://www.milliyet.com.tr/gundem/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-gozalti-7834044
+- NTV: https://www.ntv.com.tr/turkiye/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-supheli-gozaltina-alindi-1757870
+- TRT Haber: https://www.trthaber.com/haber/turkiye/adanada-kacak-sigara-uretilen-fabrikaya-operasyon-32-gozalti-968350.html
+- CNN Türk: https://www.cnnturk.com/yerel-haberler/adana/seyhan/depo-gorunumlu-kacak-sigara-imalathanesine-operasyon-32-gozalti-3516629
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/adana-da-depo-gorunumlu-kacak-sigara-fabrikasina-baskin-32-gozalti-2569162
+- Milliyet: https://www.milliyet.com.tr/gundem/adanada-film-gibi-operasyon-depo-gorunumlu-bina-bakin-ne-cikti-7833784
 
-## 3. Belgrad Belediye Başkanı Sapic gözaltına alındı  (puan: 20)
-- Kaynaklar: BirGün, DW Türkçe, Euronews TR
-- Puan nedenleri: suç:+7, para:+2, güç:+3
-- BirGün: https://www.birgun.net/haber/belgrad-belediye-baskani-sapic-gozaltina-alindi-753480
-- DW Türkçe: https://www.dw.com/tr/belgrad-belediye-başkanı-yolsuzluk-şüphesiyle-gözaltına-alındı/a-80279581?maca=tur-rss-tur-all-1495-rdf
-- Euronews TR: https://tr.euronews.com/2026/12/22/belgrad-belediye-baskani-mal-varligini-beyan-etmedigi-nedeniyle-gozaltina-alindi
+## 3. Danıştay'dan Şahap Kavcıoğlu kararı  (puan: 25)
+- Kaynaklar: BirGün, DW Türkçe, Hürriyet, Medyascope, NTV
+- Puan nedenleri: suç:+6, para:+3, güç:+5
+- NTV: https://www.ntv.com.tr/turkiye/danistaydan-sahap-kavcioglu-karari-1757830
+- Hürriyet: https://www.hurriyet.com.tr/gundem/danistaydan-kararini-verdi-sahap-kavcioglu-ve-4-yoneticinin-sorusturma-izinleri-kesinlesti-43430920
+- BirGün: https://www.birgun.net/haber/danistay-itirazi-reddetti-sahap-kavcioglu-hakkindaki-sorusturma-izni-kesinlesti-754711
+- DW Türkçe: https://www.dw.com/tr/danıştay-dan-şahap-kavcıoğlu-kararı/a-80314148?maca=tur-rss-tur-all-1495-rdf
+- Medyascope: https://medyascope.tv/2026/12/29/danistay-sahap-kavcioglu-ve-dort-bddk-yoneticisi-hakkinda-sorusturma-iznine-onay/
 
-## 4. Sırbistan'da eski Başbakan Vucevic gözaltına alındı  (puan: 18)
-- Kaynaklar: BirGün, Habertürk
-- Puan nedenleri: suç:+11, güç:+1, merak:+1
-- BirGün: https://www.birgun.net/haber/sirbistan-da-eski-basbakan-vucevic-gozaltina-alindi-753484
-- Habertürk: https://www.haberturk.com/dunya/eski-sirbistan-basbakani-vucevic-gozaltina-alindi-3937042
+## 4. İçişleri Bakanı Çiftçi: Van'da deprem konutları 2027 Eylül'de teslim edilecek  (puan: 22)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
+- Kaynaklar: Habertürk, NTV, Sözcü, TRT Haber
+- Puan nedenleri: suç:+6, para:+2, güç:+2, rakam:+1
+- NTV: https://www.ntv.com.tr/turkiye/icisleri-bakani-ciftci-vanda-deprem-konutlari-2027-eylulde-teslim-edilecek-1757846
+- TRT Haber: https://www.trthaber.com/haber/gundem/icisleri-bakani-ciftci-katarli-mevkidasiyla-gorustu-968304.html
+- Habertürk: https://www.haberturk.com/gundem/icisleri-bakani-ciftci-den-deprem-konutlari-aciklamasi-3938764
+- Sözcü: https://www.sozcu.com.tr/deprem-konutlarinin-teslim-tarihi-belli-oldu-p394747
 
-## 5. İstanbul'da DHKP/C operasyonu. LAV silahları ve el bombaları ele geçirildi  (puan: 18)
-- Kaynaklar: Hürriyet, NTV, Sözcü
-- Puan nedenleri: suç:+8, güç:+2
-- NTV: https://www.ntv.com.tr/turkiye/istanbulda-dhkpc-operasyonu-lav-silahlari-ve-el-bombalari-ele-gecirildi-1756778
-- Hürriyet: https://www.hurriyet.com.tr/gundem/istanbulda-dhkp-cye-yonelik-operasyonda-2-lav-silahi-ve-10-el-bombasi-ele-gecirildi-43423181
-- Sözcü: https://www.sozcu.com.tr/istanbul-da-dhkp-c-ye-operasyonda-16-kisi-yakalandi-p392760
+## 5. Mardin’de suç örgütüne operasyon: 8 tutuklama  (puan: 20)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
+- Kaynaklar: Cumhuriyet
+- Puan nedenleri: suç:+14, para:+4
+- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/mardin-de-suc-orgutune-operasyon-8-tutuklama-2569110
 
-## 6. YENİ Partili Aydar istifa etmişti: Ceyhan Belediye Başkanı belli oldu  (puan: 18)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
-- Kaynaklar: BirGün, Hürriyet, Sözcü
-- Puan nedenleri: suç:+9, güç:+1
-- BirGün: https://www.birgun.net/haber/yeni-partili-aydar-istifa-etmisti-ceyhan-belediye-baskani-belli-oldu-753421
-- Sözcü: https://www.sozcu.com.tr/yeni-ceyhan-belediye-baskani-belli-oldu-p392712
-- Hürriyet: https://www.hurriyet.com.tr/gundem/ceyhan-belediyesinde-baskanlik-secimi-sonuclandi-sevil-aydar-yildiz-kazandi-43422940
+## 6. Yunanistan'da dört basketbol hakemi hakkında mal varlığı soruşturması  (puan: 20)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
+- Kaynaklar: Euronews TR
+- Puan nedenleri: suç:+14, para:+4
+- Euronews TR: https://tr.euronews.com/2026/12/29/yunanistanda-dort-basketbol-hakemi-hakkinda-mal-varligi-sorusturmasi
 
-## 7. İmamoğlu’nun ‘suç örgütü lideri’ olduğunu iddia eden savcı, 1234 sayfalık mütalaasını dosyaya sundu: 377 yıl hapis talebi  (puan: 16)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
-- Kaynaklar: BirGün, Cumhuriyet, DW Türkçe
-- Puan nedenleri: suç:+5, güç:+2, rakam:+1
-- Cumhuriyet: https://www.cumhuriyet.com.tr/turkiye/imamoglu-nun-suc-orgutu-lideri-oldugunu-iddia-eden-savci-1234-sayfalik-mutalaasini-dosyaya-sundu-377-yil-hapis-talebi-2567327
-- BirGün: https://www.birgun.net/haber/ibb-davasinda-imamoglu-icin-377-yil-istendi-mutalaa-yok-hukmunde-753514
-- DW Türkçe: https://www.dw.com/tr/i̇bb-davasında-i̇mamoğlu-için-377-yıl-hapis-talebi/a-80273707?maca=tur-rss-tur-all-1495-rdf
+## 7. Nilperi Şahinkaya’nın uyuşturucu testiyle ilgili açıklama: "Sehven hata yapıldı"  (puan: 20)
+- Kaynaklar: BirGün, NTV, Sözcü
+- Puan nedenleri: suç:+8, güç:+4
+- NTV: https://www.ntv.com.tr/turkiye/galeri-nilperi-sahinkayanin-uyusturucu-testiyle-ilgili-aciklama-sehven-hata-yapildi-1757826
+- BirGün: https://www.birgun.net/haber/bassavciliktan-nilperi-sahinkaya-aciklamasi-754715
+- Sözcü: https://www.sozcu.com.tr/bassavciliktan-nilperi-sahinkaya-aciklamasi-p394664
 
-## 8. Türkiye’den Sudan’a taziye mesajı  (puan: 16)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
-- Kaynaklar: CNN Türk, Habertürk, Hürriyet, Milliyet, TRT Haber
-- Puan nedenleri: suç:+2, para:+2, güç:+1
-- Milliyet: https://www.milliyet.com.tr/dunya/turkiyeden-sudana-taziye-mesaji-7727334
-- TRT Haber: https://www.trthaber.com/haber/gundem/turkiyeden-sudana-bassagligi-mesaji-967534.html
-- CNN Türk: https://www.cnnturk.com/turkiye/turkiyeden-sudana-taziye-mesaji-3510949
-- Hürriyet: https://www.hurriyet.com.tr/gundem/ak-parti-sozcusu-celikten-sudana-taziye-mesaji-43423550
-- Hürriyet: https://www.hurriyet.com.tr/gundem/turkiyeden-sudana-taziye-mesaji-43423538
-- TRT Haber: https://www.trthaber.com/haber/gundem/iletisim-baskani-durandan-sudanda-hayatini-kaybedenler-icin-taziye-mesaji-967557.html
-
-## 9. YENİ Partililer fon vurgununu tartışmak için Kağıthane'de buluştu  (puan: 14)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
+## 8. Rüşvet iddiası: 8 beyin cerrahı ve 1 medikal şirket yetkilisi tutuklandı  (puan: 18)  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
 - Kaynaklar: BirGün
-- Puan nedenleri: suç:+5, para:+6, güç:+1
-- BirGün: https://www.birgun.net/haber/yeni-partililer-fon-vurgununu-tartismak-icin-kagithane-de-bulustu-753488
+- Puan nedenleri: suç:+16
+- BirGün: https://www.birgun.net/haber/rusvet-iddiasi-8-beyin-cerrahi-ve-1-medikal-sirket-yetkilisi-tutuklandi-754757
 
-## 10. Fon soruşturması: Muhammed Yarız'dan AKP'li vekilin eşine 'milyarlarca liralık yapay işlem' suçlaması  (puan: 14)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et  ⚠️ tek kaynak: başka kaynaktan doğrulanmadan video yapılmaz
-- Kaynaklar: BirGün
-- Puan nedenleri: suç:+3, para:+7, güç:+4, gürültü:-2
-- BirGün: https://www.birgun.net/haber/fon-sorusturmasi-muhammed-yariz-dan-akp-li-vekilin-esine-milyarlarca-liralik-yapay-islem-suclamasi-753472
+## 9. TIR dorsesinin altında yakalanmıştı: Arif Kocabıyık hakkında tahliye kararı  (puan: 17)  ⚠️ siyasi hassasiyet: metni dikkatle kontrol et
+- Kaynaklar: BirGün, Euronews TR, Habertürk, Hürriyet, Sözcü
+- Puan nedenleri: suç:+6
+- BirGün: https://www.birgun.net/haber/tir-dorsesinin-altinda-yakalanmisti-arif-kocabiyik-hakkinda-tahliye-karari-754731
+- Hürriyet: https://www.hurriyet.com.tr/gundem/tirin-altinda-yakalanip-tutuklanmisti-arif-kocabiyika-tahliye-karari-43430954
+- Euronews TR: https://tr.euronews.com/2026/12/29/yurtdisina-cikmaya-calisirken-yakalanmisti-youtuber-arif-kocabiyik-hakkinda-tahliye-karari
+- Habertürk: https://www.haberturk.com/gundem/arif-kocabiyik-hakkinda-tahliye-karari-3938728
+- Sözcü: https://www.sozcu.com.tr/tir-dorsesinin-altinda-yakalanmisti-arif-kocabiyik-a-tahliye-p394684
+
+## 10. Resmi Gazete'de yayımlandı: Sağlık Bakanlığı 29 bin 61 personel alacak  (puan: 16)
+- Kaynaklar: AA, BirGün, CNN Türk, Cumhuriyet, Habertürk, Milliyet, NTV, Sözcü, TRT Haber
+- Puan nedenleri: para:+3, güç:+1, rakam:+1
+- Milliyet: https://www.milliyet.com.tr/gundem/resmi-gazetede-yayimlandi-saglik-bakanligi-29-bin-61-personel-alacak-7833772
+- AA: https://www.aa.com.tr/tr/gundem/saglik-bakanligi-29-bin-61-personel-alacak/4175121
+- NTV: https://www.ntv.com.tr/turkiye/saglik-bakanligina-29-bin-personel-alinacak-1757865
+- NTV: https://www.ntv.com.tr/turkiye/galeri-kpss-20263-tercih-kilavuzu-yayimlandi-saglik-bakanligi-personel-alimi-tercihleri-nasil-yapilir-1757816
+- BirGün: https://www.birgun.net/haber/saglik-bakanligi-29-bin-61-sozlesmeli-personel-alacak-754762
+- TRT Haber: https://www.trthaber.com/haber/ekonomi/saglik-bakanligina-29-bin-51-personel-alinacak-968347.html
 
 ## Çalışmayan kaynaklar
-- T24: syntax error: line 1, column 0
+- T24: HTTP Error 403: Forbidden
