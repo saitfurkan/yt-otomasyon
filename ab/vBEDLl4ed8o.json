@@ -73,10 +73,17 @@
    "var": 1,
    "v0": 38,
    "t": "2026-12-29T21:23:37Z",
-   "end": null
+   "end": 51,
+   "gain": 13
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "82b4b4ff074394ac93826f28ee8db845|İBB'DE KRİPTO PARA VURGUNU: SİSTEM NASIL İŞLEDİ?"
+ "a_sig": "82b4b4ff074394ac93826f28ee8db845|İBB'DE KRİPTO PARA VURGUNU: SİSTEM NASIL İŞLEDİ?",
+ "winner": 1,
+ "avg": [
+  1.3333333333333333,
+  9.75,
+  5.0
+ ]
 }
