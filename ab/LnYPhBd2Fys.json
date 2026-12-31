@@ -81,10 +81,17 @@
    "var": 2,
    "v0": 179,
    "t": "2026-12-31T09:37:41Z",
-   "end": null
+   "end": 184,
+   "gain": 5
   }
  ],
- "done": false,
+ "done": true,
  "kanal": "mobcog",
- "a_sig": "2fdcab111bc6944b4d7537dc9656303b|ALİHAN KURİŞ SUÇ ÖRGÜTÜ'NE DEV OPERASYON: 14 İLDE KÜÇÜK ALTIN VE KARA PARA AKLAMA"
+ "a_sig": "2fdcab111bc6944b4d7537dc9656303b|ALİHAN KURİŞ SUÇ ÖRGÜTÜ'NE DEV OPERASYON: 14 İLDE KÜÇÜK ALTIN VE KARA PARA AKLAMA",
+ "winner": 1,
+ "avg": [
+  12.0,
+  37.0,
+  9.25
+ ]
 }
