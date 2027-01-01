@@ -1,0 +1,5 @@
+# Türkiye - İBB KÜLTÜR A.Ş.'NİN KARANLIK KAPAKLARI: ERHAN KARAAL KAÇIRMA DAVASINDA 9 SANIK NEDEN TAHLİYE OLDU?: İstanbul Maltepe'de İBB Kültür AŞ Genel Müdür Yardımcısı Erhan Karaal'ın kaçırılmasıyla ilgili 24 sanıklık, 17'si tutuklu olan dosyada 9 sanığın birden tahliye edilmesi, belediye yeşil hatları üzerindeki operasyonel güvenliğin nasıl aşıldığını ve yargı sürecindeki aniden değişen dengeyi sorgulatıyor. 17 tutukluluğun 9'unun serbest kalması, bu çetenin sadece bir "kaçırma" mı yoksa belediye kaynaklı tender/ihale şebekesine dair bir "sessizlik operasyonu" mu olduğunu sorgulatıyor.
+
+
+
+Bu konuyla ilgili elindeki gercek fotograf/video, haber kesiti, belge, harita gorselini `medya/` klasorune yukle (push et ya da Telegram'dan bota gonder). Sistem bunu BEKLEMEZ: senaryo ve uretim hemen devam eder; klasore ne zaman bir sey eklersen o an isleniyorsa sahnelere harmanlanir, isleme basladiysa/bittiyse eksik kalanlar kendi bulduklariyla (Wikimedia Commons, Internet Archive, AI gorsel) tamamlanir.
